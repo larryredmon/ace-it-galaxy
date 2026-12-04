@@ -8,6 +8,41 @@ function aiNotify(reason, message) {
   window.dispatchEvent(new CustomEvent("ace-ai-blocked", { detail: { reason, message } }));
 }
 
+// The server reports today's AI uses on every AI response; remember them for the "AI uses today" display.
+let aiUsageNow = null;
+function noteAiUsage(res) {
+  const used = Number(res.headers.get("X-AI-Used")), limit = Number(res.headers.get("X-AI-Limit"));
+  if (!limit) return;
+  aiUsageNow = { used, limit };
+  window.dispatchEvent(new CustomEvent("ace-ai-usage", { detail: aiUsageNow }));
+}
+
+// Today's AI uses for the signed-in student, e.g. { used: 12, limit: 50 }, or null if unknown.
+function useAiUsage(active = true) {
+  const [usage, setUsage] = useState(aiUsageNow);
+  useEffect(() => {
+    const on = (e) => setUsage(e.detail);
+    window.addEventListener("ace-ai-usage", on);
+    return () => window.removeEventListener("ace-ai-usage", on);
+  }, []);
+  useEffect(() => {
+    const u = auth.currentUser;
+    if (!active || !u) return;
+    let gone = false;
+    (async () => {
+      try {
+        const token = await u.getIdToken();
+        const res = await fetch("/api/ace?usage=1", { headers: { ...(await appCheckHeader()), Authorization: `Bearer ${token}` } });
+        if (!res.ok) return;
+        const d = await res.json();
+        if (!gone && d && d.limit) { aiUsageNow = { used: d.used, limit: d.limit }; setUsage(aiUsageNow); }
+      } catch {}
+    })();
+    return () => { gone = true; };
+  }, [active]);
+  return usage;
+}
+
 async function aiFetch(url, options = {}) {
   const u = auth.currentUser;
   if (!u) {
@@ -16,6 +51,7 @@ async function aiFetch(url, options = {}) {
   }
   const token = await u.getIdToken();
   const res = await fetch(url, { ...options, headers: { ...(options.headers || {}), ...(await appCheckHeader()), Authorization: `Bearer ${token}` } });
+  noteAiUsage(res);
   if (res.status === 401 || res.status === 429 || res.status === 503) {
     let message = "";
     try { message = (await res.clone().json())?.error?.message || ""; } catch {}
@@ -211,4 +247,4 @@ function Icon({ e, name, size = "1.1em", color = "currentColor", strokeWidth = 1
   );
 }
 
-export { aiNotify, aiFetch, tpSync, readAceMemory, writeAceMemory, aceRemember, FC_DECKS, PA_COLOR, PA_GLOW, PA_DARK, AceHead, useInstallApp, Icon };
+export { aiNotify, aiFetch, useAiUsage, tpSync, readAceMemory, writeAceMemory, aceRemember, FC_DECKS, PA_COLOR, PA_GLOW, PA_DARK, AceHead, useInstallApp, Icon };

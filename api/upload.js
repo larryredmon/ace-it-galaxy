@@ -1,5 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { guard } from "./_lib/guard.js";
+import { MODELS } from "./_lib/ai.js";
+
+// Reading a whole file is the most expensive AI job on the site, so it counts as 3 uses.
+const UPLOAD_COST = 3;
 
 export const config = {
   api: {
@@ -12,7 +16,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const user = await guard(req, res);
+  const user = await guard(req, res, { cost: UPLOAD_COST });
   if (!user) return;
 
   try {
@@ -59,7 +63,7 @@ export default async function handler(req, res) {
       : { type: "image", source: { type: "base64", media_type: mimeType, data: fileData } };
 
     const response = await client.messages.create({
-      model: "claude-sonnet-4-6",
+      model: MODELS.smart,
       max_tokens: 8000,
       betas: isPDF ? ["pdfs-2024-09-25"] : undefined,
       messages: [{

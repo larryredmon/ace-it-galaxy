@@ -976,7 +976,7 @@ function FCCreateDeck({ onBack, onSave, onSaveDraft, userFolders = [], setUserFo
         const summaryChunk = words.slice(0, 1500).join(" ");
         const catRes = await aiFetch("/api/claude", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 400,
+          body: JSON.stringify({ model: "claude-sonnet-4-6", tier: "fast", max_tokens: 400,
             messages: [{ role: "user", content: `Identify 3-8 main topic categories for organizing flashcards from this material. Respond ONLY with JSON: {"topics":["Topic 1","Topic 2"]}\n\nMaterial:\n${summaryChunk}` }] }),
         });
         const catData = await catRes.json();
@@ -1150,6 +1150,7 @@ ${chunks[ci]}` }] }),
         body: JSON.stringify({
           model: "claude-sonnet-4-6",
           max_tokens: 300,
+          tier: "fast",
           messages: [{
             role: "user",
             content: `You are a flashcard expert. Convert this text into ONE high-quality flashcard.
@@ -1197,6 +1198,7 @@ Text: "${text}"`,
         body: JSON.stringify({
           model: "claude-sonnet-4-6",
           max_tokens: 150,
+          tier: "fast",
           messages: [{
             role: "user",
             content: `Improve this flashcard TERM to make it a clearer, more testable question or fill-in-the-blank. The definition is: "${pendingDef}".
@@ -1229,6 +1231,7 @@ Rules:
         body: JSON.stringify({
           model: "claude-sonnet-4-6",
           max_tokens: 200,
+          tier: "fast",
           messages: [{
             role: "user",
             content: `Improve this flashcard DEFINITION to make it clearer, more accurate, and more complete. The term is: "${pendingTerm}".
@@ -3463,7 +3466,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
     try {
       const sample = cards.slice(0,Math.min(10,cards.length));
       const res = await aiFetch("/api/claude",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1200,
+        body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1200,tier:"fast",
           messages:[{role:"user",content:`Create 10 true/false statements from these flashcards. 5 true, 5 false (plausible but wrong). Mix them randomly.\nRespond ONLY with JSON: {"statements":[{"text":"...","isTrue":true,"explanation":"..."}]}\nCards:\n${sample.map(c=>`${c.term}: ${c.definition}`).join("\n")}`}]})});
       const data = await res.json();
       const txt = data.content?.find(b=>b.type==="text")?.text||"";
@@ -3503,7 +3506,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
     setWrittenLoading(true);
     try {
       const res = await aiFetch("/api/claude",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:200,
+        body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:200,tier:"fast",
           messages:[{role:"user",content:`Grade this flashcard answer. Term: "${card.term}". Correct: "${card.definition}". Student: "${writtenInput}".\nRespond ONLY with JSON: {"grade":"correct"|"close"|"wrong","feedback":"one short sentence"}`}]})});
       const data = await res.json();
       const txt = data.content?.find(b=>b.type==="text")?.text||"";
