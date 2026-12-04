@@ -37,14 +37,14 @@ const J_PROMPTS = [
 ];
 
 const J_CATEGORIES = [
-  { id:"all",         label:"All Entries",  emoji:<Icon e="📖" /> },
-  { id:"daily",       label:"Daily Life",   emoji:<Icon e="☀️" /> },
-  { id:"mental",      label:"Mental Health",emoji:<Icon e="🧠" /> },
-  { id:"gratitude",   label:"Gratitude",    emoji:<Icon e="🙏" /> },
-  { id:"goals",       label:"Goals",        emoji:<Icon e="🎯" /> },
-  { id:"reflection",  label:"Reflection",   emoji:<Icon e="💭" /> },
-  { id:"vent",        label:"Vent",         emoji:<Icon e="💨" /> },
-  { id:"creative",    label:"Creative",     emoji:<Icon e="✨" /> },
+  { id:"all",         label:"All Entries",  emoji:null },
+  { id:"daily",       label:"Daily Life",   emoji:null },
+  { id:"mental",      label:"Mental Health",emoji:null },
+  { id:"gratitude",   label:"Gratitude",    emoji:null },
+  { id:"goals",       label:"Goals",        emoji:null },
+  { id:"reflection",  label:"Reflection",   emoji:null },
+  { id:"vent",        label:"Vent",         emoji:null },
+  { id:"creative",    label:"Creative",     emoji:null },
 ];
 
 function JournalApp({ onBack, user, openAuth, aiContext }) {
@@ -243,9 +243,9 @@ ${user?.name ? `The user's name is ${user.name}.` : ""}`,
           {/* Navigation */}
           <div style={{ fontSize:10, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:"#8C8880", padding:"4px 8px 8px" }}>Navigation</div>
           {[
-            { icon:<Icon e="📖" />, label:"Home",           v:"home"   },
-            { icon:<Icon e="✍" />,  label:"Write Entry",    v:"write"  },
-            { icon:<Icon e="🗂" />,  label:"All Entries",    v:"browse" },
+            { icon:null, label:"Home",           v:"home"   },
+            { icon:null,  label:"Write Entry",    v:"write"  },
+            { icon:null,  label:"All Entries",    v:"browse" },
           ].map(({ icon, label, v }) => {
             const active = view === v;
             return (
@@ -360,7 +360,7 @@ ${user?.name ? `The user's name is ${user.name}.` : ""}`,
               <span style={{ fontSize:11, fontWeight:700, letterSpacing:2, color:J_COLOR, textTransform:"uppercase" }}>Your Private Space</span>
             </div>
             <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:"clamp(28px,4vw,44px)", fontWeight:900, letterSpacing:-1, color:"#1A1814", lineHeight:1.1, marginBottom:10 }}>
-              Hey {user?.name?.split(" ")[0] || "there"} <Icon e="✍" /><br/>
+              Hey {user?.name?.split(" ")[0] || "there"}<br/>
               <span style={{ color:J_COLOR }}>What's on your mind?</span>
             </h1>
             <p style={{ fontSize:15, color:"#6F6B63", lineHeight:1.7, maxWidth:500 }}>
@@ -371,10 +371,10 @@ ${user?.name ? `The user's name is ${user.name}.` : ""}`,
           {/* Stats bar */}
           <div className="j-stats-strip" style={{ display:"flex", gap:12, marginBottom:36 }}>
             {[
-              { label:"Entries",    value:entries.length,       icon:<Icon e="📝" /> },
-              { label:"Day Streak", value:`${streakDays}d`,     icon:<Icon e="🔥" /> },
-              { label:"Words",      value:totalWords.toLocaleString(), icon:<Icon e="✍" /> },
-              { label:"This Week",  value:entries.filter(e => new Date(e.createdAt) > new Date(Date.now()-604800000)).length, icon:<Icon e="📅" /> },
+              { label:"Entries",    value:entries.length,       icon:null },
+              { label:"Day Streak", value:`${streakDays}d`,     icon:null },
+              { label:"Words",      value:totalWords.toLocaleString(), icon:null },
+              { label:"This Week",  value:entries.filter(e => new Date(e.createdAt) > new Date(Date.now()-604800000)).length, icon:null },
             ].map(({ label, value, icon }) => (
               <div key={label} style={{ flex:1, background:"#fff", border:`1px solid ${J_LIGHT}88`, borderRadius:14, padding:"18px 16px", textAlign:"center" }}>
                 <div style={{ fontSize:20, marginBottom:6 }}>{icon}</div>
@@ -494,7 +494,7 @@ ${user?.name ? `The user's name is ${user.name}.` : ""}`,
               style={{ padding:"7px 14px", borderRadius:8, border:`1.5px solid ${J_LIGHT}`, background:"#fff", fontSize:12, fontWeight:600, color:"#6F6B63", cursor:"pointer", display:"flex", alignItems:"center", gap:6 }}
               onMouseEnter={e=>{e.currentTarget.style.borderColor=J_COLOR;e.currentTarget.style.color=J_COLOR;}}
               onMouseLeave={e=>{e.currentTarget.style.borderColor=J_LIGHT;e.currentTarget.style.color="#6F6B63";}}>
-              <Icon e="💡" /> Get a Prompt
+              Get a Prompt
             </button>
             <div style={{ marginLeft:"auto", fontSize:12, color:"#8C8880" }}>{wordCount} {wordCount===1?"word":"words"}</div>
           </div>
@@ -573,7 +573,7 @@ ${user?.name ? `The user's name is ${user.name}.` : ""}`,
             </div>
             <button onClick={() => { if (window.confirm("Delete this journal entry? This can't be undone.")) deleteEntry(activeEntry.id); }}
               style={{ background:"none", border:`1px solid #FECACA`, borderRadius:7, padding:"6px 12px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#E85D3F", flexShrink:0 }}>
-              <Icon e="🗑" /> Delete
+              Delete
             </button>
           </div>
           <div style={{ height:1, background:`${J_LIGHT}88`, marginBottom:28 }} />
@@ -589,7 +589,7 @@ ${user?.name ? `The user's name is ${user.name}.` : ""}`,
           {/* Search + filter */}
           <div style={{ display:"flex", gap:12, marginBottom:24, flexWrap:"wrap" }}>
             <div style={{ position:"relative", flex:1, minWidth:200 }}>
-              <span style={{ position:"absolute", left:12, top:"50%", transform:"translateY(-50%)", fontSize:14, color:"#8C8880", pointerEvents:"none" }}><Icon e="🔍" /></span>
+              
               <input value={searchQ} onChange={e => setSearchQ(e.target.value)} placeholder="Search entries…"
                 style={{ width:"100%", padding:"10px 14px 10px 36px", borderRadius:10, border:`1.5px solid ${J_LIGHT}`, background:"#fff", fontSize:13, color:"#1A1814", outline:"none", fontFamily:"'DM Sans',sans-serif", transition:"border-color 0.15s", boxSizing:"border-box" }}
                 onFocus={e=>e.target.style.borderColor=J_COLOR}

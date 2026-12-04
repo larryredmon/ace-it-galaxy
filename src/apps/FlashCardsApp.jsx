@@ -58,7 +58,7 @@ function FCSidebar({ isOpen, onClose, decks, view, setView, onBack, user, openAu
   const [decksOpen,   setDecksOpen]   = useState(true);
 
   const navItems = [
-    { icon: <Icon e="⌂" />, label: "Home",       v: "home"    },
+    { icon: null, label: "Home",       v: "home"    },
     { icon: "▦", label: "My Library", v: "library" },
   ];
 
@@ -563,7 +563,7 @@ function FCHomeView({ decks, onOpenDeck, onStartStudy, onGoLibrary, onNewDeck, o
           <div className="fc-fade-up" style={{ animationDelay: "0s", display: "inline-block", background: "rgba(247,246,242,0.1)", border: "1px solid rgba(247,246,242,0.15)", borderRadius: 20, padding: "4px 14px", fontSize: 11, fontWeight: 600, letterSpacing: 2, textTransform: "uppercase", color: "rgba(247,246,242,0.6)", marginBottom: 24 }}>
             Ace It Flash Cards
           </div>
-          {typeof user !== "undefined" && user?.name && <div className="fc-fade-up" style={{ animationDelay:"0.04s", fontSize:14, color:"rgba(247,246,242,0.45)", marginBottom:8 }}>Welcome back, <span style={{ color:"#F7F6F2", fontWeight:600 }}>{user.name.split(" ")[0]}</span> <Icon e="👋" /></div>}
+          {typeof user !== "undefined" && user?.name && <div className="fc-fade-up" style={{ animationDelay:"0.04s", fontSize:14, color:"rgba(247,246,242,0.45)", marginBottom:8 }}>Welcome back, <span style={{ color:"#F7F6F2", fontWeight:600 }}>{user.name.split(" ")[0]}</span></div>}
           <h1 className="fc-fade-up" style={{ animationDelay: "0.08s", fontFamily: "'Playfair Display', serif", fontSize: "clamp(42px, 6vw, 68px)", fontWeight: 900, lineHeight: 1.05, letterSpacing: -1.5, marginBottom: 22, color: "#F7F6F2" }}>
             <span style={{ color: "#F5C842" }}>Ace It</span> Flash Cards
           </h1>
@@ -573,7 +573,7 @@ function FCHomeView({ decks, onOpenDeck, onStartStudy, onGoLibrary, onNewDeck, o
           <div className="fc-fade-up" style={{ animationDelay: "0.24s", display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
             <button className="fc-btn" onClick={onGoLibrary} style={{ background: "#F5C842", border: "none", borderRadius: 8, padding: "13px 28px", fontSize: 14, fontWeight: 700, cursor: "pointer", color: "#1A1814", transition: "all 0.2s" }}>Browse My Decks</button>
             <button style={{ background: "transparent", border: "1px solid rgba(247,246,242,0.2)", borderRadius: 8, padding: "13px 28px", fontSize: 14, fontWeight: 500, cursor: "pointer", color: "rgba(247,246,242,0.7)" }} onClick={onNewDeck}>Create a Deck</button>
-            <button style={{ background: "transparent", border: "1px solid #F5C84255", borderRadius: 8, padding: "13px 28px", fontSize: 14, fontWeight: 500, cursor: "pointer", color: "#F5C842" }} onClick={onQuickBuild}><Icon e="⚡" /> Quick Build</button>
+            <button style={{ background: "transparent", border: "1px solid #F5C84255", borderRadius: 8, padding: "13px 28px", fontSize: 14, fontWeight: 500, cursor: "pointer", color: "#F5C842" }} onClick={onQuickBuild}>Quick Build</button>
           </div>
         </div>
       </section>
@@ -583,7 +583,7 @@ function FCHomeView({ decks, onOpenDeck, onStartStudy, onGoLibrary, onNewDeck, o
       {/* Due today CTA */}
       {(()=>{const now=Date.now();const decks=(()=>{try{return JSON.parse(localStorage.getItem("tp_fc_decks")||"[]");}catch{return[];}})();const due=decks.reduce((a,d)=>a+(d.cards||[]).filter(c=>!c.dueDate||new Date(c.dueDate).getTime()<=now).length,0);if(due===0)return null;return(
         <div style={{ background:"#F5C84215", borderBottom:"1px solid #F5C84230", padding:"12px 24px", display:"flex", alignItems:"center", justifyContent:"center", gap:12 }}>
-          <span style={{ fontSize:20 }}><Icon e="⏰" /></span>
+          
           <span style={{ fontSize:13, fontWeight:700, color:"#1A1814" }}>You have <span style={{ color:"#C8900A" }}>{due} card{due!==1?"s":""}</span> due for review today</span>
           <a href="#my-library" style={{ background:"#F5C842", border:"none", borderRadius:7, padding:"6px 16px", fontSize:12, fontWeight:700, cursor:"pointer", color:"#1A1814", textDecoration:"none" }}>Study Now →</a>
         </div>
@@ -665,11 +665,11 @@ const FC_TREE = [];
 
 // Folder type display config — add or rename levels here
 const FC_TYPE_META = {
-  year:     { icon: <Icon e="📅" />, label: "Year"     },
-  semester: { icon: <Icon e="📆" />, label: "Semester" },
-  class:    { icon: <Icon e="📚" />, label: "Class"    },
-  chapter:  { icon: <Icon e="📖" />, label: "Chapter"  },
-  section:  { icon: <Icon e="📄" />, label: "Section"  },
+  year:     { icon: null, label: "Year"     },
+  semester: { icon: null, label: "Semester" },
+  class:    { icon: null, label: "Class"    },
+  chapter:  { icon: null, label: "Chapter"  },
+  section:  { icon: null, label: "Section"  },
 };
 
 const FC_ORG_LEVELS = ["year", "semester", "class", "chapter", "section"];
@@ -1334,7 +1334,7 @@ Rules:
             {/* Header */}
             <div style={{ marginBottom: 24 }}>
               <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "#FFF8E8", border: "1px solid #F5C84244", borderRadius: 20, padding: "4px 14px", marginBottom: 14 }}>
-                <span style={{ fontSize: 11 }}><Icon e="⚡" /></span>
+                
                 <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, color: "#D4A830", textTransform: "uppercase" }}>Quick Build Mode</span>
               </div>
               <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 800, color: "#1A1814", marginBottom: 6 }}>Paste Text → Instant Cards</h3>
@@ -1344,8 +1344,8 @@ Rules:
             {/* MODE SELECTOR */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 24 }}>
               {[
-                { id:"ai",     icon:<Icon e="🤖" />, title:"Let AI Build",  desc:"Paste your text and AI instantly extracts key concepts and creates accurate flashcards for you." },
-                { id:"manual", icon:<Icon e="✏️" />, title:"I'll Choose",  desc:"Paste your text, then highlight exactly which parts become terms and which become definitions." },
+                { id:"ai",     icon:null, title:"Let AI Build",  desc:"Paste your text and AI instantly extracts key concepts and creates accurate flashcards for you." },
+                { id:"manual", icon:null, title:"I'll Choose",  desc:"Paste your text, then highlight exactly which parts become terms and which become definitions." },
               ].map(m => (
                 <div key={m.id} onClick={() => { setQbSubMode(m.id); setQbAiStep("input"); setQbDocOpen(false); }}
                   style={{ border: `2px solid ${qbSubMode===m.id ? "#1A1814" : "#ECEAE4"}`, borderRadius: 12, padding: "16px 18px", cursor: "pointer", background: qbSubMode===m.id ? "#1A1814" : "#fff", transition: "all 0.18s" }}
@@ -1415,7 +1415,7 @@ Rules:
                           style={{ width:80, height:80, borderRadius:8, border:"2px dashed #D8D5CE", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", cursor:"pointer", gap:4, transition:"all 0.15s", flexShrink:0 }}
                           onMouseEnter={e=>{e.currentTarget.style.borderColor="#F5C842";e.currentTarget.style.background="#FFF8E8";}}
                           onMouseLeave={e=>{e.currentTarget.style.borderColor="#D8D5CE";e.currentTarget.style.background="transparent";}}>
-                          <span style={{ fontSize:22 }}><Icon e="📷" /></span>
+                          
                           <span style={{ fontSize:9, fontWeight:700, color:"#A8A59E", textAlign:"center", lineHeight:1.3 }}>Add Photo</span>
                         </div>
                       </div>
@@ -1438,7 +1438,7 @@ Rules:
                     </div>
                     <button onClick={handleQuickBuild} disabled={qbText.trim().length < 20 && qbImages.length === 0}
                       style={{ width:"100%", padding:"14px", borderRadius:10, border:"none", background:(qbText.trim().length>=20||qbImages.length>0)?"#F5C842":"#ECEAE4", color:(qbText.trim().length>=20||qbImages.length>0)?"#1A1814":"#A8A59E", fontSize:15, fontWeight:800, fontFamily:"'Montserrat',sans-serif", cursor:(qbText.trim().length>=20||qbImages.length>0)?"pointer":"default", transition:"all 0.2s" }}>
-                      <Icon e="🤖" /> Generate Flashcards with AI {qbImages.length > 0 && `(${qbImages.length} image${qbImages.length>1?"s":""})`}
+                      Generate Flashcards with AI {qbImages.length > 0 && `(${qbImages.length} image${qbImages.length>1?"s":""})`}
                     </button>
                   </>
                 )}
@@ -1486,7 +1486,7 @@ Rules:
                       </div>
                       {qbDuplicates.size > 0 && (
                         <div style={{ display:"flex", alignItems:"center", gap:6, background:"#FFF8E8", border:"1px solid #F5C84244", borderRadius:8, padding:"6px 12px" }}>
-                          <span style={{ fontSize:14 }}><Icon e="⚠️" /></span>
+                          
                           <span style={{ fontSize:11, fontWeight:700, color:"#D4A830" }}>Duplicates highlighted</span>
                         </div>
                       )}
@@ -1521,7 +1521,7 @@ Rules:
                             <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
                               {qbTopics.map(t => (
                                 <span key={t.topic} style={{ fontSize:11, color:"#1A1814", background:"#fff", border:"1px solid #ECEAE4", borderRadius:20, padding:"3px 10px", fontWeight:600 }}>
-                                  <Icon e="📁" /> {t.folderName} ({t.cards.length})
+                                  {t.folderName} ({t.cards.length})
                                 </span>
                               ))}
                             </div>
@@ -1537,7 +1537,7 @@ Rules:
                         <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
                           {qbTopics.map(t => (
                             <div key={t.topic} style={{ display:"flex", alignItems:"center", gap:6, padding:"6px 14px", background:"#F7F6F2", border:"1px solid #ECEAE4", borderRadius:20 }}>
-                              <span style={{ fontSize:12 }}><Icon e="📁" /></span>
+                              
                               <span style={{ fontSize:12, fontWeight:700, color:"#1A1814" }}>{t.folderName}</span>
                               <span style={{ fontSize:11, color:"#8C8880" }}>({t.cards.length})</span>
                             </div>
@@ -1548,7 +1548,7 @@ Rules:
 
                     {/* Cards list */}
                     <div style={{ fontSize:11, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:"#A8A59E", marginBottom:10 }}>
-                      Review Cards {qbDuplicates.size > 0 && <span style={{ color:"#D4A830", marginLeft:8 }}><Icon e="⚠️" /> Yellow = possible duplicate</span>}
+                      Review Cards {qbDuplicates.size > 0 && <span style={{ color:"#D4A830", marginLeft:8 }}>Yellow = possible duplicate</span>}
                     </div>
                     <div style={{ display:"flex", flexDirection:"column", gap:6, marginBottom:18, maxHeight:480, overflowY:"auto" }}>
                       {qbAiCards.map((c, i) => {
@@ -1571,7 +1571,7 @@ Rules:
                               )}
                               <div style={{ fontSize:13, fontWeight:700, color:"#1A1814", marginBottom:3 }}>{c.term}</div>
                               <div style={{ fontSize:12, color:"#6B6860", lineHeight:1.55 }}>{c.definition}</div>
-                              {isDup && <div style={{ fontSize:10, color:"#D4A830", fontWeight:600, marginTop:4 }}><Icon e="⚠️" /> Similar concept may already exist in deck</div>}
+                              {isDup && <div style={{ fontSize:10, color:"#D4A830", fontWeight:600, marginTop:4 }}>Similar concept may already exist in deck</div>}
                             </div>
                             <button onClick={() => { setQbAiCards(cs => cs.filter(x => x.id !== c.id)); setQbDuplicates(ds => { const n = new Set(ds); n.delete(c.id); return n; }); }}
                               style={{ background:"none", border:"1px solid #ECEAE4", borderRadius:6, width:24, height:24, cursor:"pointer", fontSize:10, color:"#A8A59E", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", transition:"all 0.15s" }}
@@ -1592,7 +1592,7 @@ Rules:
                         style={{ padding:"13px", borderRadius:10, border:"2px solid #1A1814", background:"transparent", color:"#1A1814", fontSize:14, fontWeight:700, cursor:"pointer", fontFamily:"'Montserrat',sans-serif", transition:"all 0.2s" }}
                         onMouseEnter={e=>{e.currentTarget.style.background="#1A1814";e.currentTarget.style.color="#F7F6F2";}}
                         onMouseLeave={e=>{e.currentTarget.style.background="transparent";e.currentTarget.style.color="#1A1814";}}>
-                        <Icon e="✏️" /> Keep + Add More
+                        Keep + Add More
                       </button>
                     </div>
                     <button onClick={() => { setQbAiStep("input"); setQbAiCards([]); setQbDuplicates(new Set()); setQbTopics([]); setQbOrgChoice(null); setQbSource(""); }}
@@ -1617,7 +1617,7 @@ Rules:
                     style={{ width:"100%", minHeight:220, padding:"16px", fontSize:14, color:"#3A3830", fontFamily:"'DM Sans',sans-serif", border:"none", outline:"none", resize:"vertical", lineHeight:1.7, background:"transparent", boxSizing:"border-box" }} />
                 </div>
                 <div style={{ background:"#F7F6F2", borderRadius:12, padding:"14px 16px", marginBottom:18, display:"flex", gap:10, alignItems:"flex-start" }}>
-                  <span style={{ fontSize:18 }}><Icon e="💡" /></span>
+                  
                   <div style={{ fontSize:12, color:"#5A5752", lineHeight:1.6 }}>
                     Once you open the editor, <strong>highlight any text</strong> → a toolbar appears →
                     click <strong style={{color:"#4F6EF7"}}>Set as Term</strong> or <strong style={{color:"#2BAE7E"}}>Set as Definition</strong> →
@@ -1627,7 +1627,7 @@ Rules:
                 <button onClick={() => { if (qbText.trim().length >= 20) { setQbDocOpen(true); setPendingCardNum(1); } }}
                   disabled={qbText.trim().length < 20}
                   style={{ width:"100%", padding:"14px", borderRadius:10, border:"none", background:qbText.trim().length>=20?"#1A1814":"#ECEAE4", color:qbText.trim().length>=20?"#F7F6F2":"#A8A59E", fontSize:15, fontWeight:800, fontFamily:"'Montserrat',sans-serif", cursor:qbText.trim().length>=20?"pointer":"default", transition:"all 0.2s" }}>
-                  <Icon e="✏️" /> Open Editor →
+                  Open Editor →
                 </button>
               </div>
             )}
@@ -1665,17 +1665,17 @@ Rules:
                         <div style={{ position:"absolute", bottom:-6, left:"50%", transform:"translateX(-50%)", width:0, height:0, borderLeft:"6px solid transparent", borderRight:"6px solid transparent", borderTop:"6px solid #1A1814" }} />
                         <button onClick={() => applySelection("term")}
                           style={{ padding:"6px 12px", borderRadius:7, border:"none", background:"#4F6EF7", color:"#fff", fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>
-                          <Icon e="📌" /> Term
+                          Term
                         </button>
                         <button onClick={() => applySelection("def")}
                           style={{ padding:"6px 12px", borderRadius:7, border:"none", background:"#2BAE7E", color:"#fff", fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>
-                          <Icon e="📖" /> Definition
+                          Definition
                         </button>
                         <button onClick={handleAutoCard} disabled={autoCardLoading}
                           style={{ padding:"6px 12px", borderRadius:7, border:"none", background:"#F5C842", color:"#1A1814", fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"'DM Sans',sans-serif", display:"flex", alignItems:"center", gap:5 }}>
                           {autoCardLoading
                             ? <><span style={{ width:10, height:10, border:"2px solid rgba(26,24,20,0.3)", borderTopColor:"#1A1814", borderRadius:"50%", display:"inline-block", animation:"qbSpin 0.7s linear infinite" }} /> Making…</>
-                            : <><Icon e="✨" /> Auto Card</>
+                            : <>Auto Card</>
                           }
                         </button>
                         <button onClick={() => setToolbar(null)}
@@ -1694,7 +1694,7 @@ Rules:
                       <div style={{ fontSize:11, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:"#A8A59E" }}>Card #{pendingCardNum}</div>
                       {selMode === "auto" && (
                         <div style={{ display:"inline-flex", alignItems:"center", gap:5, background:"#FFF8E8", border:"1px solid #F5C84255", borderRadius:12, padding:"3px 10px" }}>
-                          <span style={{ fontSize:11 }}><Icon e="✨" /></span>
+                          
                           <span style={{ fontSize:10, fontWeight:700, color:"#D4A830", letterSpacing:1 }}>AI Generated</span>
                         </div>
                       )}
@@ -1703,7 +1703,7 @@ Rules:
                     {/* TERM */}
                     <div style={{ marginBottom:14 }}>
                       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:6 }}>
-                        <div style={{ fontSize:10, fontWeight:700, letterSpacing:1, textTransform:"uppercase", color:"#4F6EF7" }}><Icon e="📌" /> Term</div>
+                        <div style={{ fontSize:10, fontWeight:700, letterSpacing:1, textTransform:"uppercase", color:"#4F6EF7" }}>Term</div>
                         <div style={{ display:"flex", gap:5 }}>
                           {pendingTermPrev && pendingTermPrev !== pendingTerm && (
                             <button onClick={() => { setPendingTerm(pendingTermPrev); setPendingTermPrev(""); }}
@@ -1735,7 +1735,7 @@ Rules:
                     {/* DEFINITION */}
                     <div style={{ marginBottom:16 }}>
                       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:6 }}>
-                        <div style={{ fontSize:10, fontWeight:700, letterSpacing:1, textTransform:"uppercase", color:"#2BAE7E" }}><Icon e="📖" /> Definition</div>
+                        <div style={{ fontSize:10, fontWeight:700, letterSpacing:1, textTransform:"uppercase", color:"#2BAE7E" }}>Definition</div>
                         <div style={{ display:"flex", gap:5 }}>
                           {pendingDefPrev && pendingDefPrev !== pendingDef && (
                             <button onClick={() => { setPendingDef(pendingDefPrev); setPendingDefPrev(""); }}
@@ -1896,7 +1896,7 @@ Rules:
                           reader.onload=ev=>updateCard(c.id,"image",ev.target.result);
                           reader.readAsDataURL(file); e.target.value="";
                         }} />
-                        <Icon e="📷" /> Add Image
+                        Add Image
                       </label>
                     </div>
                     <button onClick={addCard} style={{ background: "none", border: "none", fontSize: 12, fontWeight: 600, color: "#4F6EF7", cursor: "pointer", padding: 0 }}>+ Add next card →</button>
@@ -2043,10 +2043,10 @@ Rules:
 
               {/* Structured levels */}
               {[
-                { key: "year",     label: "Year",     emoji: <Icon e="📅" /> },
-                { key: "semester", label: "Semester", emoji: <Icon e="🗓" /> },
-                { key: "class",    label: "Class",    emoji: <Icon e="📚" /> },
-                { key: "chapter",  label: "Chapter",  emoji: <Icon e="📖" /> },
+                { key: "year",     label: "Year",     emoji: null },
+                { key: "semester", label: "Semester", emoji: null },
+                { key: "class",    label: "Class",    emoji: null },
+                { key: "chapter",  label: "Chapter",  emoji: null },
               ].map(({ key, label, emoji }) => (
                 <div key={key}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
@@ -2090,7 +2090,7 @@ Rules:
               {/* Custom / user folders — same section, no divider */}
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-                  <span style={{ fontSize: 14 }}><Icon e="📁" /></span>
+                  
                   <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: "#5A5752" }}>Custom Folder</span>
                   {selectedCustom && (
                     <button onClick={() => setSelectedCustom("")}
@@ -2102,7 +2102,7 @@ Rules:
                   {userFolders.map(f => (
                     <button key={f.id} onClick={() => { setSelectedCustom(c => c === f.id ? "" : f.id); setOrgPath({ year:"", semester:"", class:"", chapter:"" }); }}
                       style={{ padding: "8px 16px", borderRadius: 8, border: `1.5px solid ${selectedCustom === f.id ? "#1A1814" : "#ECEAE4"}`, background: selectedCustom === f.id ? "#1A1814" : "#fff", fontSize: 13, fontWeight: selectedCustom === f.id ? 700 : 400, color: selectedCustom === f.id ? "#F7F6F2" : "#5A5752", cursor: "pointer", transition: "all 0.15s" }}>
-                      <Icon e="📁" /> {f.name}
+                      {f.name}
                     </button>
                   ))}
                   {/* Inline create */}
@@ -2151,7 +2151,7 @@ Rules:
                 <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: "#A8A59E", marginBottom: 10 }}>Saved To</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
                   {selectedCustom ? (
-                    <span style={{ background: "#F7F6F2", border: "1px solid #ECEAE4", borderRadius: 6, padding: "4px 10px", fontSize: 12, fontWeight: 600, color: "#3A3830" }}><Icon e="📁" /> {userFolders?.find(f => f.id === selectedCustom)?.name || selectedCustom}</span>
+                    <span style={{ background: "#F7F6F2", border: "1px solid #ECEAE4", borderRadius: 6, padding: "4px 10px", fontSize: 12, fontWeight: 600, color: "#3A3830" }}>{userFolders?.find(f => f.id === selectedCustom)?.name || selectedCustom}</span>
                   ) : (
                     ["year","semester","class","chapter"].filter(k => orgPath[k]).map((k, i, arr) => (
                       <span key={k} style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -2201,7 +2201,7 @@ function FCSharePrompt({ deck, onAnswer }) {
         </label>
         <div style={{ display:"flex", gap:8, justifyContent:"flex-end", flexWrap:"wrap" }}>
           <button onClick={() => onAnswer(false, dontAsk)} style={{ background:"#fff", border:"1px solid #DAD6CE", borderRadius:8, padding:"10px 16px", fontSize:13, fontWeight:600, color:"#1A1814", cursor:"pointer" }}>Keep private</button>
-          <button onClick={() => onAnswer(true, dontAsk)} style={{ background:"#2BAE7E", border:"none", borderRadius:8, padding:"10px 16px", fontSize:13, fontWeight:700, color:"#fff", cursor:"pointer" }}><Icon e="🌐" /> Share publicly</button>
+          <button onClick={() => onAnswer(true, dontAsk)} style={{ background:"#2BAE7E", border:"none", borderRadius:8, padding:"10px 16px", fontSize:13, fontWeight:700, color:"#fff", cursor:"pointer" }}>Share publicly</button>
         </div>
       </div>
     </div>
@@ -2285,7 +2285,7 @@ function FCPublicLibrary({ user, openAuth, onBack, onSave, incoming, clearIncomi
       <div style={{ marginBottom:28 }}>
         <button onClick={onBack} style={{ background:"none", border:"1px solid #ECEAE4", borderRadius:7, padding:"6px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#8C8880", marginBottom:20 }}>← Back</button>
         <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:32, fontWeight:900, letterSpacing:-0.8, marginBottom:8, color:"#1A1814" }}>Public Library</h1>
-        <p style={{ fontSize:14, color:"#6F6B63", lineHeight:1.7 }}>Decks shared by students. Save one to your library to study it — your copy is private. To share your own, open a deck and click <Icon e="🔒" /> Private → <Icon e="🌐" /> Public.</p>
+        <p style={{ fontSize:14, color:"#6F6B63", lineHeight:1.7 }}>Decks shared by students. Save one to your library to study it — your copy is private. To share your own, open a deck and click Private → Public.</p>
       </div>
 
       {incoming && (
@@ -2437,7 +2437,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
             onMouseEnter={e => { if (!isActive) e.currentTarget.style.background="#F7F6F2"; }}
             onMouseLeave={e => { if (!isActive) e.currentTarget.style.background="transparent"; }}>
             <span style={{ fontSize:8, color:isActive?"rgba(247,246,242,0.4)":"#C8C5BE", width:10, flexShrink:0, display:"inline-block", transform:hasKids&&expanded?"rotate(90deg)":"rotate(0)", transition:"transform 0.2s" }}>{hasKids?"▶":" "}</span>
-            <span style={{ fontSize:11 }}><Icon e="📁" /></span>
+            
             <span style={{ fontSize:12, fontWeight:isActive?700:500, color:isActive?"#F7F6F2":"#3A3830", flex:1, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{folder.name}</span>
             <span style={{ fontSize:10, color:isActive?"rgba(247,246,242,0.35)":"#C8C5BE", marginRight:16 }}>{deckCount}</span>
           </div>
@@ -2504,7 +2504,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
             style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 10px", borderRadius:7, cursor:"pointer", background:folderPath.length===0?"#1A1814":"transparent", marginBottom:4, transition:"background 0.15s" }}
             onMouseEnter={e => { if (folderPath.length>0) e.currentTarget.style.background="#F7F6F2"; }}
             onMouseLeave={e => { if (folderPath.length>0) e.currentTarget.style.background="transparent"; }}>
-            <span style={{ fontSize:13 }}><Icon e="🗂" /></span>
+            
             <span style={{ fontSize:13, fontWeight:700, color:folderPath.length===0?"#F7F6F2":"#1A1814" }}>All Folders</span>
             <span style={{ marginLeft:"auto", fontSize:10, color:folderPath.length===0?"rgba(247,246,242,0.4)":"#C8C5BE" }}>{allDecks.length}</span>
           </div>
@@ -2526,7 +2526,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
                 style={{ display:"flex", alignItems:"center", gap:7, padding:"7px 10px", borderRadius:7, cursor:"pointer", background:isActive?"#1A1814":"transparent", transition:"background 0.15s", marginTop:2 }}
                 onMouseEnter={e => { if (!isActive) e.currentTarget.style.background="#F7F6F2"; }}
                 onMouseLeave={e => { if (!isActive) e.currentTarget.style.background="transparent"; }}>
-                <span style={{ fontSize:13 }}><Icon e="📂" /></span>
+                
                 <span style={{ fontSize:12, fontWeight:isActive?700:400, color:isActive?"#F7F6F2":"#3A3830", flex:1 }}>Uncategorized</span>
                 <span style={{ fontSize:10, background:"#E8E5DF", color:"#8C8880", borderRadius:10, padding:"1px 6px", fontWeight:600 }}>{count}</span>
               </div>
@@ -2551,7 +2551,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
                 style={{ display:"flex", alignItems:"center", gap:7, padding:"7px 10px", borderRadius:7, cursor:"pointer", background:isDraftsFolder?"#1A1814":"transparent", transition:"background 0.15s" }}
                 onMouseEnter={e => { if (!isDraftsFolder) e.currentTarget.style.background="#F7F6F2"; }}
                 onMouseLeave={e => { if (!isDraftsFolder) e.currentTarget.style.background="transparent"; }}>
-                <span style={{ fontSize:11 }}><Icon e="📝" /></span>
+                
                 <span style={{ fontSize:12, fontWeight:isDraftsFolder?700:500, color:isDraftsFolder?"#F7F6F2":"#3A3830", flex:1 }}>Drafts</span>
                 <span style={{ fontSize:10, background:"#F5C842", color:"#1A1814", borderRadius:10, padding:"1px 6px", fontWeight:700 }}>{drafts.length}</span>
               </div>
@@ -2565,7 +2565,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
             style={{ width:"100%", background:"none", border:"1.5px dashed #D8D5CE", borderRadius:8, padding:"8px 12px", fontSize:11, fontWeight:600, color:"#8C8880", cursor:"pointer", transition:"all 0.15s", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}
             onMouseEnter={e => { e.currentTarget.style.borderColor="#4F6EF7"; e.currentTarget.style.color="#4F6EF7"; }}
             onMouseLeave={e => { e.currentTarget.style.borderColor="#D8D5CE"; e.currentTarget.style.color="#8C8880"; }}>
-            <Icon e="📁" /> New Folder
+            New Folder
           </button>
           <button onClick={onNewDeck}
             style={{ width:"100%", background:"none", border:"1.5px dashed #D8D5CE", borderRadius:8, padding:"9px 12px", fontSize:11, fontWeight:600, color:"#8C8880", cursor:"pointer", transition:"all 0.15s" }}
@@ -2581,7 +2581,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
 
         {/* Search */}
         <div style={{ position:"relative", marginBottom:28 }}>
-          <span style={{ position:"absolute", left:14, top:"50%", transform:"translateY(-50%)", fontSize:14, color:"#A8A59E", pointerEvents:"none" }}><Icon e="⌕" /></span>
+          
           <input type="text" placeholder="Search all decks…" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
             style={{ width:"100%", padding:"11px 16px 11px 38px", border:"1px solid #D8D5CE", borderRadius:10, fontSize:14, background:"#fff", color:"#1A1814", outline:"none", fontFamily:"'DM Sans',sans-serif", boxShadow:"0 1px 4px rgba(0,0,0,0.04)" }} />
           {searchQuery && <span onClick={() => setSearchQuery("")} style={{ position:"absolute", right:14, top:"50%", transform:"translateY(-50%)", cursor:"pointer", fontSize:13, color:"#A8A59E" }}>✕</span>}
@@ -2599,7 +2599,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
 
         ) : isDraftsFolder ? (
           <div>
-            <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:24, fontWeight:900, color:"#1A1814", marginBottom:20 }}><Icon e="📝" /> Drafts</h1>
+            <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:24, fontWeight:900, color:"#1A1814", marginBottom:20 }}>Drafts</h1>
             <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
               {drafts.map(d => (
                 <div key={d.id} style={{ background:"#fff", border:"1.5px solid #ECEAE4", borderLeft:`3px solid ${d.color||"#F5C842"}`, borderRadius:10, padding:"16px 20px", display:"flex", alignItems:"center", gap:16 }}>
@@ -2618,7 +2618,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
             {/* Breadcrumb */}
             <div style={{ display:"flex", alignItems:"center", gap:6, flexWrap:"wrap", marginBottom:20 }}>
               <span onClick={goRoot} style={{ fontSize:13, color:folderPath.length===0?"#1A1814":"#8C8880", cursor:"pointer", fontWeight:folderPath.length===0?700:400 }}>All Folders</span>
-              {isUserFolder && <><span style={{ color:"#D8D5CE" }}>›</span><span style={{ fontSize:13, color:"#1A1814", fontWeight:700 }}><Icon e="📁" /> {activeFolderName}</span></>}
+              {isUserFolder && <><span style={{ color:"#D8D5CE" }}>›</span><span style={{ fontSize:13, color:"#1A1814", fontWeight:700 }}>{activeFolderName}</span></>}
               {!isUserFolder && folderPath.map((id, i) => {
                 const n = fcFindNode(FC_TREE, id);
                 if (!n) return null;
@@ -2632,11 +2632,11 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
               <div>
                 {isUserFolder ? (
                   <><div style={{ display:"inline-block", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:"#4F6EF7", background:"#EEF1FF", padding:"2px 10px", borderRadius:20, marginBottom:6 }}>Your Folder</div>
-                  <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:24, fontWeight:900, letterSpacing:-0.5, color:"#1A1814", marginBottom:4 }}><Icon e="📁" /> {activeFolderName}</h1>
+                  <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:24, fontWeight:900, letterSpacing:-0.5, color:"#1A1814", marginBottom:4 }}>{activeFolderName}</h1>
                   <div style={{ fontSize:12, color:"#8C8880" }}>{currentDecks.length} deck{currentDecks.length!==1?"s":""}</div></>
                 ) : isUncategorized ? (
                   <><div style={{ display:"inline-block", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:"#8C8880", background:"#F0EDE8", padding:"2px 10px", borderRadius:20, marginBottom:6 }}>Unsorted</div>
-                  <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:24, fontWeight:900, letterSpacing:-0.5, color:"#1A1814", marginBottom:4 }}><Icon e="📂" /> Uncategorized</h1>
+                  <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:24, fontWeight:900, letterSpacing:-0.5, color:"#1A1814", marginBottom:4 }}>Uncategorized</h1>
                   <div style={{ fontSize:12, color:"#8C8880" }}>{currentDecks.length} deck{currentDecks.length!==1?"s":""} without a folder</div></>
                 ) : currentNode ? (
                   <><div style={{ display:"inline-block", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:currentNode.color, background:`${currentNode.color}18`, padding:"2px 10px", borderRadius:20, marginBottom:6 }}>{FC_TYPE_META[currentNode.type]?.label}</div>
@@ -2653,7 +2653,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
                     style={{ background:"none", border:"1.5px solid #D8D5CE", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, color:"#8C8880", cursor:"pointer", transition:"all 0.15s" }}
                     onMouseEnter={e=>{e.currentTarget.style.borderColor="#4F6EF7";e.currentTarget.style.color="#4F6EF7";}}
                     onMouseLeave={e=>{e.currentTarget.style.borderColor="#D8D5CE";e.currentTarget.style.color="#8C8880";}}>
-                    <Icon e="📂" /> New Subfolder
+                    New Subfolder
                   </button>
                 )}
                 <button onClick={onNewDeck} className="fc-btn" style={{ background:"#1A1814", border:"none", borderRadius:8, padding:"9px 16px", fontSize:13, fontWeight:700, cursor:"pointer", color:"#F7F6F2", transition:"all 0.2s" }}>+ New Deck</button>
@@ -2678,7 +2678,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
                           onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-2px)";e.currentTarget.style.boxShadow="0 6px 20px rgba(0,0,0,0.08)";}}
                           onMouseLeave={e=>{e.currentTarget.style.transform="none";e.currentTarget.style.boxShadow="none";}}>
                           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
-                            <span style={{ fontSize:18 }}><Icon e="📂" /></span>
+                            
                             <span style={{ fontSize:10, fontWeight:700, letterSpacing:1, textTransform:"uppercase", color:"#4F6EF7", background:"#EEF1FF", padding:"2px 8px", borderRadius:20 }}>Subfolder</span>
                           </div>
                           <div style={{ fontFamily:"'Playfair Display',serif", fontSize:14, fontWeight:800, color:"#1A1814", marginBottom:6 }}>{sub.name}</div>
@@ -2747,7 +2747,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
                         onMouseEnter={e => { e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 6px 20px rgba(0,0,0,0.08)"; }}
                         onMouseLeave={e => { e.currentTarget.style.transform="none"; e.currentTarget.style.boxShadow="none"; }}>
                         <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
-                          <span style={{ fontSize:18 }}><Icon e="📁" /></span>
+                          
                           <span style={{ fontSize:10, fontWeight:700, letterSpacing:1, textTransform:"uppercase", color:"#4F6EF7", background:"#EEF1FF", padding:"2px 8px", borderRadius:20 }}>My Folder</span>
                         </div>
                         <div style={{ fontFamily:"'Playfair Display',serif", fontSize:14, fontWeight:800, color:"#1A1814", marginBottom:6 }}>{f.name}</div>
@@ -2772,7 +2772,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
                         onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-2px)";e.currentTarget.style.boxShadow="0 6px 20px rgba(0,0,0,0.08)";}}
                         onMouseLeave={e=>{e.currentTarget.style.transform="none";e.currentTarget.style.boxShadow="none";}}>
                         <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
-                          <span style={{ fontSize:18 }}><Icon e="📂" /></span>
+                          
                           <span style={{ fontSize:10, fontWeight:700, letterSpacing:1, textTransform:"uppercase", color:"#8C8880", background:"#F0EDE8", padding:"2px 8px", borderRadius:20 }}>Unsorted</span>
                         </div>
                         <div style={{ fontFamily:"'Playfair Display',serif", fontSize:14, fontWeight:800, color:"#1A1814", marginBottom:6 }}>Uncategorized</div>
@@ -2991,7 +2991,7 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
             <div style={{ display:"flex", flexDirection:"column", gap:8, flexShrink:0 }}>
               <button onClick={onStudy} style={{ background:deck.color, border:"none", borderRadius:10, padding:"13px 28px", fontSize:14, fontWeight:800, cursor:"pointer", color:"#1A1814", whiteSpace:"nowrap", boxShadow:`0 4px 20px ${deck.color}50` }}>Study Now →</button>
               <button onClick={()=>onEdit&&onEdit(deck)} style={{ background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.15)", borderRadius:10, padding:"10px 20px", fontSize:13, fontWeight:600, cursor:"pointer", color:"rgba(255,255,255,0.7)" }}
-                onMouseEnter={e=>e.currentTarget.style.background="rgba(255,255,255,0.14)"} onMouseLeave={e=>e.currentTarget.style.background="rgba(255,255,255,0.08)"}><Icon e="✏️" /> Edit Deck</button>
+                onMouseEnter={e=>e.currentTarget.style.background="rgba(255,255,255,0.14)"} onMouseLeave={e=>e.currentTarget.style.background="rgba(255,255,255,0.08)"}>Edit Deck</button>
             </div>
           </div>
         </div>
@@ -3004,17 +3004,17 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
             style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#5A5752", display:"flex", alignItems:"center", gap:6, transition:"all 0.15s" }}
             onMouseEnter={e=>{e.currentTarget.style.borderColor="#4F6EF7";e.currentTarget.style.color="#4F6EF7";}}
             onMouseLeave={e=>{e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#5A5752";}}>
-            <Icon e="📁" /> {(userFolders.find(f=>f.id===deck.folderKey)?.name||null)||"Add to Folder"}
+            {(userFolders.find(f=>f.id===deck.folderKey)?.name||null)||"Add to Folder"}
           </button>
           {showFolderPicker&&(
             <div style={{ position:"absolute", top:"calc(100% + 6px)", left:0, background:"#fff", border:"1.5px solid #ECEAE4", borderRadius:12, padding:"8px", minWidth:200, zIndex:100, boxShadow:"0 8px 24px rgba(0,0,0,0.1)" }}>
               <div style={{ fontSize:10, fontWeight:700, letterSpacing:1.5, color:"#A8A59E", textTransform:"uppercase", padding:"4px 8px 8px" }}>Move to Folder</div>
               <button onClick={()=>{onMoveFolder&&onMoveFolder(deck.id,null);setShowFolderPicker(false);}} style={{ width:"100%",padding:"8px 10px",borderRadius:8,border:"none",background:!deck.folderKey?"#F0F0F0":"transparent",cursor:"pointer",textAlign:"left",fontSize:13,color:"#1A1814",fontFamily:"'DM Sans',sans-serif",display:"flex",alignItems:"center",gap:8 }}>
-                <span><Icon e="📂" /></span> No Folder
+                No Folder
               </button>
               {userFolders.filter(f=>!f.parentId).map(f=>(
                 <button key={f.id} onClick={()=>{onMoveFolder&&onMoveFolder(deck.id,f.id,f.name);setShowFolderPicker(false);}} style={{ width:"100%",padding:"8px 10px",borderRadius:8,border:"none",background:deck.folderKey===f.id?"#EEF1FF":"transparent",cursor:"pointer",textAlign:"left",fontSize:13,color:"#1A1814",fontFamily:"'DM Sans',sans-serif",display:"flex",alignItems:"center",gap:8 }}>
-                  <span><Icon e="📁" /></span> {f.name}
+                  {f.name}
                 </button>
               ))}
               {userFolders.length===0&&<div style={{ padding:"8px 10px",fontSize:12,color:"#A8A59E" }}>No folders yet — create one in My Library</div>}
@@ -3049,22 +3049,22 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
         <button onClick={handlePrint} style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#5A5752", transition:"all 0.15s" }}
           onMouseEnter={e=>{e.currentTarget.style.borderColor="#5A5752";e.currentTarget.style.color="#1A1814";}}
           onMouseLeave={e=>{e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#5A5752";}}>
-          <Icon e="🖨" /> Print
+          Print
         </button>
         {!deck.isPublic && <button onClick={handleShare} title="Make this deck public and get a link" style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#5A5752", transition:"all 0.15s" }}
           onMouseEnter={e=>{e.currentTarget.style.borderColor="#4F6EF7";e.currentTarget.style.color="#4F6EF7";}}
           onMouseLeave={e=>{e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#5A5752";}}>
-          <Icon e="🔗" /> Share
+          Share
         </button>}
         {launchApp&&<button onClick={sendToBrainMap} style={{ background:"#fff", border:"1px solid #F0A8C0", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#9B1446", transition:"all 0.15s" }}
           onMouseEnter={e=>e.currentTarget.style.background="#FFF5F8"} onMouseLeave={e=>e.currentTarget.style.background="#fff"}>
-          <Icon e="🧠" /> Brain Map
+          Brain Map
         </button>}
         <div style={{ marginLeft:"auto", display:"flex", gap:8 }}>
           {!confirmDelete?(
             <button onClick={()=>setConfirmDelete(true)} style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#C8C5BE", transition:"all 0.15s" }}
               onMouseEnter={e=>{e.currentTarget.style.borderColor="#E85D3F";e.currentTarget.style.color="#E85D3F";}}
-              onMouseLeave={e=>{e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#C8C5BE";}}><Icon e="🗑" /> Delete</button>
+              onMouseLeave={e=>{e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#C8C5BE";}}>Delete</button>
           ):(
             <div style={{ display:"flex", gap:6, alignItems:"center", background:"#FEF2F2", border:"1px solid #FECACA", borderRadius:8, padding:"6px 10px" }}>
               <span style={{ fontSize:12, color:"#E85D3F", fontWeight:600 }}>Delete deck?</span>
@@ -3107,7 +3107,7 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
       {improveResult && improveResult !== "error" && (
         <div style={{ background:"#F9F5FF", border:"1.5px solid #9B59B630", borderRadius:14, padding:"20px", marginBottom:24 }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
-            <div style={{ fontFamily:"'Playfair Display',serif", fontSize:15, fontWeight:800, color:"#1A1814" }}><Icon e="✨" /> AI Improved {improveResult.length} cards</div>
+            <div style={{ fontFamily:"'Playfair Display',serif", fontSize:15, fontWeight:800, color:"#1A1814" }}>AI Improved {improveResult.length} cards</div>
             <div style={{ display:"flex", gap:8 }}>
               <button onClick={()=>{setImproveResult(null);setConfirmApply(false);}} style={{ padding:"7px 14px", borderRadius:8, border:"1px solid #ECEAE4", background:"transparent", fontSize:12, cursor:"pointer", color:"#8C8880" }}>Discard</button>
               <button onClick={()=>setConfirmApply(true)} style={{ padding:"7px 14px", borderRadius:8, border:"none", background:"#9B59B6", fontSize:12, fontWeight:700, cursor:"pointer", color:"#fff" }}>Apply Changes</button>
@@ -3142,7 +3142,7 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
       {/* Struggling cards */}
       {strugglingCards.length > 0 && (
         <div style={{ background:"#FEF2F2", border:"1px solid #FECACA", borderRadius:12, padding:"16px 18px", marginBottom:24 }}>
-          <div style={{ fontSize:11, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:"#E85D3F", marginBottom:12 }}><Icon e="⚠️" /> Needs Work — Your 5 Weakest Cards</div>
+          <div style={{ fontSize:11, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:"#E85D3F", marginBottom:12 }}>Needs Work — Your 5 Weakest Cards</div>
           <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
             {strugglingCards.map(c => {
               const total=(c.timesCorrect||0)+(c.timesWrong||0); const pct=total>0?Math.round((c.timesCorrect||0)/total*100):0;
@@ -3235,18 +3235,18 @@ function FCStudySetup({ deck, onBack, onStart }) {
 
   const MODES = [
     { id:"spaced",      icon:"✦",  label:"Spaced Repetition", desc:`${dueCount} card${dueCount!==1?"s":""} due — schedules reviews based on your memory` },
-    { id:"written",     icon:<Icon e="✍" />,  label:"Written Answer",    desc:"Type your answer — AI grades it as correct, close, or wrong" },
+    { id:"written",     icon:null,  label:"Written Answer",    desc:"Type your answer — AI grades it as correct, close, or wrong" },
     { id:"truefalse",   icon:"◐",  label:"True / False",      desc:"AI generates true and false statements for quick recall" },
-    { id:"matching",    icon:<Icon e="⇄" />,  label:"Matching",          desc:"Match 6 terms to their definitions" },
-    { id:"timed",       icon:<Icon e="⏱" />,  label:"Timed",             desc:"Beat the clock — 10 seconds per card" },
+    { id:"matching",    icon:null,  label:"Matching",          desc:"Match 6 terms to their definitions" },
+    { id:"timed",       icon:null,  label:"Timed",             desc:"Beat the clock — 10 seconds per card" },
     { id:"all",         icon:"▦",  label:"Full Deck",         desc:"Go through every card in order" },
     { id:"quiz",        icon:"◈",  label:"Multiple Choice",   desc:"Multiple choice answers — test your knowledge" },
-    { id:"rapid",       icon:<Icon e="⚡" />, label:"Rapid Review",      desc:"Quick-flip mode — fast cycle through all cards" },
+    { id:"rapid",       icon:null, label:"Rapid Review",      desc:"Quick-flip mode — fast cycle through all cards" },
     { id:"pick",        icon:"◎",  label:"Pick Cards",        desc:"Choose exactly which cards to study" },
-    { id:"count",       icon:<Icon e="🔢" />, label:"Set Count",         desc:"Choose how many cards to study" },
-    { id:"progressive", icon:<Icon e="📈" />, label:"Progressive",       desc:"Start small, unlock more as you master each" },
-    { id:"challenge",   icon:<Icon e="🔥" />, label:"Challenge",         desc:"No hints, no second chances" },
-    { id:"focus",       icon:<Icon e="🧠" />, label:"Focus Mode",        desc:"Larger text, slower pace, fewer distractions" },
+    { id:"count",       icon:null, label:"Set Count",         desc:"Choose how many cards to study" },
+    { id:"progressive", icon:null, label:"Progressive",       desc:"Start small, unlock more as you master each" },
+    { id:"challenge",   icon:null, label:"Challenge",         desc:"No hints, no second chances" },
+    { id:"focus",       icon:null, label:"Focus Mode",        desc:"Larger text, slower pace, fewer distractions" },
   ];
 
   return (
@@ -3542,7 +3542,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
         <h2 style={{ fontFamily:"'Playfair Display',serif", fontSize:28, fontWeight:900, color:"#1A1814", marginBottom:8 }}>Session Complete!</h2>
         <p style={{ fontSize:15, color:"#8C8880", marginBottom:32 }}>You studied {total} card{total!==1?"s":""}</p>
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:12, marginBottom:32 }}>
-          {[[<Icon e="✅" />,"Correct",known.size,"#2BAE7E"],[<Icon e="❌" />,"Missed",wrong.size,"#E85D3F"],[<Icon e="📊" />,"Score",`${pct}%`,deck.color]].map(([icon,label,val,color])=>(
+          {[[null,"Correct",known.size,"#2BAE7E"],[null,"Missed",wrong.size,"#E85D3F"],[null,"Score",`${pct}%`,deck.color]].map(([icon,label,val,color])=>(
             <div key={label} style={{ background:"#fff", border:"1.5px solid #ECEAE4", borderRadius:14, padding:"18px 14px" }}>
               <div style={{ fontSize:24, marginBottom:8 }}>{icon}</div>
               <div style={{ fontFamily:"'Playfair Display',serif", fontSize:22, fontWeight:900, color }}>{val}</div>
@@ -3598,7 +3598,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
 
       {showRoundToast && (
         <div className="fc-round-toast" style={{ position:"fixed",top:80,left:"50%",background:"#1A1814",borderRadius:10,padding:"10px 22px",zIndex:999,display:"flex",alignItems:"center",gap:10,pointerEvents:"none" }}>
-          <span style={{ fontSize:16 }}><Icon e="🔁" /></span>
+          
           <span style={{ fontSize:13, fontWeight:700, color:"#F7F6F2" }}>Round {round} complete!</span>
           <span style={{ fontSize:12, color:"#2BAE7E", fontWeight:600 }}>{known.size}/{workingCards.length} ✓</span>
         </div>
@@ -3775,8 +3775,8 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
                   {card.hint && !flipped && (
                     <div style={{ marginTop:18 }}>
                       {showHint
-                        ? <div style={{ fontSize:13,color:"#6B6860",fontStyle:"italic",background:"#F7F6F2",borderRadius:8,padding:"8px 14px",maxWidth:380 }}><Icon e="💡" /> {card.hint}</div>
-                        : <button onClick={e=>{e.stopPropagation();setShowHint(true);}} style={{ background:"transparent",border:"1px solid #ECEAE4",borderRadius:7,padding:"5px 14px",fontSize:12,cursor:"pointer",color:"#A8A59E",fontWeight:600 }}><Icon e="💡" /> Show Hint</button>
+                        ? <div style={{ fontSize:13,color:"#6B6860",fontStyle:"italic",background:"#F7F6F2",borderRadius:8,padding:"8px 14px",maxWidth:380 }}>{card.hint}</div>
+                        : <button onClick={e=>{e.stopPropagation();setShowHint(true);}} style={{ background:"transparent",border:"1px solid #ECEAE4",borderRadius:7,padding:"5px 14px",fontSize:12,cursor:"pointer",color:"#A8A59E",fontWeight:600 }}>Show Hint</button>
                       }
                     </div>
                   )}

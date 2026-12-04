@@ -5,30 +5,30 @@ import { Icon } from "../shared.jsx";
 
 // ─── Text Simplifier App ─────────────────────────────────────────────────────
 const READING_LEVELS = [
-  { id: "kid",      label: "Kid",       emoji: <Icon e="🧒" />, desc: "Age 8–10 · Simple words, short sentences" },
-  { id: "teen",     label: "Teen",      emoji: <Icon e="🧑" />, desc: "Age 13–15 · Conversational and clear" },
+  { id: "kid",      label: "Kid",       emoji: null, desc: "Age 8–10 · Simple words, short sentences" },
+  { id: "teen",     label: "Teen",      emoji: null, desc: "Age 13–15 · Conversational and clear" },
   { id: "adult",    label: "Adult",     emoji: "‍", desc: "Standard reading level · Plain language" },
-  { id: "student",  label: "Student",   emoji: <Icon e="🎓" />, desc: "College-ready · Concise and precise" },
+  { id: "student",  label: "Student",   emoji: null, desc: "College-ready · Concise and precise" },
 ];
 
 const TS_TOOLS = [
-  { id: "simplify",  label: "Simplify",   emoji: <Icon e="✨" />, desc: "Make it easier to read" },
-  { id: "explain",   label: "Explain",    emoji: <Icon e="💡" />, desc: "Break it down step by step" },
-  { id: "summarize", label: "Summarize",  emoji: <Icon e="📝" />, desc: "Key points, fast" },
-  { id: "define",    label: "Key Terms",  emoji: <Icon e="📖" />, desc: "Glossary of hard words" },
+  { id: "simplify",  label: "Simplify",   emoji: null, desc: "Make it easier to read" },
+  { id: "explain",   label: "Explain",    emoji: null, desc: "Break it down step by step" },
+  { id: "summarize", label: "Summarize",  emoji: null, desc: "Key points, fast" },
+  { id: "define",    label: "Key Terms",  emoji: null, desc: "Glossary of hard words" },
 ];
 
 const TS_MODES = [
-  { id: "standard",  label: "Standard",      emoji: <Icon e="📄" />, desc: "Default output" },
-  { id: "dyslexia",  label: "Dyslexia",      emoji: <Icon e="🔤" />, desc: "Wider spacing, serif-free" },
-  { id: "adhd",      label: "ADHD Mode",     emoji: <Icon e="⚡" />, desc: "Chunked, bullets, highlights" },
-  { id: "audio",     label: "Audio",         emoji: <Icon e="🔊" />, desc: "Read it aloud" },
+  { id: "standard",  label: "Standard",      emoji: null, desc: "Default output" },
+  { id: "dyslexia",  label: "Dyslexia",      emoji: null, desc: "Wider spacing, serif-free" },
+  { id: "adhd",      label: "ADHD Mode",     emoji: null, desc: "Chunked, bullets, highlights" },
+  { id: "audio",     label: "Audio",         emoji: null, desc: "Read it aloud" },
 ];
 
 const YT_DETAIL_LEVELS = [
   {
     id: "overview",
-    icon: <Icon e="🎯" />,
+    icon: null,
     label: "Main Topics",
     sublabel: "Important info only",
     desc: "The key topics, core arguments, and most important takeaways — fast and clean.",
@@ -57,7 +57,7 @@ Format your response as:
   },
   {
     id: "detailed",
-    icon: <Icon e="📋" />,
+    icon: null,
     label: "More Detail",
     sublabel: "Full topic coverage",
     desc: "Everything the video covers, explained clearly. Each topic broken down so you understand the content without needing to watch the full video.",
@@ -89,7 +89,7 @@ Format your response as:
   },
   {
     id: "breakdown",
-    icon: <Icon e="📖" />,
+    icon: null,
     label: "Full Breakdown",
     sublabel: "Everything, organized",
     desc: "A complete, organized breakdown of everything talked about — structured like study notes.",
@@ -350,10 +350,10 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
   const accentLight = "#6ED9B8";
 
   const YT_LOAD_STEPS = [
-    { icon: <Icon e="🔗" />, label: "Connecting to YouTube…" },
-    { icon: <Icon e="📝" />, label: "Fetching video transcript…" },
-    { icon: <Icon e="🧠" />, label: "AI analyzing content…" },
-    { icon: <Icon e="✍️" />, label: "Generating your summary…" },
+    { icon: null, label: "Connecting to YouTube…" },
+    { icon: null, label: "Fetching video transcript…" },
+    { icon: null, label: "AI analyzing content…" },
+    { icon: null, label: "Generating your summary…" },
   ];
 
   return (
@@ -401,7 +401,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
             <button onClick={() => setHistoryOpen(o => !o)} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, padding: "7px 14px", fontSize: 12, fontWeight: 500, cursor: "pointer", color: "#8C8880", transition: "all 0.15s" }}>
-              <Icon e="🕐" /> History {history.length > 0 && `(${history.length})`}
+              History {history.length > 0 && `(${history.length})`}
             </button>
             {user ? (
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -435,7 +435,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
       <div style={{ background: "#1A1814", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", justifyContent: "center", paddingBottom: 0 }}>
         <div style={{ display: "flex", background: "rgba(255,255,255,0.06)", borderRadius: "12px 12px 0 0", padding: "4px 4px 0", gap: 2 }}>
           {[
-            { id: "text",    icon: <Icon e="📄" />, label: "Paste Text" },
+            { id: "text",    icon: null, label: "Paste Text" },
             { id: "youtube", icon: "▶️", label: "YouTube Video" },
           ].map(m => (
             <button key={m.id} onClick={() => { setInputMode(m.id); setOutputText(""); setError(""); setYtError(""); }}
@@ -580,12 +580,12 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
                       onFocus={e => { if (!ytError) e.target.style.borderColor = accentColor; }}
                       onBlur={e => { if (!ytError && !isValidYt) e.target.style.borderColor = "#ECEAE4"; }}
                     />
-                    <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", fontSize: 16 }}><Icon e="🔗" /></span>
+                    
                     {isValidYt && <span style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", color: accentColor, fontSize: 16 }}>✓</span>}
                   </div>
                   {ytUrl && <button onClick={() => { setYtUrl(""); setOutputText(""); setYtError(""); }} style={{ padding: "13px 16px", borderRadius: 10, border: "1px solid #ECEAE4", background: "#F7F6F2", fontSize: 12, color: "#8C8880", cursor: "pointer", whiteSpace: "nowrap" }}>Clear</button>}
                 </div>
-                {ytError && <div style={{ fontSize: 12, color: "#E85D3F", marginTop: 8 }}><Icon e="⚠" /> {ytError}</div>}
+                {ytError && <div style={{ fontSize: 12, color: "#E85D3F", marginTop: 8 }}>{ytError}</div>}
                 {isValidYt && (
                   <div className="ts-fade" style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 12, padding: "10px 14px", background: "#F0FDF8", border: "1px solid #6ED9B844", borderRadius: 8 }}>
                     <img src={`https://img.youtube.com/vi/${ytId}/default.jpg`} alt="" style={{ width: 60, height: 45, borderRadius: 5, objectFit: "cover", flexShrink: 0 }} onError={e => e.target.style.display = "none"} />
@@ -688,7 +688,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
               </div>
             )}
 
-            {error && <div style={{ color: "#E85D3F", fontSize: 14, marginTop: 16, padding: "14px 18px", background: "#FEF2F2", borderRadius: 10, border: "1px solid #FECACA" }}><Icon e="⚠" /> {error}</div>}
+            {error && <div style={{ color: "#E85D3F", fontSize: 14, marginTop: 16, padding: "14px 18px", background: "#FEF2F2", borderRadius: 10, border: "1px solid #FECACA" }}>{error}</div>}
           </div>
         )}
 
@@ -696,11 +696,11 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, marginTop: 48 }}>
           {[
             { emoji: "▶️", title: "YouTube Summaries",   desc: "Paste any YouTube link. Get a clean summary of the full video in three detail levels." },
-            { emoji: <Icon e="🎓" />, title: "Academic to Plain",   desc: "Translates dense scholarly language into clear, everyday English." },
-            { emoji: <Icon e="⚖️" />, title: "Legal Language",      desc: "Turns contracts and legalese into something a human can actually parse." },
-            { emoji: <Icon e="🩺" />, title: "Medical Reports",     desc: "Decodes clinical summaries and diagnoses into plain language." },
-            { emoji: <Icon e="⚡" />, title: "ADHD Mode",           desc: "Breaks output into bite-sized bullets with visual anchors." },
-            { emoji: <Icon e="🔊" />, title: "Audio Playback",      desc: "Have your simplified text or video summary read aloud at a comfortable pace." },
+            { emoji: null, title: "Academic to Plain",   desc: "Translates dense scholarly language into clear, everyday English." },
+            { emoji: null, title: "Legal Language",      desc: "Turns contracts and legalese into something a human can actually parse." },
+            { emoji: null, title: "Medical Reports",     desc: "Decodes clinical summaries and diagnoses into plain language." },
+            { emoji: null, title: "ADHD Mode",           desc: "Breaks output into bite-sized bullets with visual anchors." },
+            { emoji: null, title: "Audio Playback",      desc: "Have your simplified text or video summary read aloud at a comfortable pace." },
           ].map(f => (
             <div key={f.title} style={{ background: "#fff", border: "1.5px solid #ECEAE4", borderRadius: 12, padding: "20px 22px" }}>
               <div style={{ fontSize: 24, marginBottom: 10 }}>{f.emoji}</div>
@@ -759,7 +759,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
                   </div>
                   <div style={{padding:"8px 14px",borderTop:"1px solid #F0EDE8",display:"flex",gap:8,background:"#FAFAFA"}}>
                     <button onClick={()=>{ if(h.type==="youtube"){setInputMode("youtube");setYtUrl(h.input);}else{setInputMode("text");setInputText(h.input);setActiveTool(h.tool);}setOutputText(h.output);setHistoryOpen(false);}} style={{flex:1,padding:"6px 0",borderRadius:7,border:"none",background:accentColor,fontSize:11,fontWeight:700,cursor:"pointer",color:"#fff"}}>↩ Restore</button>
-                    <button onClick={()=>navigator.clipboard.writeText(h.output||"")} style={{flex:1,padding:"6px 0",borderRadius:7,border:"1px solid #ECEAE4",background:"#fff",fontSize:11,fontWeight:700,cursor:"pointer",color:"#5A5752"}}><Icon e="📋" /> Copy</button>
+                    <button onClick={()=>navigator.clipboard.writeText(h.output||"")} style={{flex:1,padding:"6px 0",borderRadius:7,border:"1px solid #ECEAE4",background:"#fff",fontSize:11,fontWeight:700,cursor:"pointer",color:"#5A5752"}}>Copy</button>
                   </div>
                 </div>
               ))}
