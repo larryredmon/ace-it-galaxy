@@ -336,7 +336,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
             </div>
           )}
           <div style={{ fontSize:10,fontWeight:700,letterSpacing:2,textTransform:"uppercase",color:"#B8A06A",padding:"4px 8px 8px" }}>Navigation</div>
-          {[[<Icon e="📝" />,"All Notes","library"],[<Icon e="🤖" />,"AI Upload","upload"],[<Icon e="📁" />,"Folders","folders"]].map(([icon,label,v])=>(
+          {[[null,"All Notes","library"],[null,"AI Upload","upload"],[null,"Folders","folders"]].map(([icon,label,v])=>(
             <button key={v} onClick={()=>{setView(v);setSidebarOpen(false);}}
               style={{ width:"100%",display:"flex",alignItems:"center",gap:10,padding:"8px 10px",borderRadius:8,border:"none",background:view===v?`${NC}15`:"transparent",cursor:"pointer",marginBottom:2,fontFamily:"'DM Sans',sans-serif",transition:"all 0.15s" }}>
               <span style={{ fontSize:14 }}>{icon}</span>
@@ -350,7 +350,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
               {[{id:"all",name:"All Notes",count:notes.length},...folders.map(f=>({...f,count:notes.filter(n=>n.folder===f.id).length}))].map(f=>(
                 <button key={f.id} onClick={()=>{setFilterFolder(f.id);setView("library");setSidebarOpen(false);}}
                   style={{ width:"100%",display:"flex",alignItems:"center",gap:8,padding:"7px 10px",borderRadius:8,border:"none",background:filterFolder===f.id?`${NC}12`:"transparent",cursor:"pointer",marginBottom:1,fontFamily:"'DM Sans',sans-serif" }}>
-                  <span style={{ fontSize:13 }}><Icon e="📁" /></span>
+                  
                   <span style={{ fontSize:12,fontWeight:500,color:"#3A3020",flex:1,textAlign:"left" }}>{f.name}</span>
                   <span style={{ fontSize:11,color:"#B8A06A",background:`${NC}10`,borderRadius:10,padding:"1px 7px",fontWeight:600 }}>{f.count}</span>
                 </button>
@@ -359,7 +359,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
           )}
           <div style={{ marginTop:14,paddingTop:12,borderTop:`1px solid ${NL}66` }}>
             <div style={{ fontSize:10,fontWeight:700,letterSpacing:2,textTransform:"uppercase",color:"#B8A06A",padding:"4px 8px 8px" }}>Stats</div>
-            {[[<Icon e="📝" />,notes.length,"Notes"],[<Icon e="📁" />,folders.length,"Folders"],[<Icon e="✍" />,notes.reduce((a,n)=>a+(n.wordCount||0),0).toLocaleString(),"Words"]].map(([icon,val,label])=>(
+            {[[null,notes.length,"Notes"],[null,folders.length,"Folders"],[null,notes.reduce((a,n)=>a+(n.wordCount||0),0).toLocaleString(),"Words"]].map(([icon,val,label])=>(
               <div key={label} style={{ display:"flex",alignItems:"center",gap:10,padding:"6px 10px" }}>
                 <span style={{ fontSize:13 }}>{icon}</span>
                 <span style={{ fontSize:13,fontWeight:700,color:NC }}>{val}</span>
@@ -400,7 +400,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
           </div>
         </div>
         <div className="notes-nav-tabs" style={{ display:"flex",gap:6 }}>
-          {[[<Icon e="📝" />,"home","Notes"],[<Icon e="🤖" />,"upload","AI Upload"],[<Icon e="📁" />,"folders","Folders"]].map(([icon,v,label])=>(
+          {[[null,"home","Notes"],[null,"upload","AI Upload"],[null,"folders","Folders"]].map(([icon,v,label])=>(
             <button key={v} onClick={()=>setView(v)}
               style={{ padding:"7px 14px",borderRadius:8,border:"none",fontSize:13,fontWeight:600,cursor:"pointer",transition:"all 0.18s",background:view===v?v==="upload"?"#4F6EF7":NC:"transparent",color:view===v?"#fff":"#8C7A4A" }}
               onKeyDown={e=>{if(e.key===" ")e.preventDefault();}}>
@@ -426,14 +426,14 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
           <div style={{ background:"#1A1814",padding:"64px 24px 48px",textAlign:"center",position:"relative",overflow:"hidden" }}>
             <div style={{ position:"absolute",inset:0,opacity:0.05,backgroundImage:`radial-gradient(circle at 20% 50%, ${NC} 0%, transparent 50%), radial-gradient(circle at 80% 20%, ${NC} 0%, transparent 40%)` }}/>
             <div style={{ position:"relative",zIndex:1 }}>
-              <div style={{ display:"inline-flex",alignItems:"center",gap:8,background:"rgba(212,168,48,0.15)",border:"1px solid rgba(212,168,48,0.3)",borderRadius:20,padding:"5px 16px",fontSize:11,fontWeight:700,letterSpacing:2,textTransform:"uppercase",color:NC,marginBottom:20 }}><Icon e="📝" /> ACE IT NOTES</div>
+              <div style={{ display:"inline-flex",alignItems:"center",gap:8,background:"rgba(212,168,48,0.15)",border:"1px solid rgba(212,168,48,0.3)",borderRadius:20,padding:"5px 16px",fontSize:11,fontWeight:700,letterSpacing:2,textTransform:"uppercase",color:NC,marginBottom:20 }}>ACE IT NOTES</div>
               <h1 style={{ fontFamily:"'Playfair Display',serif",fontSize:"clamp(32px,5vw,52px)",fontWeight:900,color:"#F7F6F2",lineHeight:1.1,marginBottom:16,letterSpacing:-1 }}>
                 <span style={{ color:NC }}>Ace It</span> Notes
               </h1>
               <p style={{ fontSize:15,color:"#9A9690",maxWidth:480,margin:"0 auto 32px",lineHeight:1.7 }}>Write, record, and organize your ideas. Upload any material and AI turns it into structured study notes.</p>
               <div style={{ display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap" }}>
-                <button onClick={()=>newNote()} style={{ background:NC,border:"none",borderRadius:9,padding:"12px 28px",fontSize:14,fontWeight:700,cursor:"pointer",color:"#1A1814" }}><Icon e="✍" /> New Note</button>
-                <button onClick={()=>setView("upload")} style={{ background:"none",border:"1px solid rgba(255,255,255,0.2)",borderRadius:9,padding:"12px 28px",fontSize:14,fontWeight:600,cursor:"pointer",color:"#F7F6F2" }}><Icon e="🤖" /> AI Upload</button>
+                <button onClick={()=>newNote()} style={{ background:NC,border:"none",borderRadius:9,padding:"12px 28px",fontSize:14,fontWeight:700,cursor:"pointer",color:"#1A1814" }}>New Note</button>
+                <button onClick={()=>setView("upload")} style={{ background:"none",border:"1px solid rgba(255,255,255,0.2)",borderRadius:9,padding:"12px 28px",fontSize:14,fontWeight:600,cursor:"pointer",color:"#F7F6F2" }}>AI Upload</button>
                 {notes.length>0&&<button onClick={()=>setView("library")} style={{ background:"none",border:"1px solid rgba(255,255,255,0.2)",borderRadius:9,padding:"12px 28px",fontSize:14,fontWeight:600,cursor:"pointer",color:"#F7F6F2" }}>Browse All Notes</button>}
               </div>
             </div>
@@ -448,7 +448,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
           </div>
           <div className="notes-main" style={{ maxWidth:980,margin:"0 auto",padding:"36px 24px",animation:"notes-fade 0.4s ease both" }}>
           <div style={{ position:"relative",marginBottom:20 }}>
-            <span style={{ position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",fontSize:14,color:"#B8A06A",pointerEvents:"none" }}><Icon e="🔍" /></span>
+            
             <input value={searchQ} onChange={e=>setSearchQ(e.target.value)} placeholder="Search notes…"
               onKeyDown={e=>{if(e.key===" ")e.stopPropagation();}}
               style={{ width:"100%",padding:"10px 14px 10px 36px",borderRadius:10,border:`1.5px solid ${NL}`,background:"#fff",fontSize:13,color:"#1A1814",outline:"none",fontFamily:"'DM Sans',sans-serif",transition:"border-color 0.15s",boxSizing:"border-box" }}
@@ -472,8 +472,8 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
                       <div style={{ fontFamily:"'Playfair Display',serif",fontSize:15,fontWeight:800,color:"#1A1814",lineHeight:1.3,flex:1,marginRight:8 }}>{n.title}</div>
                       <div style={{ fontSize:10,color:"#B8A06A",flexShrink:0 }}>{new Date(n.updatedAt).toLocaleDateString([],{month:"short",day:"numeric"})}</div>
                     </div>
-                    {fld && <div style={{ fontSize:10,fontWeight:700,color:NC,background:`${NC}12`,borderRadius:10,padding:"2px 8px",display:"inline-block",marginBottom:8 }}><Icon e="📁" /> {fld.name}</div>}
-                    {n.aiGenerated && <div style={{ fontSize:10,fontWeight:700,color:"#4F6EF7",background:"#4F6EF715",borderRadius:10,padding:"2px 8px",display:"inline-block",marginBottom:8,marginLeft:4 }}><Icon e="🤖" /> AI Generated</div>}
+                    {fld && <div style={{ fontSize:10,fontWeight:700,color:NC,background:`${NC}12`,borderRadius:10,padding:"2px 8px",display:"inline-block",marginBottom:8 }}>{fld.name}</div>}
+                    {n.aiGenerated && <div style={{ fontSize:10,fontWeight:700,color:"#4F6EF7",background:"#4F6EF715",borderRadius:10,padding:"2px 8px",display:"inline-block",marginBottom:8,marginLeft:4 }}>AI Generated</div>}
                     <div style={{ fontSize:12,color:"#8C7A4A",lineHeight:1.55,overflow:"hidden",display:"-webkit-box",WebkitLineClamp:3,WebkitBoxOrient:"vertical" }}>
                       {n.content?.replace(/[#*_]/g,"").slice(0,160)}{(n.content?.length||0)>160?"…":""}
                     </div>
@@ -483,7 +483,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
                         style={{ fontSize:10,fontWeight:700,color:NC,background:`${NC}10`,border:`1px solid ${NC}30`,borderRadius:10,padding:"3px 10px",cursor:"pointer",transition:"all 0.15s" }}
                         onMouseEnter={e=>{e.currentTarget.style.background=NC;e.currentTarget.style.color="#fff";}}
                         onMouseLeave={e=>{e.currentTarget.style.background=`${NC}10`;e.currentTarget.style.color=NC;}}>
-                        <Icon e="🎓" /> Turn into Course
+                        Turn into Course
                       </button>
                     </div>
                   </div>
@@ -509,7 +509,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
                 onMouseEnter={e=>{if(filterFolder!=="all")e.currentTarget.style.background=`${NC}08`;}}
                 onMouseLeave={e=>{if(filterFolder!=="all")e.currentTarget.style.background="transparent";}}>
                 <div style={{ display:"flex", alignItems:"center", gap:9 }}>
-                  <span style={{ fontSize:15 }}><Icon e="📝" /></span>
+                  
                   <span style={{ fontSize:13, fontWeight:filterFolder==="all"?700:500, color:filterFolder==="all"?NC:"#3A3020" }}>All Notes</span>
                 </div>
                 <span style={{ fontSize:11, color:"#B8A06A", background:`${NC}10`, borderRadius:10, padding:"1px 8px", fontWeight:600 }}>{notes.length}</span>
@@ -521,7 +521,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
                 onMouseEnter={e=>{if(filterFolder!=="__ai__")e.currentTarget.style.background=`${NC}08`;}}
                 onMouseLeave={e=>{if(filterFolder!=="__ai__")e.currentTarget.style.background="transparent";}}>
                 <div style={{ display:"flex", alignItems:"center", gap:9 }}>
-                  <span style={{ fontSize:15 }}><Icon e="🤖" /></span>
+                  
                   <span style={{ fontSize:13, fontWeight:filterFolder==="__ai__"?700:500, color:filterFolder==="__ai__"?NC:"#3A3020" }}>AI Generated</span>
                 </div>
                 <span style={{ fontSize:11, color:"#4F6EF7", background:"#4F6EF715", borderRadius:10, padding:"1px 8px", fontWeight:600 }}>{notes.filter(n=>n.aiGenerated).length}</span>
@@ -539,7 +539,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
                         onMouseEnter={e=>{if(!isActive)e.currentTarget.style.background=`${NC}08`;}}
                         onMouseLeave={e=>{if(!isActive)e.currentTarget.style.background="transparent";}}>
                         <div style={{ display:"flex", alignItems:"center", gap:9 }}>
-                          <span style={{ fontSize:15 }}><Icon e="📁" /></span>
+                          
                           <span style={{ fontSize:13, fontWeight:isActive?700:500, color:isActive?NC:"#3A3020", textAlign:"left", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:120 }}>{f.name}</span>
                         </div>
                         <span style={{ fontSize:11, color:"#B8A06A", background:`${NC}10`, borderRadius:10, padding:"1px 8px", fontWeight:600 }}>{count}</span>
@@ -599,7 +599,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
               <div style={{ display:"flex", gap:8 }}>
                 {/* Search */}
                 <div style={{ position:"relative" }}>
-                  <span style={{ position:"absolute", left:10, top:"50%", transform:"translateY(-50%)", fontSize:13, color:"#B8A06A", pointerEvents:"none" }}><Icon e="🔍" /></span>
+                  
                   <input value={searchQ} onChange={e=>setSearchQ(e.target.value)} placeholder="Search…"
                     onKeyDown={e=>{if(e.key===" ")e.stopPropagation();}}
                     style={{ padding:"8px 12px 8px 32px", borderRadius:9, border:`1.5px solid ${NL}`, background:"#fff", fontSize:13, color:"#1A1814", outline:"none", fontFamily:"'DM Sans',sans-serif", width:180, transition:"border-color 0.15s" }}
@@ -640,8 +640,8 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
                         <div style={{ fontSize:10, color:"#B8A06A", flexShrink:0 }}>{new Date(n.updatedAt).toLocaleDateString([],{month:"short",day:"numeric"})}</div>
                       </div>
                       <div style={{ display:"flex", gap:5, flexWrap:"wrap", marginBottom:8 }}>
-                        {fld && <span style={{ fontSize:10, fontWeight:700, color:NC, background:`${NC}12`, borderRadius:10, padding:"2px 8px" }}><Icon e="📁" /> {fld.name}</span>}
-                        {n.aiGenerated && <span style={{ fontSize:10, fontWeight:700, color:"#4F6EF7", background:"#4F6EF715", borderRadius:10, padding:"2px 8px" }}><Icon e="🤖" /> AI</span>}
+                        {fld && <span style={{ fontSize:10, fontWeight:700, color:NC, background:`${NC}12`, borderRadius:10, padding:"2px 8px" }}>{fld.name}</span>}
+                        {n.aiGenerated && <span style={{ fontSize:10, fontWeight:700, color:"#4F6EF7", background:"#4F6EF715", borderRadius:10, padding:"2px 8px" }}>AI</span>}
                       </div>
                       <div style={{ fontSize:12, color:"#8C7A4A", lineHeight:1.55, overflow:"hidden", display:"-webkit-box", WebkitLineClamp:3, WebkitBoxOrient:"vertical" }}>
                         {n.content?.replace(/[#*_\-]/g,"").slice(0,160)}{(n.content?.length||0)>160?"…":""}
@@ -651,11 +651,11 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
                         <div style={{ display:"flex", gap:6 }}>
                           <button onClick={e=>{e.stopPropagation();openEditor(n);}}
                             style={{ fontSize:10, fontWeight:700, color:"#8C7A4A", background:`${NL}22`, border:"none", borderRadius:8, padding:"3px 10px", cursor:"pointer" }}>
-                            <Icon e="✏️" /> Edit
+                            Edit
                           </button>
                           <button onClick={e=>{e.stopPropagation();setNotesMsg("Turn into Course coming soon! "); setTimeout(()=>setNotesMsg(""),3000);}}
                             style={{ fontSize:10, fontWeight:700, color:NC, background:`${NC}10`, border:`1px solid ${NC}30`, borderRadius:8, padding:"3px 10px", cursor:"pointer" }}>
-                            <Icon e="🎓" /> Course
+                            Course
                           </button>
                         </div>
                       </div>
@@ -674,7 +674,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
           <button onClick={()=>setView("home")} style={{ background:"none",border:`1px solid ${NL}`,borderRadius:7,padding:"6px 14px",fontSize:12,fontWeight:600,cursor:"pointer",color:"#8C7A4A",marginBottom:24,transition:"all 0.15s" }}
             onMouseEnter={e=>{e.currentTarget.style.borderColor=NC;e.currentTarget.style.color=NC;}}
             onMouseLeave={e=>{e.currentTarget.style.borderColor=NL;e.currentTarget.style.color="#8C7A4A";}}>← Back</button>
-          <h2 style={{ fontFamily:"'Playfair Display',serif",fontSize:28,fontWeight:900,color:"#1A1814",marginBottom:6 }}><Icon e="🤖" /> AI Note Builder</h2>
+          <h2 style={{ fontFamily:"'Playfair Display',serif",fontSize:28,fontWeight:900,color:"#1A1814",marginBottom:6 }}>AI Note Builder</h2>
           <p style={{ fontSize:14,color:"#8C7A4A",lineHeight:1.7,marginBottom:24,maxWidth:520 }}>Give AI your content in any format — file, text, YouTube, or website. It reads everything and builds comprehensive study notes instantly.</p>
           <div style={{ display:"flex",gap:4,marginBottom:20,background:"#F5F3EC",borderRadius:10,padding:4 }}>
             {[["file","File"],["paste","Paste"],["youtube","▶ YouTube"],["website","Website"]].map(([t,label])=>(
@@ -694,7 +694,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
               <div style={{ fontSize:52,marginBottom:14 }}><Icon e="📄" /></div>
               <div style={{ fontFamily:"'Playfair Display',serif",fontSize:18,fontWeight:800,color:"#1A1814",marginBottom:8 }}>Drop your file here</div>
               <p style={{ fontSize:13,color:"#8C7A4A",lineHeight:1.7,marginBottom:14 }}>PDF · Images · Text · Markdown</p>
-              <div style={{ display:"inline-flex",alignItems:"center",gap:6,background:NC,borderRadius:8,padding:"9px 22px",fontSize:13,fontWeight:700,color:"#fff" }}><Icon e="📎" /> Choose File</div>
+              <div style={{ display:"inline-flex",alignItems:"center",gap:6,background:NC,borderRadius:8,padding:"9px 22px",fontSize:13,fontWeight:700,color:"#fff" }}>Choose File</div>
             </div>
           )}
           {uploadTab==="paste" && (
@@ -720,7 +720,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
           {uploadTab==="website" && (
             <div style={{ marginBottom:16 }}>
               <div style={{ background:"#fff",border:`1.5px solid ${NL}`,borderRadius:12,padding:"24px",marginBottom:12 }}>
-                <div style={{ fontSize:13,fontWeight:700,color:"#5A4A2A",marginBottom:12 }}><Icon e="🌐" /> Paste a website or article URL</div>
+                <div style={{ fontSize:13,fontWeight:700,color:"#5A4A2A",marginBottom:12 }}>Paste a website or article URL</div>
                 <div style={{ display:"flex",gap:10 }}>
                   <input value={uploadUrl} onChange={e=>setUploadUrl(e.target.value)} onKeyDown={e=>{if(e.key===" ")e.stopPropagation();if(e.key==="Enter"&&uploadUrl.trim())fetchWebContent(uploadUrl);}} placeholder="https://example.com/article"
                     style={{ flex:1,padding:"10px 14px",borderRadius:9,border:`1.5px solid ${NL}`,background:"#F7F6F2",fontSize:13,color:"#1A1814",outline:"none",fontFamily:"'DM Sans',sans-serif" }}
@@ -784,7 +784,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
                 style={{ padding:"8px 18px", borderRadius:8, border:`1.5px solid ${NL}`, background:"#fff", fontSize:13, fontWeight:600, cursor:"pointer", color:"#8C7A4A", transition:"all 0.15s" }}
                 onMouseEnter={e=>{e.currentTarget.style.borderColor=NC;e.currentTarget.style.color=NC;}}
                 onMouseLeave={e=>{e.currentTarget.style.borderColor=NL;e.currentTarget.style.color="#8C7A4A";}}>
-                <Icon e="✏️" /> Edit
+                Edit
               </button>
               {launchApp && <>
                 <button id="note-fc-btn" onClick={async()=>{
@@ -848,7 +848,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
             {activeNote.aiGenerated && (
               <>
                 <span style={{ width:4, height:4, borderRadius:"50%", background:NL, display:"inline-block" }} />
-                <span style={{ fontSize:11, fontWeight:700, color:"#4F6EF7", background:"#4F6EF715", borderRadius:10, padding:"2px 10px" }}><Icon e="🤖" /> AI Generated</span>
+                <span style={{ fontSize:11, fontWeight:700, color:"#4F6EF7", background:"#4F6EF715", borderRadius:10, padding:"2px 10px" }}>AI Generated</span>
               </>
             )}
           </div>
@@ -986,13 +986,13 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
               style={{ padding:"12px 28px", borderRadius:10, border:"none", background:NC, color:"#fff", fontSize:14, fontWeight:700, cursor:"pointer", boxShadow:`0 4px 16px ${NC}44`, transition:"all 0.18s" }}
               onMouseEnter={e=>e.currentTarget.style.opacity="0.88"}
               onMouseLeave={e=>e.currentTarget.style.opacity="1"}>
-              <Icon e="✏️" /> Edit This Note
+              Edit This Note
             </button>
             <button onClick={()=>{setNotesMsg("Turn into Course coming soon! ");setTimeout(()=>setNotesMsg(""),3000);}}
               style={{ padding:"12px 24px", borderRadius:10, border:`1.5px solid ${NC}30`, background:`${NC}10`, color:NC, fontSize:14, fontWeight:700, cursor:"pointer", transition:"all 0.18s" }}
               onMouseEnter={e=>{e.currentTarget.style.background=NC;e.currentTarget.style.color="#fff";}}
               onMouseLeave={e=>{e.currentTarget.style.background=`${NC}10`;e.currentTarget.style.color=NC;}}>
-              <Icon e="🎓" /> Turn into Course
+              Turn into Course
             </button>
           </div>
         </div>
@@ -1113,7 +1113,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
               {/* Meta row */}
               <div style={{ fontSize:11, color:"#B8A06A", marginBottom:32, display:"flex", alignItems:"center", gap:10, flexWrap:"wrap" }}>
                 <span>{new Date().toLocaleDateString([],{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</span>
-                {folder && <><span style={{ opacity:0.5 }}>·</span><span><Icon e="📁" /> {folders.find(f=>f.id===folder)?.name}</span></>}
+                {folder && <><span style={{ opacity:0.5 }}>·</span><span>{folders.find(f=>f.id===folder)?.name}</span></>}
               </div>
 
               {/* Divider under title */}
@@ -1149,12 +1149,12 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
             ))}
             <button onClick={()=>setShowChat(c=>!c)}
               style={{ padding:"5px 12px", borderRadius:6, border:`1px solid ${showChat?NC:"#C8C0A0"}`, background:showChat?`${NC}15`:"#fff", fontSize:11, fontWeight:700, cursor:"pointer", color:showChat?NC:ND, whiteSpace:"nowrap", marginLeft:4, transition:"all 0.15s" }}>
-              <Icon e="💬" /> Chat
+              Chat
             </button>
             {activeNote && (
               <button onClick={()=>setConfirmDeleteNote(true)}
                 style={{ marginLeft:"auto", padding:"5px 12px", borderRadius:6, border:"1px solid #FECACA", background:"transparent", fontSize:11, fontWeight:600, cursor:"pointer", color:"#E85D3F", whiteSpace:"nowrap" }}>
-                <Icon e="🗑" /> Delete
+                Delete
               </button>
             )}
           </div>
@@ -1192,7 +1192,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
           {showChat && (
             <div style={{ position:"fixed", bottom:52, right:20, width:360, maxHeight:"55vh", background:"#fff", border:`1.5px solid ${NC}`, borderRadius:14, boxShadow:"0 8px 32px rgba(0,0,0,0.15)", zIndex:200, display:"flex", flexDirection:"column", animation:"notes-fade 0.25s ease both" }}>
               <div style={{ padding:"12px 16px", borderBottom:`1px solid ${NL}`, display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0 }}>
-                <span style={{ fontSize:13, fontWeight:700, color:ND }}><Icon e="💬" /> Chat with Notes</span>
+                <span style={{ fontSize:13, fontWeight:700, color:ND }}>Chat with Notes</span>
                 <button onClick={()=>setShowChat(false)} style={{ background:"none",border:"none",color:"#B8A06A",cursor:"pointer",fontSize:14 }}>✕</button>
               </div>
               {chatMessages.length===0 && (

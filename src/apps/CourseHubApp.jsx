@@ -471,8 +471,8 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
       <div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#A8A59E',padding:'4px 10px 6px'}}>Send to...</div>
       {[
         {id:'flashcards',label:'Flash Cards',icon:'🃏',color:'#C8B8FF'},
-        {id:'notes',label:'Notes',icon:<Icon e="📄" />,color:'#F0D080'},
-        {id:'simplifier',label:'Text Simplifier',icon:<Icon e="🔍" />,color:'#6ED9B8'},
+        {id:'notes',label:'Notes',icon:null,color:'#F0D080'},
+        {id:'simplifier',label:'Text Simplifier',icon:null,color:'#6ED9B8'},
       ].map(app=>(
         <button key={app.id} onClick={()=>{sendToApp(app.id,sourceType,sourceId);setSendToMenu(null);}}
           style={{width:'100%',display:'flex',alignItems:'center',gap:10,padding:'8px 10px',borderRadius:8,border:'none',background:'transparent',cursor:'pointer',textAlign:'left'}}
@@ -539,10 +539,10 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
             {!addContentType&&(
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:8}}>
                 {[
-                  {id:'file',icon:<Icon e="📎" />,label:'Upload File',desc:'PDF, image, TXT, MD'},
-                  {id:'text',icon:<Icon e="✏️" />,label:'Paste Text',desc:'Notes, chapters, content'},
-                  {id:'link',icon:<Icon e="🔗" />,label:'Add Link',desc:'YouTube, article, website'},
-                  {id:'audio',icon:<Icon e="🎙️" />,label:'Record Audio',desc:'Lecture, voice notes'},
+                  {id:'file',icon:null,label:'Upload File',desc:'PDF, image, TXT, MD'},
+                  {id:'text',icon:null,label:'Paste Text',desc:'Notes, chapters, content'},
+                  {id:'link',icon:null,label:'Add Link',desc:'YouTube, article, website'},
+                  {id:'audio',icon:null,label:'Record Audio',desc:'Lecture, voice notes'},
                 ].map(t=>(
                   <button key={t.id} onClick={()=>setAddContentType(t.id)}
                     style={{display:'flex',alignItems:'center',gap:12,padding:'16px',borderRadius:14,border:'1.5px solid #ECEAE4',background:'#fff',cursor:'pointer',textAlign:'left',transition:'all 0.15s'}}
@@ -624,7 +624,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                     setAudioBlob(file);
                     e.target.value='';
                   }}/>
-                  <span style={{fontSize:12,fontWeight:600,color:'#6B6860'}}><Icon e="📂" /> Upload audio file (MP3, M4A, WAV…)</span>
+                  <span style={{fontSize:12,fontWeight:600,color:'#6B6860'}}>Upload audio file (MP3, M4A, WAV…)</span>
                 </label>
                 <input value={docName} onChange={e=>setDocName(e.target.value)} placeholder="Recording name (optional)" style={{width:'100%',padding:'9px 12px',borderRadius:9,border:'1.5px solid #ECEAE4',background:'#fff',fontSize:13,color:'#1A1814',outline:'none',marginBottom:16,boxSizing:'border-box',fontFamily:"'DM Sans',sans-serif"}} onFocus={e=>e.target.style.borderColor=active.color} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/>
               </>
@@ -722,7 +722,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
             <div style={{fontSize:10,fontWeight:700,letterSpacing:2,textTransform:'uppercase',color:active.color,marginBottom:8}}>{active.subject||'Course'}</div>
             <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:26,fontWeight:900,color:'#1A1814',margin:'0 0 16px'}}>{active.name}</h2>
             <div style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap'}}>
-              <button onClick={()=>{setEditCourseForm({name:active.name,subject:active.subject||'',color:active.color});setShowEditCourse(true);}} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:9,padding:'9px 16px',fontSize:13,fontWeight:600,cursor:'pointer',color:'#6B6860'}} onMouseEnter={e=>e.currentTarget.style.borderColor='#1A1814'} onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}><Icon e="✏️" /> Edit</button>
+              <button onClick={()=>{setEditCourseForm({name:active.name,subject:active.subject||'',color:active.color});setShowEditCourse(true);}} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:9,padding:'9px 16px',fontSize:13,fontWeight:600,cursor:'pointer',color:'#6B6860'}} onMouseEnter={e=>e.currentTarget.style.borderColor='#1A1814'} onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>Edit</button>
               <button onClick={()=>{setFolderForm({name:'',parentId:activeFolderId||null});setShowFolderModal(true);}} style={{background:'#fff',border:'1px solid #ECEAE4',borderRadius:9,padding:'9px 20px',fontSize:13,fontWeight:600,cursor:'pointer',color:'#1A1814',whiteSpace:'nowrap'}} onMouseEnter={e=>{e.currentTarget.style.borderColor='#1A1814';}} onMouseLeave={e=>{e.currentTarget.style.borderColor='#ECEAE4';}}>+ New Folder</button>
               <button onClick={()=>setShowAddDoc(true)} style={{background:'#1A1814',border:'none',borderRadius:9,padding:'9px 20px',fontSize:13,fontWeight:700,cursor:'pointer',color:'#F7F6F2',whiteSpace:'nowrap'}}>+ Add Document</button>
             </div>
@@ -736,7 +736,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                   <div style={{fontFamily:"'Playfair Display',serif",fontSize:20,fontWeight:900,color:'#1A1814',marginBottom:8}}>Start organizing</div>
                   <p style={{fontSize:13,color:'#8C8880',maxWidth:320,margin:'0 auto 20px',lineHeight:1.6}}>Create folders to organize your materials by chapter, week, or topic — then add documents inside them.</p>
                   <div style={{display:'flex',gap:10,justifyContent:'center'}}>
-                    <button onClick={()=>{setFolderForm({name:'',parentId:null});setShowFolderModal(true);}} style={{background:'#1A1814',border:'none',borderRadius:9,padding:'10px 20px',fontSize:13,fontWeight:700,cursor:'pointer',color:'#F7F6F2'}}><Icon e="📁" /> Create a Folder</button>
+                    <button onClick={()=>{setFolderForm({name:'',parentId:null});setShowFolderModal(true);}} style={{background:'#1A1814',border:'none',borderRadius:9,padding:'10px 20px',fontSize:13,fontWeight:700,cursor:'pointer',color:'#F7F6F2'}}>Create a Folder</button>
                     <button onClick={()=>setShowAddDoc(true)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:9,padding:'10px 20px',fontSize:13,fontWeight:600,cursor:'pointer',color:'#6B6860'}}>+ Add Document</button>
                   </div>
                 </div>
@@ -911,14 +911,14 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
             {genResult?.type==='send-cards'&&<div style={{background:'#F0FDF4',border:'1px solid #86EFAC',borderRadius:8,padding:'8px 12px',marginBottom:10,fontSize:12,color:'#166534',display:'flex',justifyContent:'space-between',alignItems:'center'}}><span>✓ "{genResult.name}" → {genResult.count} flashcards created!</span><button onClick={()=>launchApp('flashcards')} style={{background:'none',border:'none',cursor:'pointer',color:'#166534',fontWeight:700,textDecoration:'underline',fontSize:12}}>Open →</button></div>}
             {genResult?.type==='send-notes'&&<div style={{background:'#FFF9E6',border:'1px solid #F0D080',borderRadius:8,padding:'8px 12px',marginBottom:10,fontSize:12,color:'#8B6914',display:'flex',justifyContent:'space-between',alignItems:'center'}}><span>✓ "{genResult.name}" sent to Notes!</span><button onClick={()=>launchApp('notes')} style={{background:'none',border:'none',cursor:'pointer',color:'#8B6914',fontWeight:700,textDecoration:'underline',fontSize:12}}>Open →</button></div>}
             {genResult?.type==='error'&&<div style={{background:'#FEF2F2',border:'1px solid #FECACA',borderRadius:8,padding:'8px 12px',marginBottom:10,fontSize:12,color:'#E85D3F'}}>{genResult.msg}</div>}
-            {sendingTo&&<div style={{background:'#EEF2FF',border:'1px solid #C7D2FE',borderRadius:8,padding:'8px 12px',marginBottom:10,fontSize:12,color:'#4338CA'}}><Icon e="⏳" /> Sending to {sendingTo}…</div>}
+            {sendingTo&&<div style={{background:'#EEF2FF',border:'1px solid #C7D2FE',borderRadius:8,padding:'8px 12px',marginBottom:10,fontSize:12,color:'#4338CA'}}>Sending to {sendingTo}…</div>}
             {genResult?.type==='map'&&<div style={{background:'#FFF5F7',border:'1px solid #F0A8C0',borderRadius:8,padding:'8px 12px',marginBottom:10,fontSize:12,color:'#9B1446'}}>✓ Brain map created! <button onClick={()=>launchApp('brainmap')} style={{marginLeft:6,background:'none',border:'none',cursor:'pointer',color:'#9B1446',fontWeight:700,textDecoration:'underline',fontSize:12}}>Open Brain Map →</button></div>}
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}>
               <button onClick={generateFlashCards} disabled={generating==='cards'} style={{padding:'12px',borderRadius:10,border:'none',background:active.color,fontSize:13,fontWeight:700,cursor:'pointer',color:'#1A1814',display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>
                 {generating==='cards'?<><span style={{width:12,height:12,border:'2px solid rgba(26,24,20,0.3)',borderTopColor:'#1A1814',borderRadius:'50%',animation:'qbSpin 0.6s linear infinite',display:'inline-block'}}/>{genProgress||'Generating…'}</>:<>🃏 Generate Flash Cards</>}
               </button>
               <button onClick={generateBrainMap} disabled={generating==='map'||!(active.documents||[]).length} style={{padding:'12px',borderRadius:10,border:'none',background:(active.documents||[]).length?'#F0A8C0':'#ECEAE4',fontSize:13,fontWeight:700,cursor:(active.documents||[]).length?'pointer':'default',color:(active.documents||[]).length?'#9B1446':'#A8A59E',display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>
-                {generating==='map'?<><span style={{width:12,height:12,border:'2px solid rgba(155,20,70,0.3)',borderTopColor:'#9B1446',borderRadius:'50%',animation:'qbSpin 0.6s linear infinite',display:'inline-block'}}/>{genProgress||'Generating…'}</>:<><Icon e="🧠" /> Generate Brain Map</>}
+                {generating==='map'?<><span style={{width:12,height:12,border:'2px solid rgba(155,20,70,0.3)',borderTopColor:'#9B1446',borderRadius:'50%',animation:'qbSpin 0.6s linear infinite',display:'inline-block'}}/>{genProgress||'Generating…'}</>:<>Generate Brain Map</>}
               </button>
             </div>
           </div>
@@ -957,17 +957,17 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                     <div key={folder.id}>
                       <div style={{fontSize:11,fontWeight:700,color:'#3A3530',padding:'4px 6px',borderRadius:6,cursor:'pointer',display:'flex',alignItems:'center',gap:5}}
                         onClick={()=>navigateTo(course,'course')}>
-                        <Icon e="📁" /> {folder.name}
+                        {folder.name}
                       </div>
                       {(course.folders||[]).filter(sf=>sf.parentId===folder.id).map(sub=>(
                         <div key={sub.id} style={{fontSize:11,color:'#6B6860',padding:'3px 6px 3px 18px',cursor:'pointer'}}
                           onClick={()=>navigateTo(course,'course')}>
-                          <Icon e="📁" /> {sub.name}
+                          {sub.name}
                         </div>
                       ))}
                       {(course.documents||[]).filter(d=>d.folderId===folder.id).map(doc=>(
                         <div key={doc.id} style={{fontSize:11,color:'#6B6860',padding:'3px 6px 3px 18px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
-                          <Icon e="📄" /> {doc.name}
+                          {doc.name}
                         </div>
                       ))}
                     </div>
@@ -977,7 +977,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                       <div style={{fontSize:10,color:'#A8A59E',padding:'4px 6px',fontWeight:600}}>Uncategorized</div>
                       {(course.documents||[]).filter(d=>!d.folderId).map(doc=>(
                         <div key={doc.id} style={{fontSize:11,color:'#6B6860',padding:'3px 6px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
-                          <Icon e="📄" /> {doc.name}
+                          {doc.name}
                         </div>
                       ))}
                     </div>
@@ -1058,16 +1058,16 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                     </div>
                   </div>
                   <div style={{display:'flex',gap:12,paddingTop:12,borderTop:'1px solid #F0EDE8'}}>
-                    <span style={{fontSize:12,color:'#8C8880'}}><Icon e="📄" /> {(course.documents||[]).length} docs</span>
+                    <span style={{fontSize:12,color:'#8C8880'}}>{(course.documents||[]).length} docs</span>
                     <span style={{fontSize:12,color:'#8C8880'}}>🃏 {(course.flashDeckIds||[]).length} decks</span>
-                    <span style={{fontSize:12,color:'#8C8880'}}><Icon e="🧠" /> {(course.brainMapIds||[]).length} maps</span>
+                    <span style={{fontSize:12,color:'#8C8880'}}>{(course.brainMapIds||[]).length} maps</span>
                   </div>
                 </div>
               ))}
             </div>
           </>
         )}
-        {courses.length===0&&(<div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:16,marginBottom:40}}>{[['1','Upload','Paste notes, syllabus, or textbook chapters.',<Icon e="📄" />],['2','Generate','AI creates flash cards and brain maps from your content.','✦'],['3','Study','Use your generated content across all apps.',<Icon e="🚀" />]].map(([n,title,desc,icon])=>(<div key={n} style={{background:'#fff',border:'1.5px solid #ECEAE4',borderRadius:14,padding:'20px',textAlign:'center'}}><div style={{width:40,height:40,borderRadius:'50%',background:CH+'20',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,margin:'0 auto 12px'}}>{icon}</div><div style={{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#166534',marginBottom:6}}>Step {n}</div><div style={{fontSize:14,fontWeight:700,color:'#1A1814',marginBottom:6}}>{title}</div><div style={{fontSize:12,color:'#6B6860',lineHeight:1.6}}>{desc}</div></div>))}</div>)}
+        {courses.length===0&&(<div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:16,marginBottom:40}}>{[['1','Upload','Paste notes, syllabus, or textbook chapters.',null],['2','Generate','AI creates flash cards and brain maps from your content.','✦'],['3','Study','Use your generated content across all apps.',null]].map(([n,title,desc,icon])=>(<div key={n} style={{background:'#fff',border:'1.5px solid #ECEAE4',borderRadius:14,padding:'20px',textAlign:'center'}}><div style={{width:40,height:40,borderRadius:'50%',background:CH+'20',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,margin:'0 auto 12px'}}>{icon}</div><div style={{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#166534',marginBottom:6}}>Step {n}</div><div style={{fontSize:14,fontWeight:700,color:'#1A1814',marginBottom:6}}>{title}</div><div style={{fontSize:12,color:'#6B6860',lineHeight:1.6}}>{desc}</div></div>))}</div>)}
 
       </div>
       {showCreate&&(<div style={{position:'fixed',inset:0,zIndex:300,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(0,0,0,0.5)',backdropFilter:'blur(8px)'}} onClick={()=>setShowCreate(false)}><div style={{background:'#fff',borderRadius:18,padding:'36px',width:440,maxWidth:'94vw',animation:'ch-fade 0.2s ease'}} onClick={e=>e.stopPropagation()}><div style={{fontSize:28,marginBottom:14}}>◎</div><h3 style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:900,color:'#1A1814',marginBottom:6}}>Create a Course</h3><p style={{fontSize:13,color:'#8C8880',marginBottom:24,lineHeight:1.6}}>Give your course a name. You will add documents after.</p><input value={createForm.name} onChange={e=>setCreateForm(f=>({...f,name:e.target.value}))} onKeyDown={e=>{if(e.key==='Enter')createCourse();e.stopPropagation();}} placeholder="Course name e.g. Biology 101" style={{width:'100%',padding:'12px 14px',border:'1.5px solid #ECEAE4',borderRadius:9,fontSize:14,color:'#1A1814',background:'#fff',fontFamily:"'DM Sans',sans-serif",outline:'none',marginBottom:12,boxSizing:'border-box'}} onFocus={e=>e.target.style.borderColor='#1A1814'} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/><input value={createForm.subject} onChange={e=>setCreateForm(f=>({...f,subject:e.target.value}))} placeholder="Subject e.g. Biology, Math, History" style={{width:'100%',padding:'12px 14px',border:'1.5px solid #ECEAE4',borderRadius:9,fontSize:14,color:'#1A1814',background:'#fff',fontFamily:"'DM Sans',sans-serif",outline:'none',marginBottom:12,boxSizing:'border-box'}} onFocus={e=>e.target.style.borderColor='#1A1814'} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/><textarea value={createForm.description} onChange={e=>setCreateForm(f=>({...f,description:e.target.value}))} placeholder="Description (optional)" style={{width:'100%',padding:'12px 14px',border:'1.5px solid #ECEAE4',borderRadius:9,fontSize:13,color:'#1A1814',background:'#fff',fontFamily:"'DM Sans',sans-serif",outline:'none',resize:'none',minHeight:72,marginBottom:16,boxSizing:'border-box'}} onFocus={e=>e.target.style.borderColor='#1A1814'} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/><div style={{marginBottom:20}}><div style={{fontSize:11,fontWeight:700,letterSpacing:1,textTransform:'uppercase',color:'#8C8880',marginBottom:8}}>Color</div><div style={{display:'flex',gap:8}}>{PALETTE.map(col=>(<button key={col} onClick={()=>setCreateForm(f=>({...f,color:col}))} style={{width:28,height:28,borderRadius:'50%',background:col,border:`3px solid ${createForm.color===col?'#1A1814':'transparent'}`,cursor:'pointer'}}/>))}</div></div><div style={{display:'flex',gap:10}}><button onClick={()=>setShowCreate(false)} style={{flex:1,padding:'11px',borderRadius:9,border:'1px solid #ECEAE4',background:'#fff',fontSize:13,fontWeight:600,cursor:'pointer',color:'#8C8880'}}>Cancel</button><button onClick={createCourse} disabled={!createForm.name.trim()} style={{flex:2,padding:'11px',borderRadius:9,border:'none',background:createForm.name.trim()?'#1A1814':'#ECEAE4',fontSize:13,fontWeight:700,cursor:createForm.name.trim()?'pointer':'default',color:createForm.name.trim()?'#F7F6F2':'#A8A59E'}}>Create Course →</button></div></div></div>)}
