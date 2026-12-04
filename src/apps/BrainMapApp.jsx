@@ -264,7 +264,7 @@ function BrainMapCanvas({ map, onNodesChange, onBack, allDecks = FC_DECKS }) {
     try {
       const res = await aiFetch('/api/claude', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:600,
+        body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:600, tier:'fast',
           messages:[{role:'user', content:`Generate 5-7 key subtopics for a brain map node about "${topic}". Respond ONLY with JSON: {"nodes":[{"label":"short 1-4 word label","note":"one sentence"},...]}. No duplicates.`}]
         })
       });

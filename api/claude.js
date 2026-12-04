@@ -1,8 +1,9 @@
 import { guard } from "./_lib/guard.js";
+import { MODELS, addCaching } from "./_lib/ai.js";
 
 // The server decides the model and the reply-length ceiling; the browser can't override them.
-const MODEL = "claude-sonnet-4-6";
 const MAX_TOKENS_CAP = 6000;
+const FAST_TOKENS_CAP = 2000;
 const MAX_MESSAGES = 80;
 
 export default async function handler(req, res) {
@@ -24,10 +25,12 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: { message: "Invalid request" } });
     }
 
+    // The browser may ask for the cheaper "fast" tier for small jobs; everything else uses "smart".
+    const tier = input.tier === "fast" ? "fast" : "smart";
     const requested = parseInt(input.max_tokens, 10);
     const body = {
-      model: MODEL,
-      max_tokens: Math.min(Number.isFinite(requested) && requested > 0 ? requested : 1000, MAX_TOKENS_CAP),
+      model: MODELS[tier],
+      max_tokens: Math.min(Number.isFinite(requested) && requested > 0 ? requested : 1000, tier === "fast" ? FAST_TOKENS_CAP : MAX_TOKENS_CAP),
       messages: input.messages,
     };
     if (typeof input.system === "string" || Array.isArray(input.system)) body.system = input.system;
@@ -41,7 +44,7 @@ export default async function handler(req, res) {
         "anthropic-version": "2023-06-01",
         "anthropic-beta": "pdfs-2024-09-25",
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify(addCaching(body)),
     });
     const data = await response.json();
     if (!response.ok) {

@@ -1,9 +1,11 @@
 // Ace, the Ace It Galaxy study owl. Ace's personality and safety rules live here on the
 // server, so they can't be changed from the browser. The browser only sends the chat and
 // some facts about the student's own study data.
-import { guard } from "./_lib/guard.js";
+import { guard, verifyUser, getUsage } from "./_lib/guard.js";
+import { MODELS, addCaching } from "./_lib/ai.js";
 
-const MODEL = "claude-sonnet-4-6";
+// The quick floating chat and memory notes use the fast tier; the full assistant uses the smart one.
+const MODEL_FOR = { mini: MODELS.fast, full: MODELS.smart, remember: MODELS.fast };
 const MODES = { mini: 400, full: 2000, remember: 300 };  // reply length per request type
 const MAX_MESSAGES = 60;
 const MAX_MESSAGE_CHARS = 8000;
@@ -44,6 +46,13 @@ const MODE_NOTE = {
 const clean = (s, max) => String(s ?? "").slice(0, max);
 
 export default async function handler(req, res) {
+  // GET /api/ace?usage=1 → today's AI uses for the signed-in student (doesn't count as a use).
+  if (req.method === "GET" && req.query?.usage) {
+    const u = await verifyUser(req, res);
+    if (!u) return;
+    try { return res.status(200).json(await getUsage(u.uid)); }
+    catch (e) { console.error("ace usage:", e.message); return res.status(503).json({ error: { message: "Unavailable" } }); }
+  }
   if (req.method !== "POST") return res.status(405).json({ error: { message: "Method not allowed" } });
 
   const user = await guard(req, res);
@@ -71,7 +80,7 @@ export default async function handler(req, res) {
       const response = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model: MODEL, max_tokens: MODES.remember, system: REMEMBER_PROMPT,
+        body: JSON.stringify({ model: MODEL_FOR.remember, max_tokens: MODES.remember, system: REMEMBER_PROMPT,
           messages: [{ role: "user", content: `<already_remembered>\n${known.map(k => "- " + k).join("\n")}\n</already_remembered>\n\n<conversation>\n${transcript}\n</conversation>` }] }),
       });
       const data = await response.json();
@@ -96,7 +105,7 @@ export default async function handler(req, res) {
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL, max_tokens: MODES[mode], system, messages }),
+      body: JSON.stringify(addCaching({ model: MODEL_FOR[mode], max_tokens: MODES[mode], system, messages })),
     });
     const data = await response.json();
     if (!response.ok) {

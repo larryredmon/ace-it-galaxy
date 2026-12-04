@@ -5,7 +5,9 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { getAppCheck } from "firebase-admin/app-check";
 
-export const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT) || 100;
+// Daily AI allowance per student, counted in "uses". Most requests cost 1; file uploads cost more
+// because reading a whole PDF is the most expensive thing the site does. Change in Vercel: AI_DAILY_LIMIT.
+export const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT) || 50;
 const TIME_ZONE = "America/Chicago";
 
 export function adminApp() {
@@ -38,7 +40,20 @@ export async function checkAppCheck(req, res) {
 }
 
 // Returns the verified Firebase user, or null after sending an error response.
-export async function guard(req, res) {
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
+
+function sendUsage(res, used) {
+  res.setHeader("X-AI-Used", String(Math.min(used, DAILY_LIMIT)));
+  res.setHeader("X-AI-Limit", String(DAILY_LIMIT));
+}
+
+// Today's usage for a student, without counting a use (for the "AI uses today" display).
+export async function getUsage(uid) {
+  const snap = await getFirestore(adminApp()).collection("aceUsage").doc(`${uid}_${today()}`).get();
+  return { used: Math.min(snap.exists ? snap.data().count || 0 : 0, DAILY_LIMIT), limit: DAILY_LIMIT };
+}
+
+export async function guard(req, res, { cost = 1 } = {}) {
   let app;
   try {
     app = adminApp();
@@ -59,20 +74,23 @@ export async function guard(req, res) {
   }
 
   // One counter document per student per day (Central time).
-  const day = new Date().toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
+  const day = today();
   const db = getFirestore(app);
   const ref = db.collection("aceUsage").doc(`${user.uid}_${day}`);
   try {
-    const allowed = await db.runTransaction(async (tx) => {
+    const result = await db.runTransaction(async (tx) => {
       const snap = await tx.get(ref);
       const count = snap.exists ? snap.data().count || 0 : 0;
-      if (count >= DAILY_LIMIT) return false;
-      tx.set(ref, { uid: user.uid, day, count: count + 1, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-      return true;
+      if (count + cost > DAILY_LIMIT) return { ok: false, count };
+      tx.set(ref, { uid: user.uid, day, count: count + cost, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      return { ok: true, count: count + cost };
     });
-    if (!allowed) {
-      return fail(res, 429, "daily_limit",
-        `You've used all ${DAILY_LIMIT} of today's AI requests. They reset at midnight Central time.`);
+    sendUsage(res, result.count);
+    if (!result.ok) {
+      const left = Math.max(DAILY_LIMIT - result.count, 0);
+      return fail(res, 429, "daily_limit", left > 0
+        ? `This needs ${cost} AI uses and you have ${left} left today. They reset at midnight Central time.`
+        : `You've used all ${DAILY_LIMIT} of today's AI uses. They reset at midnight Central time.`);
     }
   } catch (e) {
     console.error("usage counter:", e.message);

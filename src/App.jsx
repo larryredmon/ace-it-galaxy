@@ -5,7 +5,7 @@ import { db, auth, APPLE_SIGNIN_ENABLED, googleProvider, appleProvider, appCheck
 import { signInWithEmailAndPassword, linkWithCredential, createUserWithEmailAndPassword, updateProfile, sendEmailVerification, signInWithPopup, GoogleAuthProvider, OAuthProvider, signInWithRedirect, sendPasswordResetEmail, signOut, setPersistence, browserLocalPersistence, getRedirectResult, onAuthStateChanged } from "firebase/auth";
 import { cloudSync } from "./cloudSync";
 import { AceHead, PA_COLOR, PA_DARK, PA_GLOW, aceRemember, aiFetch, readAceMemory, tpSync, useInstallApp } from "./shared.jsx";
-import { Icon } from "./shared.jsx";
+import { Icon, useAiUsage } from "./shared.jsx";
 
 const FlashCardsApp = lazy(() => import("./apps/FlashCardsApp.jsx"));
 const BrainMapApp = lazy(() => import("./apps/BrainMapApp.jsx"));
@@ -469,6 +469,7 @@ function Planet({ planet, onClick, isActive }) {
 // Panel slide-in from left
 function Sidebar({ isOpen, onClose, planets, onSelect, activePlanet, user, openAuth, onLogout, recentApps = [], onLaunch }) {
   const installApp = useInstallApp();
+  const aiUsage = useAiUsage(isOpen && !!user);
   return (
     <>
       {isOpen && (
@@ -502,7 +503,9 @@ function Sidebar({ isOpen, onClose, planets, onSelect, activePlanet, user, openA
                 <div style={{ width: 40, height: 40, borderRadius: "50%", flexShrink: 0, background: "linear-gradient(135deg,#9B7FFF,#F5D96A)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Montserrat',sans-serif", fontSize: 15, fontWeight: 700, color: "rgba(0,0,0,0.75)" }}>{user.avatar}</div>
                 <div>
                   <div style={{ fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,0.9)", fontFamily: "'DM Sans',sans-serif" }}>{user.name}</div>
-                  <div style={{ fontSize: 11, color: "#6ED9B8", marginTop: 2, fontFamily: "'DM Sans',sans-serif" }}>● Active</div>
+                  <div style={{ fontSize: 11, color: "#6ED9B8", marginTop: 2, fontFamily: "'DM Sans',sans-serif" }}>
+                    {aiUsage ? `AI uses today: ${aiUsage.used} of ${aiUsage.limit}` : "● Active"}
+                  </div>
                 </div>
               </div>
               <button onClick={onLogout} style={{ width: "100%", padding: "8px 0", borderRadius: 8, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", fontSize: 12, fontWeight: 500, color: "rgba(255,255,255,0.45)", cursor: "pointer", fontFamily: "'DM Sans',sans-serif", transition: "all 0.15s" }}
