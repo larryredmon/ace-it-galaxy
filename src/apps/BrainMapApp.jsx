@@ -533,7 +533,7 @@ function BrainMapCanvas({ map, onNodesChange, onBack, allDecks = FC_DECKS }) {
                       <div key={did} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 9px", background: "rgba(255,255,255,0.04)", borderRadius: 7, border: "1px solid rgba(255,255,255,0.07)" }}>
                         <div style={{ width: 7, height: 7, borderRadius: 2, background: deck.color, flexShrink: 0 }} />
                         <div style={{ flex: 1, fontSize: 11, fontWeight: 600, color: "rgba(255,255,255,0.65)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{deck.title}</div>
-                        <button onClick={() => updateNode(selectedNode.id, { deckIds: selectedNode.deckIds.filter(i => i !== did) })}
+                        <button aria-label="Close" onClick={() => updateNode(selectedNode.id, { deckIds: selectedNode.deckIds.filter(i => i !== did) })}
                           style={{ background: "none", border: "none", cursor: "pointer", fontSize: 10, color: "rgba(255,255,255,0.2)", padding: 0 }}>✕</button>
                       </div>
                     );
@@ -628,7 +628,7 @@ function BrainMapCanvas({ map, onNodesChange, onBack, allDecks = FC_DECKS }) {
             {/* Header */}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 18 }}>
               <div>
-                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#A8A59E", marginBottom: 4 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 4 }}>
                   Studying · <span style={{ color: "#1A1814" }}>{studyNode.label.replace("\n", " ")}</span>
                 </div>
                 {studyDecks.length > 1 && (
@@ -642,13 +642,13 @@ function BrainMapCanvas({ map, onNodesChange, onBack, allDecks = FC_DECKS }) {
                   </div>
                 )}
               </div>
-              <button onClick={closeStudy} style={{ background: "#ECEAE4", border: "none", borderRadius: 7, width: 30, height: 30, cursor: "pointer", fontSize: 13, color: "#8C8880", flexShrink: 0 }}>✕</button>
+              <button aria-label="Close" onClick={closeStudy} style={{ background: "#ECEAE4", border: "none", borderRadius: 7, width: 30, height: 30, cursor: "pointer", fontSize: 13, color: "#6B675F", flexShrink: 0 }}>✕</button>
             </div>
 
             {activeSDeck && activeSCard ? (
               <>
                 {/* Progress bar */}
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#A8A59E", marginBottom: 6 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#7A766E", marginBottom: 6 }}>
                   <span style={{ fontWeight: 700, color: activeSDeck.color }}>{activeSDeck.title}</span>
                   <span>{studyCardIdx + 1} / {activeSDeck.cards.length}</span>
                 </div>
@@ -676,7 +676,7 @@ function BrainMapCanvas({ map, onNodesChange, onBack, allDecks = FC_DECKS }) {
                 </div>
               </>
             ) : (
-              <div style={{ textAlign: "center", padding: "32px 0", color: "#A8A59E", fontSize: 14 }}>No flash card decks linked to this node.<br /><span style={{ fontSize: 12 }}>Select the node and click "+ Attach Flash Deck"</span></div>
+              <div style={{ textAlign: "center", padding: "32px 0", color: "#7A766E", fontSize: 14 }}>No flash card decks linked to this node.<br /><span style={{ fontSize: 12 }}>Select the node and click "+ Attach Flash Deck"</span></div>
             )}
           </div>
         </>
@@ -750,13 +750,13 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
         <style>{`* { box-sizing: border-box; } @keyframes bm-pop { from { opacity:0; transform:scale(0.9); } to { opacity:1; transform:scale(1); } } @keyframes bm-fade { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }`}</style>
         {/* Nav */}
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 200, height: 56, background: "rgba(12,11,24,0.97)", borderBottom: "1px solid rgba(255,255,255,0.07)", display: "flex", alignItems: "center", paddingLeft: 16, paddingRight: 20, gap: 12, backdropFilter: "blur(10px)" }}>
-          <button onClick={() => setSidebarOpen(o => !o)} style={{ background: "none", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 6, width: 34, height: 34, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4 }}>
+          <button aria-label="Open menu" onClick={() => setSidebarOpen(o => !o)} style={{ background: "none", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 6, width: 34, height: 34, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4 }}>
             <div style={{ width: 13, height: 1.5, background: "rgba(255,255,255,0.6)", borderRadius: 1 }} />
             <div style={{ width: 9,  height: 1.5, background: "rgba(255,255,255,0.35)", borderRadius: 1 }} />
             <div style={{ width: 13, height: 1.5, background: "rgba(255,255,255,0.6)", borderRadius: 1 }} />
           </button>
-          <button onClick={onBack} style={{ background: "none", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 6, padding: "5px 12px", fontSize: 11, cursor: "pointer", color: "rgba(255,255,255,0.4)" }}
-            onMouseEnter={e => e.currentTarget.style.color = "#fff"} onMouseLeave={e => e.currentTarget.style.color = "rgba(255,255,255,0.4)"}>← Galaxy</button>
+          <button aria-label="Back to Galaxy" onClick={onBack} style={{ background: "none", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 6, padding: "5px 12px", fontSize: 11, cursor: "pointer", color: "rgba(255,255,255,0.4)" }}
+            onMouseEnter={e => e.currentTarget.style.color = "#fff"} onMouseLeave={e => e.currentTarget.style.color = "rgba(255,255,255,0.4)"}>←<span className="aig-hide-sm"> Galaxy</span></button>
           <div style={{ display: "flex", background: "rgba(255,255,255,0.05)", borderRadius: 8, padding: 3, gap: 2 }}>
             {[["home","Home"],["maps","Maps"]].map(([v,label]) => (
               <button key={v} onClick={() => setView(v)} style={{ padding: "4px 12px", borderRadius: 6, border: "none", fontSize: 11, fontWeight: 600, cursor: "pointer", background: "transparent", color: "rgba(255,255,255,0.35)" }}
@@ -784,7 +784,7 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
               <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 15, fontWeight: 800, color: "#F0A8C0" }}>Ace It Brain Map</div>
               <div style={{ fontSize: 9, color: "rgba(255,255,255,0.2)", letterSpacing: 3, textTransform: "uppercase", marginTop: 1 }}>Ace It</div>
             </div>
-            <button onClick={() => setSidebarOpen(false)} style={{ background: "none", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 4, width: 26, height: 26, cursor: "pointer", color: "rgba(255,255,255,0.3)", fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
+            <button aria-label="Close" onClick={() => setSidebarOpen(false)} style={{ background: "none", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 4, width: 26, height: 26, cursor: "pointer", color: "rgba(255,255,255,0.3)", fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
           </div>
           {/* User */}
           <div style={{ padding: "14px 14px", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
@@ -847,7 +847,7 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
         <div style={{ padding: "0 20px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             {/* Hamburger */}
-            <button onClick={() => setSidebarOpen(o => !o)}
+            <button aria-label="Open menu" onClick={() => setSidebarOpen(o => !o)}
               style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, width: 36, height: 36, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4.5, flexShrink: 0 }}
               onMouseEnter={e => e.currentTarget.style.borderColor = "#ECEAE4"}
               onMouseLeave={e => e.currentTarget.style.borderColor = "#ECEAE4"}>
@@ -855,12 +855,12 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
               <div style={{ width: 10, height: 1.5, background: "#5A5752", borderRadius: 1, alignSelf: "flex-start", marginLeft: 2 }} />
               <div style={{ width: 14, height: 1.5, background: "#5A5752", borderRadius: 1 }} />
             </button>
-            <button onClick={onBack} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", color: "#6F6B63", transition: "all 0.15s" }}
-              onMouseEnter={e => e.currentTarget.style.color = "#1A1814"} onMouseLeave={e => e.currentTarget.style.color = "#6F6B63"}>← Galaxy</button>
+            <button aria-label="Back to Galaxy" onClick={onBack} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", color: "#6F6B63", transition: "all 0.15s" }}
+              onMouseEnter={e => e.currentTarget.style.color = "#1A1814"} onMouseLeave={e => e.currentTarget.style.color = "#6F6B63"}>←<span className="aig-hide-sm"> Galaxy</span></button>
             <div style={{ width: 1, height: 18, background: "#fff" }} />
             <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
               <div style={{ width: 30, height: 30, borderRadius: 8, background: "#F0A8C0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>✺</div>
-              <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, fontWeight: 800, color: "#1A1814" }}><span style={{ color: "#B8476E" }}>Ace It</span> Brain Map</span>
+              <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, fontWeight: 800, color: "#1A1814" }}><span className="aig-hide-sm" style={{ color: "#B8476E" }}>Ace It</span> Brain Map</span>
             </div>
           </div>
           <div className="bm-nav-tabs" style={{ display: "flex", background: "#F1EFEA", borderRadius: 9, padding: 3, gap: 2 }}>
@@ -892,7 +892,7 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
             <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 15, fontWeight: 800, color: "#F0A8C0" }}>Ace It Brain Map</div>
             <div style={{ fontSize: 9, color: "rgba(255,255,255,0.2)", letterSpacing: 3, textTransform: "uppercase", marginTop: 1 }}>Ace It</div>
           </div>
-          <button onClick={() => setSidebarOpen(false)} style={{ background: "none", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 4, width: 26, height: 26, cursor: "pointer", color: "rgba(255,255,255,0.3)", fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
+          <button aria-label="Close" onClick={() => setSidebarOpen(false)} style={{ background: "none", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 4, width: 26, height: 26, cursor: "pointer", color: "rgba(255,255,255,0.3)", fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
         </div>
         {!user ? (
           <div style={{ padding: "16px", display: "flex", gap: 8 }}>
@@ -934,7 +934,7 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
               ✺ Visual Mind Mapping
             </div>
             <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(40px, 6vw, 68px)", fontWeight: 900, color: "#F7F6F2", lineHeight: 1.08, marginBottom: 20, letterSpacing: -1.5 }}>
-              <span style={{ color: "#F0A8C0" }}>Ace It</span> Brain Map</h1>
+              <span className="aig-hide-sm" style={{ color: "#F0A8C0" }}>Ace It</span> Brain Map</h1>
             <p style={{ fontSize: 17, fontWeight: 300, color: "rgba(247,246,242,0.45)", lineHeight: 1.7, maxWidth: 520, margin: "0 auto 40px" }}>
               Build beautiful mind maps and attach flash card decks directly to topics — so studying and understanding happen in the same place.
             </p>
@@ -949,7 +949,7 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
 
           {/* Stats strip */}
           <div style={{ background: "#fff", borderTop: "1px solid #ECEAE4", borderBottom: "1px solid #ECEAE4" }}>
-            <div className="bm-stats-grid" style={{ maxWidth: 1100, margin: "0 auto", padding: "0 24px", display: "grid", gridTemplateColumns: "repeat(4, 1fr)" }}>
+            <div className="bm-stats-grid aig-stats" style={{ maxWidth: 1100, margin: "0 auto", padding: "0 24px", display: "grid", gridTemplateColumns: "repeat(4, 1fr)" }}>
               {[
                 [maps.length.toString(), "Brain Maps"],
                 [maps.reduce((a, m) => a + m.nodes.length, 0).toString(), "Total Nodes"],
@@ -1115,7 +1115,7 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
                       <span style={{ fontSize:11, color:"#6F6B63" }}>
                         {avg ? `${avg.toFixed(1)} (${m.ratings.length} ${m.ratings.length===1?"rating":"ratings"})` : "No ratings yet"}
                       </span>
-                      {!user && <span style={{ fontSize:11, color:"#8C8880" }}>· Log in to rate</span>}
+                      {!user && <span style={{ fontSize:11, color:"#6B675F" }}>· Log in to rate</span>}
                     </div>
                     <button onClick={() => openMap(m)}
                       style={{ width:"100%", padding:"9px 0", borderRadius:8, border:"none", background:"#F0A8C0", color:"#1A1814", fontSize:12, fontWeight:700, cursor:"pointer", transition:"all 0.18s" }}

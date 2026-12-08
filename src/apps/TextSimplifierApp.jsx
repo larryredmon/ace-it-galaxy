@@ -135,6 +135,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
   const [inputMode, setInputMode]     = useState("text");   // text | youtube
   const [inputText, setInputText]     = useState("");
   const [ytUrl, setYtUrl]             = useState("");
+  const [ytTranscript, setYtTranscript] = useState(""); // optional: pasted from YouTube's "Show transcript"
   const [ytDetailLevel, setYtDetailLevel] = useState("overview");
   const [ytLoadStep, setYtLoadStep]   = useState(0); // 0=idle, 1=fetching, 2=analyzing, 3=generating, 4=done
   const [outputText, setOutputText]   = useState("");
@@ -157,6 +158,13 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
   useEffect(()=>()=>{window.speechSynthesis?.cancel();},[]);
 
   const ytId = getYoutubeId(ytUrl);
+  // Without a transcript the AI only sees the title and channel, so it says so. With one, it summarizes the real content.
+  const videoPrompt = (cfg, meta) => {
+    const base = cfg.prompt(meta, ytUrl);
+    const t = ytTranscript.trim();
+    if (!t) return base;
+    return base.replace(/You cannot access or watch the video directly\.[^\n]*\n/, "The user pasted the video's transcript below. Base every point on the transcript, not on guesses from the title.\n") + `\n\nTranscript:\n${t.slice(0, 40000)}`;
+  };
   const isValidYt = !!ytId;
 
   const buildPrompt = () => {
@@ -216,7 +224,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
     const cfg = YT_DETAIL_LEVELS.find(d => d.id === levelId);
     try {
       const res = await aiFetch("/api/claude", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 2000, messages: [{ role: "user", content: cfg.prompt(meta, ytUrl) }] }),
+        body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 2000, messages: [{ role: "user", content: videoPrompt(cfg, meta) }] }),
       });
       const data = await res.json();
       const result = data.content?.find(b => b.type === "text")?.text || "";
@@ -246,7 +254,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
         body: JSON.stringify({
           model: "claude-sonnet-4-6",
           max_tokens: 2000,
-          messages: [{ role: "user", content: cfg.prompt(meta, ytUrl) }],
+          messages: [{ role: "user", content: videoPrompt(cfg, meta) }],
         }),
       });
       const data = await res.json();
@@ -338,7 +346,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
                 <div style={{ fontSize: 14, color: "#5A5752", lineHeight: 1.6 }}>{match[2]}</div>
               </div>
             );
-            return <div key={i} style={{ fontSize: 14, color: "#8C8880", paddingLeft: 4 }}>{line}</div>;
+            return <div key={i} style={{ fontSize: 14, color: "#6B675F", paddingLeft: 4 }}>{line}</div>;
           })}
         </div>
       );
@@ -351,7 +359,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
 
   const YT_LOAD_STEPS = [
     { icon: null, label: "Connecting to YouTube…" },
-    { icon: null, label: "Fetching video transcript…" },
+    { icon: null, label: "Looking up the video…" },
     { icon: null, label: "AI analyzing content…" },
     { icon: null, label: "Generating your summary…" },
   ];
@@ -388,19 +396,19 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
       <nav style={{ background: "#fff", borderBottom: "1px solid #ECEAE4", position: "sticky", top: 0, zIndex: 100 }}>
         <div style={{ padding: "0 20px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <button onClick={()=>setTsMenuOpen(o=>!o)} style={{background:"none",border:"1px solid #ECEAE4",borderRadius:7,width:34,height:34,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:4,flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.borderColor="#1A1814"} onMouseLeave={e=>e.currentTarget.style.borderColor="#ECEAE4"}>
+            <button aria-label="Open menu" onClick={()=>setTsMenuOpen(o=>!o)} style={{background:"none",border:"1px solid #ECEAE4",borderRadius:7,width:34,height:34,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:4,flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.borderColor="#1A1814"} onMouseLeave={e=>e.currentTarget.style.borderColor="#ECEAE4"}>
               <div style={{width:13,height:1.5,background:"#6B6860",borderRadius:1}}/><div style={{width:9,height:1.5,background:"#6B6860",borderRadius:1,alignSelf:"flex-start",marginLeft:2}}/><div style={{width:13,height:1.5,background:"#6B6860",borderRadius:1}}/>
             </button>
-            <button onClick={onBack} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, padding: "6px 12px", fontSize: 12, fontWeight: 500, cursor: "pointer", color: "#8C8880", transition: "all 0.15s" }}
-              onMouseEnter={e => e.currentTarget.style.borderColor = "#1A1814"} onMouseLeave={e => e.currentTarget.style.borderColor = "#ECEAE4"}>← Galaxy</button>
+            <button aria-label="Back to Galaxy" onClick={onBack} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, padding: "6px 12px", fontSize: 12, fontWeight: 500, cursor: "pointer", color: "#6B675F", transition: "all 0.15s" }}
+              onMouseEnter={e => e.currentTarget.style.borderColor = "#1A1814"} onMouseLeave={e => e.currentTarget.style.borderColor = "#ECEAE4"}>←<span className="aig-hide-sm"> Galaxy</span></button>
             <div style={{ width: 1, height: 20, background: "#ECEAE4" }} />
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <div style={{ width: 32, height: 32, borderRadius: 9, background: accentColor, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17 }}>≋</div>
-              <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, fontWeight: 800, color: "#1A1814" }}><span style={{ color: "#2BAE7E" }}>Ace It</span> Text Simplifier</span>
+              <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, fontWeight: 800, color: "#1A1814" }}><span className="aig-hide-sm" style={{ color: "#2BAE7E" }}>Ace It</span> Text Simplifier</span>
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <button onClick={() => setHistoryOpen(o => !o)} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, padding: "7px 14px", fontSize: 12, fontWeight: 500, cursor: "pointer", color: "#8C8880", transition: "all 0.15s" }}>
+            <button onClick={() => setHistoryOpen(o => !o)} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, padding: "7px 14px", fontSize: 12, fontWeight: 500, cursor: "pointer", color: "#6B675F", transition: "all 0.15s" }}>
               History {history.length > 0 && `(${history.length})`}
             </button>
             {user ? (
@@ -459,7 +467,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
             {/* Tool + Level selectors */}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 24, marginBottom: 28, alignItems: "flex-start" }}>
               <div style={{ flex: 1, minWidth: 260 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#A8A59E", marginBottom: 10 }}>What should I do?</div>
+                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 10 }}>What should I do?</div>
                 <div className="ts-tools-grid" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {TS_TOOLS.map(t => (
                     <button key={t.id} onClick={() => { setActiveTool(t.id); setOutputText(""); }} style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 16px", borderRadius: 9, border: `1.5px solid ${activeTool === t.id ? accentColor : "#ECEAE4"}`, background: activeTool === t.id ? accentColor : "#fff", fontSize: 13, fontWeight: activeTool === t.id ? 700 : 500, color: activeTool === t.id ? "#fff" : "#5A5752", cursor: "pointer", transition: "all 0.18s" }}>
@@ -469,7 +477,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#A8A59E", marginBottom: 10 }}>Reading Level</div>
+                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 10 }}>Reading Level</div>
                 <div className="ts-levels-grid" style={{ display: "flex", gap: 8 }}>
                   {READING_LEVELS.map(l => (
                     <button key={l.id} onClick={() => { setLevel(l.id); setOutputText(""); }} title={l.desc} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "8px 14px", borderRadius: 9, border: `1.5px solid ${level === l.id ? "#1A1814" : "#ECEAE4"}`, background: level === l.id ? "#1A1814" : "#fff", cursor: "pointer", transition: "all 0.18s" }}>
@@ -485,8 +493,8 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
             <div className="ts-split" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
               <div style={{ background: "#fff", borderRadius: 14, border: "1.5px solid #ECEAE4", overflow: "hidden", display: "flex", flexDirection: "column" }}>
                 <div style={{ padding: "14px 18px", borderBottom: "1px solid #F0EDE8", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: "#A8A59E" }}>Input Text</span>
-                  {inputText && <button onClick={() => setInputText("")} style={{ background: "none", border: "none", fontSize: 11, color: "#A8A59E", cursor: "pointer", padding: 0 }}>Clear</button>}
+                  <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: "#7A766E" }}>Input Text</span>
+                  {inputText && <button onClick={() => setInputText("")} style={{ background: "none", border: "none", fontSize: 11, color: "#7A766E", cursor: "pointer", padding: 0 }}>Clear</button>}
                 </div>
                 <textarea value={inputText} onChange={e => setInputText(e.target.value)}
                   placeholder="Paste your complex text here…&#10;&#10;Academic papers, legal documents, medical reports, technical manuals — anything confusing."
@@ -518,7 +526,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
                   {loading ? (
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", gap: 16, opacity: 0.5 }}>
                       <div style={{ width: 36, height: 36, border: `3px solid ${accentColor}30`, borderTopColor: accentColor, borderRadius: "50%", animation: "ts-spin 0.8s linear infinite" }} />
-                      <span style={{ fontSize: 13, color: "#8C8880" }}>Thinking…</span>
+                      <span style={{ fontSize: 13, color: "#6B675F" }}>Thinking…</span>
                     </div>
                   ) : outputText ? (
                     <div className="ts-fade">{renderOutput()}</div>
@@ -537,7 +545,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
             {/* Accessibility modes */}
             {outputText && (
               <div className="ts-fade" style={{ background: "#fff", borderRadius: 12, border: "1.5px solid #ECEAE4", padding: "18px 22px", marginBottom: 20 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#A8A59E", marginBottom: 12 }}>Accessibility & Display Mode</div>
+                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 12 }}>Accessibility & Display Mode</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                   {TS_MODES.map(m => (
                     <button key={m.id} onClick={() => { if (m.id === "audio") { handleSpeak(); return; } setMode(m.id); }} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 18px", borderRadius: 9, border: `1.5px solid ${mode === m.id && m.id !== "audio" ? "#1A1814" : "#ECEAE4"}`, background: mode === m.id && m.id !== "audio" ? "#1A1814" : "#fff", fontSize: 13, fontWeight: mode === m.id && m.id !== "audio" ? 700 : 500, color: mode === m.id && m.id !== "audio" ? "#F7F6F2" : "#5A5752", cursor: "pointer", transition: "all 0.18s" }}>
@@ -565,11 +573,11 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
                 </div>
                 <div>
                   <div style={{ fontSize: 14, fontWeight: 700, color: "#1A1814" }}>YouTube Video Summarizer</div>
-                  <div style={{ fontSize: 12, color: "#8C8880" }}>Paste any YouTube link and choose how much detail you want</div>
+                  <div style={{ fontSize: 12, color: "#6B675F" }}>Paste any YouTube link and choose how much detail you want</div>
                 </div>
               </div>
               <div style={{ padding: "22px 24px" }}>
-                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: "#A8A59E", marginBottom: 10 }}>YouTube URL</div>
+                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: "#7A766E", marginBottom: 10 }}>YouTube URL</div>
                 <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
                   <div style={{ flex: 1, position: "relative" }}>
                     <input
@@ -583,9 +591,14 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
                     
                     {isValidYt && <span style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", color: accentColor, fontSize: 16 }}>✓</span>}
                   </div>
-                  {ytUrl && <button onClick={() => { setYtUrl(""); setOutputText(""); setYtError(""); }} style={{ padding: "13px 16px", borderRadius: 10, border: "1px solid #ECEAE4", background: "#F7F6F2", fontSize: 12, color: "#8C8880", cursor: "pointer", whiteSpace: "nowrap" }}>Clear</button>}
+                  {ytUrl && <button onClick={() => { setYtUrl(""); setOutputText(""); setYtError(""); }} style={{ padding: "13px 16px", borderRadius: 10, border: "1px solid #ECEAE4", background: "#F7F6F2", fontSize: 12, color: "#6B675F", cursor: "pointer", whiteSpace: "nowrap" }}>Clear</button>}
                 </div>
                 {ytError && <div style={{ fontSize: 12, color: "#E85D3F", marginTop: 8 }}>{ytError}</div>}
+                <details style={{ marginTop: 12, fontSize: 13, color: "#4A4740" }} open={!!ytTranscript}>
+                  <summary style={{ cursor: "pointer", fontWeight: 600 }}>Add the transcript for an accurate summary (recommended)</summary>
+                  <p style={{ margin: "8px 0", lineHeight: 1.6, color: "#6B675F" }}>Without it, we can only read the video's title and channel, so the summary is a best guess. On YouTube, open the video's description, click <b>Show transcript</b>, select all the text, and paste it here.</p>
+                  <textarea value={ytTranscript} onChange={e => { setYtTranscript(e.target.value); setOutputText(""); }} placeholder="Paste the transcript here…" aria-label="Video transcript" rows={5} style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", border: "1.5px solid #ECEAE4", borderRadius: 10, fontSize: 13, fontFamily: "'DM Sans', sans-serif", resize: "vertical" }} />
+                </details>
                 {isValidYt && (
                   <div className="ts-fade" style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 12, padding: "10px 14px", background: "#F0FDF8", border: "1px solid #6ED9B844", borderRadius: 8 }}>
                     <img src={`https://img.youtube.com/vi/${ytId}/default.jpg`} alt="" style={{ width: 60, height: 45, borderRadius: 5, objectFit: "cover", flexShrink: 0 }} onError={e => e.target.style.display = "none"} />
@@ -600,7 +613,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
 
             {/* Detail Level selector */}
             <div style={{ marginBottom: 28 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#A8A59E", marginBottom: 14 }}>How much do you want from this video?</div>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 14 }}>How much do you want from this video?</div>
               <div className="ts-modes-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
                 {YT_DETAIL_LEVELS.map(dl => (
                   <div key={dl.id} className="yt-detail" onClick={() => setYtDetailLevel(dl.id)}
@@ -636,7 +649,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
               <div className="ts-fade" style={{ background: "#fff", border: "1.5px solid #ECEAE4", borderRadius: 16, padding: "32px 28px", textAlign: "center", marginBottom: 0 }}>
                 <div style={{ width: 52, height: 52, border: `3px solid ${accentColor}20`, borderTopColor: accentColor, borderRadius: "50%", animation: "ts-spin 0.9s linear infinite", margin: "0 auto 20px" }} />
                 <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 20, fontWeight: 800, color: "#1A1814", marginBottom: 6 }}>Processing Your Video…</div>
-                <div style={{ fontSize: 13, color: "#8C8880", marginBottom: 28 }}>Hang tight — we're fetching the transcript and analyzing it</div>
+                <div style={{ fontSize: 13, color: "#6B675F", marginBottom: 28 }}>Hang tight — we're looking up the video and writing your summary</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 340, margin: "0 auto" }}>
                   {YT_LOAD_STEPS.map((step, i) => {
                     const stepNum = i + 1;
@@ -675,7 +688,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
                 </div>
                 {/* Re-run at different level */}
                 <div style={{ padding: "16px 22px", borderTop: "1px solid #F0EDE8", background: "#FAFAF8", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-                  <span style={{ fontSize: 12, color: "#8C8880", fontWeight: 600 }}>Try a different detail level:</span>
+                  <span style={{ fontSize: 12, color: "#6B675F", fontWeight: 600 }}>Try a different detail level:</span>
                   {YT_DETAIL_LEVELS.filter(d => d.id !== ytDetailLevel).map(dl => (
                     <button key={dl.id} onClick={() => { setYtDetailLevel(dl.id); setTimeout(() => handleYoutubeProcessWithLevel(dl.id), 0); }}
                       style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 8, border: `1px solid ${accentColor}44`, background: "#fff", fontSize: 12, fontWeight: 700, color: accentColor, cursor: "pointer", transition: "all 0.15s" }}
@@ -705,7 +718,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
             <div key={f.title} style={{ background: "#fff", border: "1.5px solid #ECEAE4", borderRadius: 12, padding: "20px 22px" }}>
               <div style={{ fontSize: 24, marginBottom: 10 }}>{f.emoji}</div>
               <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 15, fontWeight: 800, color: "#1A1814", marginBottom: 6 }}>{f.title}</div>
-              <div style={{ fontSize: 13, color: "#8C8880", lineHeight: 1.6 }}>{f.desc}</div>
+              <div style={{ fontSize: 13, color: "#6B675F", lineHeight: 1.6 }}>{f.desc}</div>
             </div>
           ))}
         </div>
@@ -724,15 +737,15 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
   : <div style={{display:"flex",gap:6,alignItems:"center"}}>
       <span style={{fontSize:11,color:"#E85D3F",fontWeight:600}}>Sure?</span>
       <button onClick={()=>{setHistory([]);setConfirmClear(false);}} style={{background:"#E85D3F",border:"none",borderRadius:6,padding:"4px 10px",cursor:"pointer",fontSize:11,fontWeight:700,color:"#fff"}}>Yes</button>
-      <button onClick={()=>setConfirmClear(false)} style={{background:"none",border:"1px solid #ECEAE4",borderRadius:6,padding:"4px 10px",cursor:"pointer",fontSize:11,fontWeight:600,color:"#8C8880"}}>No</button>
+      <button onClick={()=>setConfirmClear(false)} style={{background:"none",border:"1px solid #ECEAE4",borderRadius:6,padding:"4px 10px",cursor:"pointer",fontSize:11,fontWeight:600,color:"#6B675F"}}>No</button>
     </div>
 )}
-                <button onClick={() => setHistoryOpen(false)} style={{ background: "#F7F6F2", border: "none", borderRadius: 6, width: 28, height: 28, cursor: "pointer", fontSize: 13, color: "#8C8880" }}>✕</button>
+                <button aria-label="Close" onClick={() => setHistoryOpen(false)} style={{ background: "#F7F6F2", border: "none", borderRadius: 6, width: 28, height: 28, cursor: "pointer", fontSize: 13, color: "#6B675F" }}>✕</button>
               </div>
             </div>
             <div style={{ flex: 1, overflowY: "auto", padding: "16px" }}>
               {history.length === 0 ? (
-                <div style={{ textAlign: "center", color: "#A8A59E", fontSize: 13, marginTop: 40 }}>
+                <div style={{ textAlign: "center", color: "#7A766E", fontSize: 13, marginTop: 40 }}>
                   <div style={{fontSize:32,marginBottom:12}}><Icon e="🕐" /></div>
                   <div>No saved history yet.</div>
                   <div style={{marginTop:6,fontSize:12}}>Simplify some text to get started.</div>
@@ -745,13 +758,13 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
                       <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:3}}>
                         {h.type==="youtube"&&<span style={{fontSize:10,background:"#FF000015",color:"#CC0000",fontWeight:700,padding:"1px 6px",borderRadius:4}}>▶ YT</span>}
                         <span style={{fontSize:11,fontWeight:700,color:accentColor,textTransform:"uppercase",letterSpacing:0.8}}>{h.tool}</span>
-                        <span style={{fontSize:10,color:"#A8A59E"}}>· {h.level}</span>
+                        <span style={{fontSize:10,color:"#7A766E"}}>· {h.level}</span>
                       </div>
                       <div style={{fontSize:12,color:"#5A5752",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{h.inputPreview||h.input?.slice(0,60)}</div>
                     </div>
                     <div style={{display:"flex",alignItems:"center",gap:8,flexShrink:0,marginLeft:10}}>
-                      <span style={{fontSize:10,color:"#A8A59E"}}>{new Date(h.ts).toLocaleDateString([],{month:"short",day:"numeric"})}</span>
-                      <button onClick={e=>{e.stopPropagation();setHistory(prev=>prev.filter((_,j)=>j!==i));}} style={{background:"none",border:"none",cursor:"pointer",fontSize:14,color:"#D8D5CE"}} onMouseEnter={e=>e.currentTarget.style.color="#E85D3F"} onMouseLeave={e=>e.currentTarget.style.color="#D8D5CE"}>✕</button>
+                      <span style={{fontSize:10,color:"#7A766E"}}>{new Date(h.ts).toLocaleDateString([],{month:"short",day:"numeric"})}</span>
+                      <button aria-label="Close" onClick={e=>{e.stopPropagation();setHistory(prev=>prev.filter((_,j)=>j!==i));}} style={{background:"none",border:"none",cursor:"pointer",fontSize:14,color:"#D8D5CE"}} onMouseEnter={e=>e.currentTarget.style.color="#E85D3F"} onMouseLeave={e=>e.currentTarget.style.color="#D8D5CE"}>✕</button>
                     </div>
                   </div>
                   <div style={{padding:"12px 14px",fontSize:12,color:"#3A3530",lineHeight:1.6,maxHeight:120,overflowY:"auto",borderTop:"1px solid #ECEAE4",background:"#fff"}}>

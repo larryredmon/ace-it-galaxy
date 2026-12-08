@@ -152,8 +152,8 @@ function aceMemoryContext() {
 // Refined, curated palette — desaturated sophistication with precise accents
 const PLANETS = [
   { id: 1,  appId: "flashcards",   name: "Flash Cards",       symbol: "✦", color: "#C8B8FF", glow: "#9B7FFF", size: 48, orbitRadius: 110, speed: 45, desc: "Build decks, flip cards, master anything." },
-  { id: 2,  appId: "notes",        name: "Notes",             symbol: "⬡", color: "#F0D080", glow: "#D4A830", size: 42, orbitRadius: 152, speed: 52, desc: "Your course command center. Upload syllabi, textbooks, and materials — AI builds your personalized study plan, flashcards, and brain maps." },
-  { id: 16, appId: "tracker",      name: "Tracker",           symbol: "◷", color: "#6ED9B8", glow: "#2BAE7E", size: 36, orbitRadius: 290, speed: 38, desc: "Your all-in-one planner, calendar, to-do list, and reminder system." },
+  { id: 2,  appId: "notes",        name: "Notes",             symbol: "⬡", color: "#F0D080", glow: "#D4A830", size: 42, orbitRadius: 152, speed: 52, desc: "Write, record and organize notes. Upload any material and AI turns it into clean study notes." },
+  { id: 16, appId: "tracker",      name: "Tracker",           symbol: "◷", color: "#6ED9B8", glow: "#2BAE7E", size: 36, orbitRadius: 290, speed: 38, desc: "Your planner, calendar and to-do list in one place." },
   { id: 3,  appId: "brainmap",     name: "Brain Map",         symbol: "✺", color: "#F0A8C0", glow: "#D4607A", size: 46, orbitRadius: 195, speed: 38, desc: "Visualize ideas and connect concepts." },
   { id: 4,  appId: "simplifier",   name: "Text Simplifier",   symbol: "≋", color: "#6ED9B8", glow: "#2BAE7E", size: 44, orbitRadius: 238, speed: 60, desc: "Break down complex text instantly." },
   { id: 10, appId: "assistant",    name: "Personal Assistant",symbol: "⊕", color: "#90C8F8", glow: "#4898E8", size: 42, orbitRadius: 470, speed: 42, desc: "Your 24/7 AI study and life companion." },
@@ -490,7 +490,7 @@ function Sidebar({ isOpen, onClose, planets, onSelect, activePlanet, user, openA
         {/* Header */}
         <div style={{ padding: "22px 20px 16px", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 15, fontWeight: 800, color: "#F5D96A", letterSpacing: 2 }}>ACE IT</div>
-          <button onClick={onClose} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.3)", width: 28, height: 28, borderRadius: 6, cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", transition: "color 0.15s" }}
+          <button aria-label="Close" onClick={onClose} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.3)", width: 28, height: 28, borderRadius: 6, cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", transition: "color 0.15s" }}
             onMouseEnter={e => e.target.style.color = "rgba(255,255,255,0.8)"}
             onMouseLeave={e => e.target.style.color = "rgba(255,255,255,0.3)"}>✕</button>
         </div>
@@ -689,557 +689,14 @@ function NavDropdown({ links, label, color = "#C8B8FF", glow = "#9B7FFF" }) {
   );
 }
 
-// ─── App Configs & Shared Landing ───────────────────────────────────────────
-
-const APP_CONFIGS = {
-  notes: {
-    badge: "AI Lecture Assistant",
-    headline: ["Ace It", "Notes."],
-    highlight: 1,
-    sub: "Record any lecture, class, or meeting and watch it transform into organized notes, flashcards, and quizzes — automatically. Never miss a concept again.",
-    cta: "Start Recording",
-    stats: [{ value:"500K+", label:"Lectures Captured" },{ value:"98%", label:"Transcription Accuracy" },{ value:"10×", label:"Faster Note-Taking" },{ value:"4.9★", label:"User Rating" }],
-    features: [
-      { icon:"⬡", title:"Live Transcription",       desc:"Real-time speech-to-text captures every word as your professor speaks — with speaker detection and noise filtering." },
-      { icon:"✦", title:"Instant Flashcards",        desc:"Highlight any sentence in your transcript and instantly convert it into a flashcard ready to study." },
-      { icon:"⟡", title:"AI Lecture Summaries",     desc:"Get a clean, structured summary of any lecture in seconds. Key points, definitions, and takeaways organized automatically." },
-      { icon:"◈", title:"Ask About Your Lecture",   desc:"Type any question about what was said in class and get a precise answer pulled directly from the recording." },
-      { icon:"◎", title:"Auto Quiz Generation",     desc:"Notes auto-generates quiz questions from your lecture so you can test yourself immediately after class." },
-      { icon:"⊕", title:"Cross-App Linking",        desc:"Automatically links lecture content to your Flashcard decks, Encyclopedia entries, and Academy courses." },
-    ],
-    steps: [
-      { num:"01", title:"Record Your Lecture",   desc:"Hit record before class starts. Notes captures audio, filters noise, and transcribes in real time." },
-      { num:"02", title:"Highlight & Extract",   desc:"Click any word for a definition. Highlight sentences to create flashcards, notes, or summaries instantly." },
-      { num:"03", title:"Study From It",         desc:"Use AI-generated quizzes, flashcard decks, and summaries to turn one lecture into a full study session." },
-    ],
-  },
-  academy: {
-    badge: "AI-Powered Education",
-    headline: ["Ace It", "Academy."],
-    highlight: 1,
-    sub: "A complete AI school — from elementary through college. Adaptive lessons, cinematic learning, and personalized paths that replace traditional studying with something far more powerful.",
-    cta: "Start Learning",
-    stats: [{ value:"500+", label:"Subjects & Courses" },{ value:"K–College", label:"All Grade Levels" },{ value:"92%", label:"Completion Rate" },{ value:"4.9★", label:"User Rating" }],
-    features: [
-      { icon:"◎", title:"AI Teacher Avatar",       desc:"Your personal AI teacher explains concepts clearly, answers follow-up questions, and adapts to your learning style in real time." },
-      { icon:"⟡", title:"Cinematic Learning",      desc:"Instead of reading textbooks, watch AI-generated story-based lessons. History, science, and literature come alive as interactive episodes." },
-      { icon:"◈", title:"Adaptive Learning Path",  desc:"The system detects your strengths and weaknesses and builds a custom curriculum that focuses your time where it matters most." },
-      { icon:"✦", title:"Textbook Integration",    desc:"Upload or select your textbook and Academy teaches chapter by chapter — with video breakdowns, quizzes, and auto-generated flashcards." },
-      { icon:"⬡", title:"Virtual Labs & Sims",     desc:"Explore interactive labs, real-world simulations, and roleplay scenarios that make abstract concepts click immediately." },
-      { icon:"⊕", title:"Knowledge Graph Learning", desc:"Every concept links to related ideas across subjects. Pull on one thread and discover how everything connects." },
-    ],
-    steps: [
-      { num:"01", title:"Pick Your Subject",     desc:"Choose from hundreds of courses or upload your own syllabus. Academy builds a custom learning path just for you." },
-      { num:"02", title:"Learn Your Way",        desc:"Watch lessons, interact with simulations, complete AI-generated quizzes, and go as fast or slow as you need." },
-      { num:"03", title:"Master & Advance",      desc:"Track your mastery score per subject. Earn completions, generate flashcard decks, and move through your curriculum with confidence." },
-    ],
-  },
-  studio: {
-    badge: "Real-World Skills",
-    headline: ["Ace It", "Studio."],
-    highlight: 1,
-    sub: "Learn the skills school never taught you. Music production, car mechanics, investing, creative arts, and hundreds more — with AI coaching every step of the way.",
-    cta: "Explore Skills",
-    stats: [{ value:"200+", label:"Skill Courses" },{ value:"50K+", label:"Active Learners" },{ value:"Project-Based", label:"Learning Style" },{ value:"4.8★", label:"User Rating" }],
-    features: [
-      { icon:"◈", title:"Skill Tree Explorer",    desc:"Discover what you can learn next. An interactive skill map shows every path from beginner to expert across any discipline." },
-      { icon:"⟡", title:"AI Skill Coach",         desc:"Your personal AI mentor reviews your work, gives specific feedback, and pushes you toward mastery at your own pace." },
-      { icon:"✦", title:"Project-Based Learning", desc:"Don't just watch — build. Every course includes real hands-on projects you complete and add to your skill portfolio." },
-      { icon:"◎", title:"Certification Paths",    desc:"Earn skill certificates as you progress. Track every credential and show the world what you've mastered." },
-      { icon:"⬡", title:"Creator Marketplace",    desc:"Experts and instructors upload their own courses. Find niche skills taught by people who've actually done it." },
-      { icon:"⊕", title:"Skill Discovery Quiz",   desc:"Not sure where to start? Take a 2-minute quiz and Studio recommends a personalized learning path based on your goals." },
-    ],
-    steps: [
-      { num:"01", title:"Discover Your Skill",   desc:"Browse the skill tree or take the discovery quiz. Find something you've always wanted to learn." },
-      { num:"02", title:"Learn by Building",     desc:"Follow step-by-step modules, complete projects, and get AI feedback on your actual work." },
-      { num:"03", title:"Earn & Showcase",        desc:"Build your skill portfolio, earn certifications, and share your work with the Studio community." },
-    ],
-  },
-  universe: {
-    badge: "AI Knowledge Encyclopedia",
-    headline: ["Ace It", "Universe."],
-    highlight: 1,
-    sub: "Replace fragmented web searching with one verified, AI-powered knowledge hub. Deep dive any topic, check facts automatically, and watch knowledge connect across every field of human understanding.",
-    cta: "Explore the Universe",
-    stats: [{ value:"10M+", label:"Topics Indexed" },{ value:"99%", label:"Source Verified" },{ value:"AI-Powered", label:"Research Engine" },{ value:"4.9★", label:"User Rating" }],
-    features: [
-      { icon:"⟡", title:"AI Research Assistant",    desc:"Ask any question and get a comprehensive, cited answer in seconds — not ten browser tabs. Compare theories, summarize papers, explain complex ideas." },
-      { icon:"✦", title:"Truth Probability Scoring", desc:"Every piece of information is scored for credibility. Bias detection and source ratings help you know what to trust." },
-      { icon:"◈", title:"Knowledge Graph Explorer",  desc:"See how every idea connects to every other. Pull on one concept and the Universe shows you the web of related knowledge." },
-      { icon:"⬡", title:"Interactive Timelines",     desc:"Any historical, scientific, or cultural topic rendered as an interactive visual timeline. Watch knowledge unfold like a story." },
-      { icon:"◎", title:"Deep Topic Dives",          desc:"Structured knowledge hubs on every major subject — science, history, culture, philosophy, and more — curated by AI and verified experts." },
-      { icon:"⊕", title:"Scenario Engine",           desc:"Simulate historical events, scientific outcomes, and economic systems. Ask 'What if Rome never fell?' and watch the scenario unfold." },
-    ],
-    steps: [
-      { num:"01", title:"Search Any Topic",     desc:"Type any question or subject — from quantum mechanics to ancient civilizations. The Universe finds the best verified information instantly." },
-      { num:"02", title:"Explore the Graph",    desc:"Follow the knowledge graph wherever it leads. Every answer opens new connections across subjects you never expected to link." },
-      { num:"03", title:"Save & Study",         desc:"Bookmark discoveries, add your notes, generate flashcards from what you learn, and build your personal knowledge library." },
-    ],
-  },
-  earthrecord: {
-    badge: "Global Historical Archive",
-    headline: ["Ace It", "Earth's Record."],
-    highlight: 1,
-    sub: "The complete, tamper-resistant record of human history, culture, and knowledge — from ancient civilizations to today. Every perspective. Every culture. Preserved forever.",
-    cta: "Open the Record",
-    stats: [{ value:"1B+", label:"Facts Archived" },{ value:"200+", label:"Cultures Documented" },{ value:"10,000+", label:"Historical Events" },{ value:"4.9★", label:"User Rating" }],
-    features: [
-      { icon:"◉", title:"Interactive Timeline",      desc:"Navigate all of human history on a visual timeline. Zoom into any era, region, or civilization and explore events in full context." },
-      { icon:"⟡", title:"Anti-Manipulation Tools",  desc:"Every entry has version history, bias detection, and political influence alerts. Truth is protected by design." },
-      { icon:"◈", title:"Global Cultural Archives",  desc:"Indigenous knowledge, oral histories, and cultural traditions from every civilization — preserved and searchable." },
-      { icon:"✦", title:"Myth vs Science Toggle",    desc:"Explore any topic through both a cultural/mythological lens and a scientific lens. Understand how stories and facts coexist." },
-      { icon:"⬡", title:"Peer-Verified Sources",    desc:"Academics, researchers, and expert contributors submit and review content. Every fact has a credibility score and source trail." },
-      { icon:"⊕", title:"Living Story Timelines",   desc:"History isn't static. Living timelines update as new discoveries emerge, with annotations showing how understanding has evolved." },
-    ],
-    steps: [
-      { num:"01", title:"Choose an Era or Culture",  desc:"Start with a time period, civilization, or region. The Record pulls together everything known about it." },
-      { num:"02", title:"Explore All Perspectives",  desc:"See historical events from multiple cultural viewpoints. Understand causes, consequences, and the human stories behind them." },
-      { num:"03", title:"Contribute & Connect",      desc:"Add verified knowledge, link events across timelines, and help preserve the world's collective memory for future generations." },
-    ],
-  },
-  careercompass: {
-    badge: "Life & Career Planning",
-    headline: ["Ace It", "Career Compass."],
-    highlight: 1,
-    sub: "Map your path from where you are to where you want to be. Discover careers, identify skill gaps, track certifications, and get AI-powered guidance at every step of your professional journey.",
-    cta: "Find My Direction",
-    stats: [{ value:"95%", label:"Found Their Path" },{ value:"500+", label:"Career Paths Mapped" },{ value:"3.2×", label:"Faster Goal Reach" },{ value:"4.9★", label:"User Rating" }],
-    features: [
-      { icon:"◇", title:"Career Path Mapper",    desc:"Tell Compass where you want to go and it maps every step — skills needed, education paths, certifications, timelines, and realistic milestones." },
-      { icon:"⟡", title:"AI Career Advisor",     desc:"Get personalized career recommendations based on your skills, interests, and goals. Like having a career counselor available 24/7." },
-      { icon:"◈", title:"Skill Gap Analysis",    desc:"See exactly which skills separate you from your target role — and get a learning plan to close every gap efficiently." },
-      { icon:"✦", title:"Certification Tracker", desc:"Track every license, certification, and credential you're working toward. Progress bars, deadlines, and celebration when you finish." },
-      { icon:"⬡", title:"Job Market Intelligence", desc:"Real-time data on in-demand skills, salary ranges, hiring trends, and emerging opportunities in your chosen field." },
-      { icon:"⊕", title:"Career Roadmap Builder", desc:"Build a visual, time-stamped roadmap for your career. Set milestones, track financial projections, and stay on course." },
-    ],
-    steps: [
-      { num:"01", title:"Define Your Target",   desc:"Tell Career Compass where you want to end up — any career, any industry. It builds your full path from here." },
-      { num:"02", title:"Close the Gaps",       desc:"Work through recommended learning, earn certifications, and track every skill you add to your profile." },
-      { num:"03", title:"Make Your Move",       desc:"Use your roadmap, resume feedback, and job market insights to go after the exact opportunities you've been building toward." },
-    ],
-  },
-  assistant: {
-    badge: "Your AI Guide",
-    headline: ["Ace It", "Personal Assistant."],
-    highlight: 1,
-    sub: "The AI that follows you across every app on the platform. Ask anything, get organized, detect cognitive fatigue, and receive personalized coaching — all from one intelligent companion that knows how you learn.",
-    cta: "Meet Your Assistant",
-    stats: [{ value:"1M+", label:"Questions Answered" },{ value:"Cross-App", label:"Platform Integration" },{ value:"97%", label:"Clarity Rating" },{ value:"4.9★", label:"User Rating" }],
-    features: [
-      { icon:"⊕", title:"Platform-Wide Intelligence",  desc:"Your assistant connects to all your apps — pulling flashcards, lecture notes, course progress, and study data into one conversation." },
-      { icon:"✦", title:"Cognitive Fatigue Detection",  desc:"AI monitors your engagement patterns and alerts you when it detects burnout, suggesting breaks, adjustments, or gentler study modes." },
-      { icon:"◈", title:"Personalized Study Coaching",  desc:"Get motivation coaching, custom study plans, and adaptive strategies based on your learning style, pace, and current goals." },
-      { icon:"⬡", title:"Smart Scheduling",             desc:"Tell your assistant what you need to study and when you have time — it builds an optimized study schedule that actually fits your life." },
-      { icon:"◎", title:"Concept Explainer",            desc:"Confused by anything from any subject? Your assistant explains it clearly, then offers examples, analogies, and practice questions." },
-      { icon:"⟡", title:"Goal Tracking & Reminders",   desc:"Set learning goals and let your assistant hold you to them — with timely reminders, progress updates, and celebration when you hit milestones." },
-    ],
-    steps: [
-      { num:"01", title:"Meet Your Assistant",    desc:"Tell it your goals, subjects, and learning style. It builds a profile of how you learn best." },
-      { num:"02", title:"Study Smarter Together", desc:"Ask questions, get explanations, receive custom practice problems, and let it organize everything you're working on." },
-      { num:"03", title:"Grow on Autopilot",      desc:"Your assistant learns from every session — getting better at knowing when to push, when to pause, and exactly what you need next." },
-    ],
-  },
-  mentalhealth: {
-    badge: "Emotional Wellness & Balance",
-    headline: ["Ace It", "Mental Health."],
-    highlight: 1,
-    sub: "You can't pour from an empty cup. Built for students who push themselves hard, this app helps you manage stress, track your emotional health, and build the resilience to go the distance.",
-    cta: "Start Your Practice",
-    stats: [{ value:"80%", label:"Reduced Burnout" },{ value:"Daily", label:"Check-In System" },{ value:"21 Days", label:"Avg Habit Build" },{ value:"4.9★", label:"User Rating" }],
-    features: [
-      { icon:"⬟", title:"Daily Mood Check-In",       desc:"A 60-second daily check-in that tracks your mood, energy, and stress over time. Spot patterns before burnout hits." },
-      { icon:"⟡", title:"AI Emotional Companion",    desc:"Talk through what you're feeling with an empathetic AI that listens, reflects, and helps you reframe difficult thoughts." },
-      { icon:"◈", title:"Cognitive Reframing Tools",  desc:"Guided exercises that help you challenge negative thought patterns and replace them with healthier, more balanced perspectives." },
-      { icon:"✦", title:"Mindfulness & Breathing",   desc:"Science-backed breathing techniques, guided meditations, and mindfulness exercises designed specifically for student stress." },
-      { icon:"◎", title:"Emotional Intelligence Training", desc:"Lessons on recognizing emotions, improving relationships, and building the self-awareness that high performers all share." },
-      { icon:"⊕", title:"Therapist Handoff & Resources", desc:"When you need more than an app, we connect you. Emergency resources, therapist referrals, and crisis support — always available." },
-    ],
-    steps: [
-      { num:"01", title:"Check In Daily",    desc:"Spend 60 seconds each day logging how you feel. Awareness is where everything begins." },
-      { num:"02", title:"Practice & Reset",  desc:"Use guided sessions, journaling, and breathing exercises to process stress and restore your mental energy." },
-      { num:"03", title:"Track & Thrive",    desc:"See your emotional patterns over time. Recognize what helps, what hurts, and how you're genuinely growing." },
-    ],
-  },
-  flow: {
-    badge: "Learning Style Optimization",
-    headline: ["Ace It", "Flow."],
-    highlight: 1,
-    sub: "Your personal study optimization engine. Ace Flow detects how your brain works best, builds your ideal study environment, and eliminates the wasted time between sitting down and actually learning.",
-    cta: "Find Your Flow",
-    stats: [{ value:"500K+", label:"Sessions Optimized" },{ value:"2.4×", label:"Productivity Lift" },{ value:"40min", label:"Avg Deep Focus" },{ value:"4.9★", label:"User Rating" }],
-    features: [
-      { icon:"⬢", title:"Learning Style Detection",  desc:"Flow studies how you interact with content across all apps and identifies whether you learn best visually, auditorially, by reading, or hands-on." },
-      { icon:"⟡", title:"Burnout Detection",         desc:"AI tracks your engagement patterns, response times, and session length. When fatigue is detected, Flow adjusts your session before you hit a wall." },
-      { icon:"◈", title:"Energy-Based Scheduling",   desc:"Map your peak focus hours and let Flow build study blocks around your natural energy curve instead of fighting it." },
-      { icon:"✦", title:"Focus Sessions & Timers",   desc:"Distraction-free deep work sessions with ambient soundscapes, structured breaks, and streak tracking that build your focus stamina over time." },
-      { icon:"◎", title:"ADHD & Neurodiverse Mode",  desc:"Chunked learning, reduced cognitive load, low-stimulation interface, and audio-first options designed for brains that work differently." },
-      { icon:"⊕", title:"Knowledge Roadmaps",        desc:"Visual concept maps and learning roadmaps that show you not just what to study — but the most efficient order to study it in." },
-    ],
-    steps: [
-      { num:"01", title:"Discover Your Style",   desc:"Flow profiles your learning style in the background across your first few sessions — no quiz required." },
-      { num:"02", title:"Study in Your Optimal Zone", desc:"Follow Flow's customized session structure, timing, and format recommendations to eliminate wasted study time." },
-      { num:"03", title:"Improve Every Week",    desc:"Flow gets smarter the more you use it. Your sessions become more efficient, your focus longer, and your retention higher." },
-    ],
-  },
-  studybuddy: {
-    badge: "AI Study Partner",
-    headline: ["Ace It", "Study Buddy."],
-    highlight: 1,
-    sub: "Never study alone again. Study Buddy is your real-time AI companion — quiz you, explain concepts, keep you motivated, and celebrate every win alongside you.",
-    cta: "Meet Your Buddy",
-    stats: [{ value:"200K+", label:"Study Sessions" },{ value:"94%", label:"Motivation Rate" },{ value:"3×", label:"Retention Boost" },{ value:"4.9★", label:"User Rating" }],
-    features: [
-      { icon:"❋", title:"Live Q&A Sessions",      desc:"Your buddy quizzes you in real time, adapts to your answers, and zeroes in on what you don't know yet." },
-      { icon:"✦", title:"Explain It Back",         desc:"Tell Study Buddy what you just learned — it listens, corrects, and reinforces your understanding." },
-      { icon:"⟡", title:"Study Together Mode",    desc:"Invite a friend and study in sync. Your buddy facilitates, keeps score, and cheers you both on." },
-      { icon:"◈", title:"Weak Spot Detector",     desc:"Study Buddy tracks every question you struggle with and automatically revisits them." },
-      { icon:"◎", title:"Daily Challenges",        desc:"Short daily challenge sets keep knowledge fresh between study sessions — takes less than 5 minutes." },
-      { icon:"⊕", title:"Progress Cheerleading",  desc:"Genuine encouragement, milestone celebrations, and streak rewards that actually make studying fun." },
-    ],
-    steps: [
-      { num:"01", title:"Pick a Topic",       desc:"Tell Study Buddy what you're studying and it instantly becomes an expert on your material." },
-      { num:"02", title:"Study Together",     desc:"Get quizzed, explain things back, ask questions. Your buddy adapts to your pace every step of the way." },
-      { num:"03", title:"Grow Together",      desc:"Track your improvement session by session. The more you study together, the smarter your buddy gets about you." },
-    ],
-  },
-  settings: {
-    badge: "Platform Preferences",
-    headline: ["Ace It", "Settings."],
-    highlight: 1,
-    sub: "Customize your entire Ace It experience — learning style, accessibility options, ADHD mode, notification preferences, and more. Make the platform work exactly the way your brain does.",
-    cta: "Open Settings",
-    stats: [{ value:"50+", label:"Customization Options" },{ value:"ADHD", label:"Friendly Mode" },{ value:"A11y", label:"Accessibility First" },{ value:"Your Way", label:"Learning Style" }],
-    features: [
-      { icon:null, title:"Learning Preferences",    desc:"Set your learning style (visual, audio, reading, hands-on), preferred study session length, and content difficulty level across all apps." },
-      { icon:"✦", title:"ADHD & Neurodiverse Mode", desc:"Enable chunked learning, reduced cognitive load, focus timers, low-stimulation interface, and audio-first mode platform-wide." },
-      { icon:"◈", title:"Accessibility Options",   desc:"Dyslexia-friendly fonts, adjustable text size, high-contrast mode, color blind modes, and screen reader optimization." },
-      { icon:"⬡", title:"Notification Control",    desc:"Customize study reminders, streak alerts, achievement notifications, and AI assistant check-ins — on your schedule." },
-      { icon:"◎", title:"Privacy & Data",          desc:"Control what data is saved, how your learning profile is built, and manage your account information with full transparency." },
-      { icon:"⊕", title:"Platform Connections",    desc:"Manage which apps share data with each other, configure cross-app AI behavior, and set your personal assistant's communication style." },
-    ],
-    steps: [
-      { num:"01", title:"Set Your Learning Style", desc:"Tell the platform how you learn best. Every app adjusts its format, pacing, and interface to match your style." },
-      { num:"02", title:"Enable Accessibility",    desc:"Turn on any accessibility features you need. The platform is designed to work for every kind of learner." },
-      { num:"03", title:"Control Your Experience", desc:"Fine-tune notifications, privacy, and app connections so the platform serves you — not the other way around." },
-    ],
-  },
-};
-
-// Shared landing page renderer for all apps except Flash Cards
-function AppLanding({ planet, onBack }) {
-  const cfg = APP_CONFIGS[planet.appId];
-  const { color, glow, name, symbol } = planet;
-
-  const words = cfg.headline.join(" ").split(" ");
-  const allWords = cfg.headline.flatMap(line => line.split(" "));
-  let wordCounter = 0;
-
-  return (
-    <div style={{
-      position:"fixed", inset:0, background:"#06040E",
-      fontFamily:"'DM Sans', sans-serif", overflowY:"auto", color:"#fff",
-    }}>
-      <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-      <style>{`
-        @keyframes alFadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
-        @keyframes alShimmer { 0%,100%{opacity:0.5} 50%{opacity:1} }
-        .al-reveal { animation: alFadeUp 0.55s ease both; }
-        .al-feature:hover { transform:translateY(-3px)!important; }
-        @keyframes ddFadeIn { from{opacity:0;transform:translateX(-50%) translateY(-6px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
-        * { box-sizing:border-box; }
-        ::-webkit-scrollbar{width:4px}
-        ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
-      `}</style>
-
-      {/* NAV */}
-      <nav style={{
-        position:"sticky", top:0, zIndex:100,
-        display:"flex", alignItems:"center", justifyContent:"space-between",
-        padding:"0 48px", height:64,
-        background:"rgba(6,4,14,0.88)", backdropFilter:"blur(16px)",
-        borderBottom:"1px solid rgba(255,255,255,0.05)",
-      }}>
-        <div style={{ display:"flex", alignItems:"center", gap:14 }}>
-          <button onClick={onBack} style={{
-            background:"none", border:`1px solid rgba(255,255,255,0.1)`,
-            borderRadius:4, padding:"6px 12px", cursor:"pointer",
-            color:"rgba(255,255,255,0.4)", fontSize:11, fontFamily:"'DM Sans', sans-serif",
-            letterSpacing:1, transition:"all 0.18s",
-          }}
-            onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,0.25)";e.currentTarget.style.color="#fff";}}
-            onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,0.1)";e.currentTarget.style.color="rgba(255,255,255,0.4)";}}
-          >← Galaxy</button>
-          <div style={{ width:1, height:18, background:"rgba(255,255,255,0.07)" }} />
-          <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-            <div style={{
-              width:28, height:28, borderRadius:"50%",
-              background:`linear-gradient(135deg, ${glow}, ${color})`,
-              display:"flex", alignItems:"center", justifyContent:"center",
-              fontSize:13, color:"rgba(0,0,0,0.75)", fontFamily:"'Montserrat', sans-serif", fontWeight:800,
-            }}>{symbol}</div>
-            <span style={{ fontFamily:"'Montserrat', sans-serif", fontSize:14, fontWeight:700, letterSpacing:0.5 }}>
-              <span style={{ color }}> Ace It</span> <span style={{ color: "rgba(255,255,255,0.85)" }}>{name}</span>
-            </span>
-          </div>
-        </div>
-        <div style={{ display:"flex", gap:28, alignItems:"center" }}>
-          {Object.keys(NAV_LINKS).map(key => (
-            <NavDropdown key={key} label={key} links={NAV_LINKS[key]} color={color} glow={glow} />
-          ))}
-        </div>
-        <div style={{ display:"flex", gap:10 }}>
-          <button style={{
-            background:"none", border:`1px solid ${color}55`,
-            borderRadius:4, padding:"8px 18px", cursor:"pointer",
-            color:`${color}cc`, fontSize:11, fontWeight:600,
-            fontFamily:"'DM Sans', sans-serif", letterSpacing:1, transition:"all 0.18s",
-          }}
-            onMouseEnter={e=>{e.currentTarget.style.borderColor=color;e.currentTarget.style.color=color;}}
-            onMouseLeave={e=>{e.currentTarget.style.borderColor=`${color}55`;e.currentTarget.style.color=`${color}cc`;}}
-          >Log In</button>
-          <button style={{
-            background:color, border:"none", borderRadius:4,
-            padding:"8px 18px", cursor:"pointer", color:"rgba(0,0,0,0.85)",
-            fontSize:11, fontWeight:700, fontFamily:"'Montserrat', sans-serif",
-            letterSpacing:1, textTransform:"uppercase", transition:"all 0.18s",
-            boxShadow:`0 4px 20px ${glow}44`,
-          }}
-            onMouseEnter={e=>{e.target.style.opacity="0.88";e.target.style.transform="translateY(-1px)";}}
-            onMouseLeave={e=>{e.target.style.opacity="1";e.target.style.transform="none";}}
-          >{cfg.cta}</button>
-        </div>
-      </nav>
-
-      {/* HERO */}
-      <section style={{
-        minHeight:"calc(100vh - 64px)", display:"flex", alignItems:"center",
-        justifyContent:"center", padding:"80px 48px", position:"relative", overflow:"hidden",
-      }}>
-        <div style={{ position:"absolute", width:700, height:700, borderRadius:"50%", background:`radial-gradient(circle, ${glow}0D 0%, transparent 70%)`, top:"5%", left:"-5%", pointerEvents:"none" }} />
-        <div style={{ position:"absolute", width:400, height:400, borderRadius:"50%", background:`radial-gradient(circle, ${color}0A 0%, transparent 70%)`, bottom:"5%", right:"5%", pointerEvents:"none" }} />
-
-        <div style={{ maxWidth:1100, width:"100%", display:"grid", gridTemplateColumns:"1fr 1fr", gap:80, alignItems:"center" }}>
-          {/* Left copy */}
-          <div>
-            <div className="al-reveal" style={{ animationDelay:"0s", display:"inline-flex", alignItems:"center", gap:8, background:`${color}14`, border:`1px solid ${color}33`, borderRadius:20, padding:"5px 14px", marginBottom:28 }}>
-              <div style={{ width:6, height:6, borderRadius:"50%", background:color, animation:"alShimmer 2s infinite" }} />
-              <span style={{ fontSize:11, color:`${color}dd`, letterSpacing:2, textTransform:"uppercase", fontWeight:600 }}>{cfg.badge}</span>
-            </div>
-
-            <h1 className="al-reveal" style={{ animationDelay:"0.1s", fontFamily:"'Montserrat', sans-serif", fontSize:"clamp(34px,4.5vw,56px)", fontWeight:900, lineHeight:1.1, margin:"0 0 20px", letterSpacing:-1 }}>
-              {cfg.headline.map((line, li) => (
-                <span key={li}>
-                  {line.split(" ").map((word, wi) => {
-                    const isAceIt = word === "Ace" || word === "It";
-                    return <span key={wi} style={{ color: li === 0 && isAceIt ? color : "inherit" }}>{word} </span>;
-                  })}
-                  {li < cfg.headline.length - 1 && <br />}
-                </span>
-              ))}
-            </h1>
-
-            <p className="al-reveal" style={{ animationDelay:"0.2s", fontSize:16, fontWeight:300, color:"rgba(255,255,255,0.42)", lineHeight:1.75, marginBottom:40, maxWidth:460 }}>
-              {cfg.sub}
-            </p>
-
-            <div className="al-reveal" style={{ animationDelay:"0.3s", display:"flex", gap:12, flexWrap:"wrap" }}>
-              <button style={{
-                background:color, border:"none", borderRadius:6,
-                padding:"14px 32px", cursor:"pointer", color:"rgba(0,0,0,0.85)",
-                fontSize:13, fontWeight:700, fontFamily:"'Montserrat', sans-serif",
-                letterSpacing:1.5, textTransform:"uppercase", transition:"all 0.2s",
-                boxShadow:`0 6px 30px ${glow}44`,
-              }}
-                onMouseEnter={e=>{e.target.style.transform="translateY(-2px)";e.target.style.boxShadow=`0 10px 40px ${glow}66`;}}
-                onMouseLeave={e=>{e.target.style.transform="none";e.target.style.boxShadow=`0 6px 30px ${glow}44`;}}
-              >{cfg.cta} →</button>
-              <button style={{
-                background:"transparent", border:"1px solid rgba(255,255,255,0.1)",
-                borderRadius:6, padding:"14px 32px", cursor:"pointer",
-                color:"rgba(255,255,255,0.5)", fontSize:13, fontWeight:500,
-                fontFamily:"'DM Sans', sans-serif", transition:"all 0.2s",
-              }}
-                onMouseEnter={e=>{e.target.style.borderColor="rgba(255,255,255,0.25)";e.target.style.color="#fff";}}
-                onMouseLeave={e=>{e.target.style.borderColor="rgba(255,255,255,0.1)";e.target.style.color="rgba(255,255,255,0.5)";}}
-              >Learn More</button>
-            </div>
-
-            <div className="al-reveal" style={{ animationDelay:"0.4s", display:"flex", alignItems:"center", gap:16, marginTop:40 }}>
-              <div style={{ display:"flex" }}>
-                {[color, glow, "#F0D080", "#88D8A8"].map((c,i) => (
-                  <div key={i} style={{ width:26, height:26, borderRadius:"50%", background:`radial-gradient(circle at 35% 35%, ${c}, ${c}88)`, border:"2px solid #06040E", marginLeft:i===0?0:-7 }} />
-                ))}
-              </div>
-              <div>
-                <div style={{ fontSize:12, fontWeight:600, color:"rgba(255,255,255,0.65)" }}>{cfg.stats[1].value} {cfg.stats[1].label.toLowerCase()}</div>
-                <div style={{ fontSize:10, color:"rgba(255,255,255,0.22)", letterSpacing:0.5 }}>already using {name}</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right — decorative card */}
-          <div className="al-reveal" style={{ animationDelay:"0.2s", display:"flex", flexDirection:"column", alignItems:"center", gap:20 }}>
-            <div style={{
-              width:320, height:200, borderRadius:12,
-              background:`linear-gradient(135deg, ${glow}18, ${color}0A)`,
-              border:`1px solid ${color}30`, borderTop:`2px solid ${color}`,
-              display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center",
-              gap:12, boxShadow:`0 24px 60px rgba(0,0,0,0.4), 0 0 80px ${glow}12`,
-              position:"relative", overflow:"hidden",
-            }}>
-              <div style={{ position:"absolute", width:200, height:200, borderRadius:"50%", background:`radial-gradient(circle, ${glow}18 0%, transparent 70%)`, top:"-30%", right:"-10%", pointerEvents:"none" }} />
-              <span style={{ fontSize:48, color, fontFamily:"'Montserrat', sans-serif", textShadow:`0 0 30px ${glow}` }}>{symbol}</span>
-              <div style={{ fontFamily:"'Montserrat', sans-serif", fontSize:18, fontWeight:800, color:"#fff", letterSpacing:0.5 }}>{name}</div>
-              <div style={{ fontSize:11, color:"rgba(255,255,255,0.3)", letterSpacing:1 }}>{cfg.badge}</div>
-            </div>
-            <div style={{ display:"flex", gap:12, width:320 }}>
-              {cfg.stats.slice(0,2).map(({value,label}) => (
-                <div key={label} style={{
-                  flex:1, background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.07)",
-                  borderRadius:8, padding:"14px 16px", textAlign:"center",
-                }}>
-                  <div style={{ fontFamily:"'Montserrat', sans-serif", fontSize:20, fontWeight:800, color }}>{value}</div>
-                  <div style={{ fontSize:10, color:"rgba(255,255,255,0.28)", marginTop:3 }}>{label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* STATS BAR */}
-      <section style={{
-        borderTop:"1px solid rgba(255,255,255,0.05)", borderBottom:"1px solid rgba(255,255,255,0.05)",
-        background:"rgba(255,255,255,0.02)", padding:"36px 48px",
-      }}>
-        <div style={{ maxWidth:1100, margin:"0 auto", display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:24 }}>
-          {cfg.stats.map(({value,label},i) => (
-            <div key={label} className="al-reveal" style={{ animationDelay:`${i*0.08}s`, textAlign:"center" }}>
-              <div style={{ fontFamily:"'Montserrat', sans-serif", fontSize:30, fontWeight:900, color, letterSpacing:-0.5 }}>{value}</div>
-              <div style={{ fontSize:11, color:"rgba(255,255,255,0.28)", marginTop:4, letterSpacing:1, textTransform:"uppercase" }}>{label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* FEATURES */}
-      <section style={{ padding:"96px 48px" }}>
-        <div style={{ maxWidth:1100, margin:"0 auto" }}>
-          <div className="al-reveal" style={{ textAlign:"center", marginBottom:60 }}>
-            <div style={{ fontSize:10, fontWeight:600, letterSpacing:4, textTransform:"uppercase", color:`${color}99`, marginBottom:14 }}>Features</div>
-            <h2 style={{ fontFamily:"'Montserrat', sans-serif", fontSize:"clamp(26px,3.5vw,40px)", fontWeight:800, margin:0, letterSpacing:-0.5 }}>
-              Built to help you <span style={{ color }}>{cfg.cta.toLowerCase()}</span>
-            </h2>
-          </div>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(300px,1fr))", gap:18 }}>
-            {cfg.features.map(({icon,title,desc},i) => (
-              <div key={title} className="al-feature al-reveal" style={{ animationDelay:`${i*0.07}s`,
-                background:"rgba(255,255,255,0.025)", border:"1px solid rgba(255,255,255,0.06)",
-                borderRadius:10, padding:"26px 26px 22px", transition:"all 0.25s",
-              }}
-                onMouseEnter={e=>{e.currentTarget.style.background=`${color}0A`;e.currentTarget.style.borderColor=`${color}33`;}}
-                onMouseLeave={e=>{e.currentTarget.style.background="rgba(255,255,255,0.025)";e.currentTarget.style.borderColor="rgba(255,255,255,0.06)";}}
-              >
-                <div style={{ fontSize:20, color, marginBottom:14, fontFamily:"'Montserrat', sans-serif" }}>{icon}</div>
-                <div style={{ fontFamily:"'Montserrat', sans-serif", fontSize:14, fontWeight:700, color:"#fff", marginBottom:8 }}>{title}</div>
-                <div style={{ fontSize:13, color:"rgba(255,255,255,0.36)", lineHeight:1.65, fontWeight:300 }}>{desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section style={{
-        padding:"96px 48px",
-        background:"rgba(255,255,255,0.015)",
-        borderTop:"1px solid rgba(255,255,255,0.04)", borderBottom:"1px solid rgba(255,255,255,0.04)",
-      }}>
-        <div style={{ maxWidth:1100, margin:"0 auto" }}>
-          <div className="al-reveal" style={{ textAlign:"center", marginBottom:60 }}>
-            <div style={{ fontSize:10, fontWeight:600, letterSpacing:4, textTransform:"uppercase", color:`${color}99`, marginBottom:14 }}>Process</div>
-            <h2 style={{ fontFamily:"'Montserrat', sans-serif", fontSize:"clamp(26px,3.5vw,40px)", fontWeight:800, margin:0, letterSpacing:-0.5 }}>How it works</h2>
-          </div>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:48 }}>
-            {cfg.steps.map(({num,title,desc},i) => (
-              <div key={num} className="al-reveal" style={{ animationDelay:`${i*0.1}s` }}>
-                <div style={{ fontSize:11, fontWeight:800, color:`${color}55`, fontFamily:"'Montserrat', sans-serif", letterSpacing:2, marginBottom:14 }}>{num}</div>
-                <div style={{
-                  width:44, height:44, borderRadius:"50%",
-                  border:`1px solid ${color}33`, background:`${color}10`,
-                  display:"flex", alignItems:"center", justifyContent:"center",
-                  fontSize:16, fontWeight:700, marginBottom:18,
-                  color, fontFamily:"'Montserrat', sans-serif",
-                }}>{i+1}</div>
-                <div style={{ fontFamily:"'Montserrat', sans-serif", fontSize:15, fontWeight:700, color:"#fff", marginBottom:10 }}>{title}</div>
-                <div style={{ fontSize:13, color:"rgba(255,255,255,0.35)", lineHeight:1.65, fontWeight:300 }}>{desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA BANNER */}
-      <section style={{ padding:"96px 48px" }}>
-        <div style={{ maxWidth:1100, margin:"0 auto" }}>
-          <div className="al-reveal" style={{
-            background:`linear-gradient(135deg, ${glow}18 0%, ${color}0A 100%)`,
-            border:`1px solid ${color}22`, borderRadius:16,
-            padding:"72px 64px", textAlign:"center", position:"relative", overflow:"hidden",
-          }}>
-            <div style={{ position:"absolute", width:400, height:400, borderRadius:"50%", background:`radial-gradient(circle, ${glow}12 0%, transparent 70%)`, top:"-30%", right:"10%", pointerEvents:"none" }} />
-            <div style={{ fontSize:10, fontWeight:600, letterSpacing:4, textTransform:"uppercase", color:`${color}99`, marginBottom:16 }}>Get Started Today</div>
-            <h2 style={{ fontFamily:"'Montserrat', sans-serif", fontSize:"clamp(24px,3.5vw,38px)", fontWeight:900, margin:"0 0 14px", letterSpacing:-0.5 }}>
-              Ready to {cfg.cta.toLowerCase()}?
-            </h2>
-            <p style={{ fontSize:15, color:"rgba(255,255,255,0.35)", maxWidth:460, margin:"0 auto 38px", lineHeight:1.75, fontWeight:300 }}>
-              Join thousands of students already using {name} to study smarter and achieve better results.
-            </p>
-            <button style={{
-              background:color, border:"none", borderRadius:6,
-              padding:"15px 40px", cursor:"pointer", color:"rgba(0,0,0,0.85)",
-              fontSize:13, fontWeight:700, fontFamily:"'Montserrat', sans-serif",
-              letterSpacing:1.5, textTransform:"uppercase", transition:"all 0.2s",
-              boxShadow:`0 8px 32px ${glow}44`,
-            }}
-              onMouseEnter={e=>{e.target.style.transform="translateY(-2px)";e.target.style.boxShadow=`0 12px 40px ${glow}66`;}}
-              onMouseLeave={e=>{e.target.style.transform="none";e.target.style.boxShadow=`0 8px 32px ${glow}44`;}}
-            >{cfg.cta} →</button>
-          </div>
-        </div>
-      </section>
-
-      {/* FOOTER */}
-      <footer style={{
-        borderTop:"1px solid rgba(255,255,255,0.05)", padding:"36px 48px",
-        display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:14,
-      }}>
-        <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-          <div style={{ width:22, height:22, borderRadius:"50%", background:`linear-gradient(135deg, ${glow}, ${color})`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:11, fontFamily:"'Montserrat', sans-serif", fontWeight:800, color:"rgba(0,0,0,0.75)" }}>{symbol}</div>
-          <span style={{ fontFamily:"'Montserrat', sans-serif", fontSize:12, fontWeight:700, color:`${color}99`, letterSpacing:0.5 }}>{name}</span>
-          <span style={{ fontSize:10, color:"rgba(255,255,255,0.15)", marginLeft:6 }}>· Part of Ace It</span>
-        </div>
-        <div style={{ fontSize:10, color:"rgba(255,255,255,0.15)" }}>© 2026 Ace It · All rights reserved</div>
-        <div style={{ display:"flex", gap:22 }}>
-          {["Privacy","Terms","Support"].map(l => (
-            <span key={l} style={{ fontSize:11, color:"rgba(255,255,255,0.22)", cursor:"pointer", transition:"color 0.18s" }}
-              onMouseEnter={e=>e.target.style.color="rgba(255,255,255,0.6)"} onMouseLeave={e=>e.target.style.color="rgba(255,255,255,0.22)"}
-            >{l}</span>
-          ))}
-        </div>
-      </footer>
-    </div>
-  );
-}
-
-const FC_SUBJECTS = ["All", "Science", "History", "Math", "Biology", "Chemistry", "English", "Technology", "Other"];
 
 // ── Floating AI Assistant Widget ──────────────────────────────────────────────
 function FloatingAssistant({ avatar, visible, user, onOpen, aiContext }) {
   const [expanded, setExpanded]  = useState(false);
   const [pos, setPos] = useState(() => ({
-    x: (typeof window !== "undefined" ? window.innerWidth : 400) - 80,
-    y: (typeof window !== "undefined" ? window.innerHeight : 700) - 80,
+    // Phones: a smaller button tucked into the bottom corner so it doesn't cover buttons
+    x: (typeof window !== "undefined" ? window.innerWidth : 400) - (typeof window !== "undefined" && window.innerWidth < 640 ? 56 : 80),
+    y: (typeof window !== "undefined" ? window.innerHeight : 700) - (typeof window !== "undefined" && window.innerWidth < 640 ? 64 : 80),
   }));
   const [dragging, setDragging]  = useState(false);
   const [messages, setMessages]  = useState([]);
@@ -1284,7 +741,7 @@ function FloatingAssistant({ avatar, visible, user, onOpen, aiContext }) {
 
   if (!visible) return null;
 
-  const btnSize = 56;
+  const btnSize = typeof window !== "undefined" && window.innerWidth < 640 ? 44 : 56;
 
   return (
     <div style={{ position:"fixed", zIndex:9999, left:pos.x, top:pos.y, userSelect:"none" }}>
@@ -1292,7 +749,7 @@ function FloatingAssistant({ avatar, visible, user, onOpen, aiContext }) {
 
       {/* Expanded panel */}
       {expanded && (
-        <div style={{ position:"absolute", bottom: btnSize + 10, right: 0, width:320, background:"#fff", borderRadius:18, boxShadow:"0 16px 60px rgba(10,22,40,0.22), 0 0 0 1px rgba(72,152,232,0.12)", overflow:"hidden", animation:"fa-pop 0.22s ease both", display:"flex", flexDirection:"column" }}>
+        <div style={{ position:"absolute", bottom: btnSize + 10, right: 0, width:"min(320px, calc(100vw - 24px))", background:"#fff", borderRadius:18, boxShadow:"0 16px 60px rgba(10,22,40,0.22), 0 0 0 1px rgba(72,152,232,0.12)", overflow:"hidden", animation:"fa-pop 0.22s ease both", display:"flex", flexDirection:"column" }}>
           {/* Panel header */}
           <div style={{ background:`linear-gradient(135deg, ${PA_DARK}, #1A3A6A)`, padding:"14px 16px", display:"flex", alignItems:"center", gap:10 }}>
             <div style={{ width:34, height:34, borderRadius:"50%", background:"rgba(255,255,255,0.1)", display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden" }}>
@@ -1303,7 +760,7 @@ function FloatingAssistant({ avatar, visible, user, onOpen, aiContext }) {
               <div style={{ fontSize:10, color:`${PA_COLOR}cc`, fontWeight:600 }}>● Online</div>
             </div>
             <button onClick={() => onOpen()} style={{ background:"rgba(255,255,255,0.1)", border:"none", borderRadius:7, padding:"5px 10px", fontSize:11, color:"rgba(255,255,255,0.7)", cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>Open Full ↗</button>
-            <button onClick={() => setExpanded(false)} style={{ background:"none", border:"none", fontSize:16, color:"rgba(255,255,255,0.4)", cursor:"pointer", lineHeight:1 }}>✕</button>
+            <button aria-label="Close" onClick={() => setExpanded(false)} style={{ background:"none", border:"none", fontSize:16, color:"rgba(255,255,255,0.4)", cursor:"pointer", lineHeight:1 }}>✕</button>
           </div>
 
           {/* Messages */}
@@ -1614,7 +1071,7 @@ function AuthModal({ onClose, onAuth, initialMode = "login" }) {
 
         {/* RIGHT */}
         <div className="auth-right-panel" style={{ flex: 1, background: "#fff", padding: "40px 44px", display: "flex", flexDirection: "column", position: "relative", overflowY: "auto", maxHeight: "90vh" }}>
-          <button onClick={onClose} aria-label="Close" style={{ position: "absolute", top: 18, right: 18, background: "#F7F6F2", border: "none", borderRadius: 6, width: 30, height: 30, cursor: "pointer", fontSize: 13, color: "#8C8880", display: "flex", alignItems: "center", justifyContent: "center" }}
+          <button onClick={onClose} aria-label="Close" style={{ position: "absolute", top: 18, right: 18, background: "#F7F6F2", border: "none", borderRadius: 6, width: 30, height: 30, cursor: "pointer", fontSize: 13, color: "#6B675F", display: "flex", alignItems: "center", justifyContent: "center" }}
             onMouseEnter={e => { e.currentTarget.style.background = "#ECEAE4"; }} onMouseLeave={e => { e.currentTarget.style.background = "#F7F6F2"; }}>✕</button>
 
           {step !== "success" && linkPending ? (
@@ -1632,13 +1089,13 @@ function AuthModal({ onClose, onAuth, initialMode = "login" }) {
               <button onClick={handleLinkSubmit} disabled={loading} style={{ padding: "13px 0", borderRadius: 8, border: "none", background: "#1A1814", color: "#fff", fontSize: 14, fontWeight: 700, cursor: loading ? "default" : "pointer", opacity: loading ? 0.7 : 1 }}>
                 {loading ? "Connecting…" : `Connect ${linkPending.providerName} & sign in`}
               </button>
-              <button onClick={() => { setLinkPending(null); setErrors({}); }} disabled={loading} style={{ marginTop: 10, background: "none", border: "none", color: "#8C8880", fontSize: 13, cursor: "pointer" }}>Cancel</button>
+              <button onClick={() => { setLinkPending(null); setErrors({}); }} disabled={loading} style={{ marginTop: 10, background: "none", border: "none", color: "#6B675F", fontSize: 13, cursor: "pointer" }}>Cancel</button>
             </div>
           ) : step === "success" ? (
             <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
               <div style={{ width: 64, height: 64, borderRadius: "50%", background: "#2BAE7E", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, marginBottom: 24, boxShadow: "0 0 0 8px #2BAE7E18" }}>✓</div>
               <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 900, color: "#1A1814", marginBottom: 10 }}>{mode === "login" ? "Welcome back!" : "Account created!"}</h3>
-              <p style={{ fontSize: 14, color: "#8C8880" }}>Taking you in…</p>
+              <p style={{ fontSize: 14, color: "#6B675F" }}>Taking you in…</p>
             </div>
           ) : (
             <>
@@ -1663,7 +1120,7 @@ function AuthModal({ onClose, onAuth, initialMode = "login" }) {
 
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
                 <div style={{ flex: 1, height: 1, background: "#ECEAE4" }} />
-                <span style={{ fontSize: 11, color: "#A8A59E", fontWeight: 500 }}>or continue with email</span>
+                <span style={{ fontSize: 11, color: "#7A766E", fontWeight: 500 }}>or continue with email</span>
                 <div style={{ flex: 1, height: 1, background: "#ECEAE4" }} />
               </div>
 
@@ -1690,7 +1147,7 @@ function AuthModal({ onClose, onAuth, initialMode = "login" }) {
                   <div style={{ position: "relative" }}>
                     <input id="auth-password" autoComplete={mode === "signup" ? "new-password" : "current-password"} type={showPass ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} onKeyDown={e => e.key === "Enter" && handleSubmit()} placeholder={mode === "signup" ? "Min. 8 characters" : "Your password"} style={{ ...inputStyle("password"), paddingRight: 42 }}
                       onFocus={e => e.target.style.borderColor = "#4F6EF7"} onBlur={e => e.target.style.borderColor = errors.password ? "#E85D3F" : "#E8E5E0"} />
-                    <button onClick={() => setShowPass(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: 14, color: "#A8A59E", padding: 2 }}>{showPass ? <Icon e="🙈" /> : <Icon e="👁" />}</button>
+                    <button onClick={() => setShowPass(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: 14, color: "#7A766E", padding: 2 }}>{showPass ? <Icon e="🙈" /> : <Icon e="👁" />}</button>
                   </div>
                   {errors.password && <div style={{ fontSize: 11, color: "#E85D3F", marginTop: 4 }}>{errors.password}</div>}
                   {mode === "signup" && password && (
@@ -1708,7 +1165,7 @@ function AuthModal({ onClose, onAuth, initialMode = "login" }) {
                     <div style={{ position: "relative" }}>
                       <input id="auth-confirm" autoComplete="new-password" type={showConf ? "text" : "password"} value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="Repeat your password" style={{ ...inputStyle("confirm"), paddingRight: 42 }}
                         onFocus={e => e.target.style.borderColor = "#4F6EF7"} onBlur={e => e.target.style.borderColor = errors.confirm ? "#E85D3F" : "#E8E5E0"} />
-                      <button onClick={() => setShowConf(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: 14, color: "#A8A59E", padding: 2 }}>{showConf ? <Icon e="🙈" /> : <Icon e="👁" />}</button>
+                      <button onClick={() => setShowConf(s => !s)} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: 14, color: "#7A766E", padding: 2 }}>{showConf ? <Icon e="🙈" /> : <Icon e="👁" />}</button>
                     </div>
                     {errors.confirm && <div style={{ fontSize: 11, color: "#E85D3F", marginTop: 4 }}>{errors.confirm}</div>}
                   </div>
@@ -1727,7 +1184,7 @@ function AuthModal({ onClose, onAuth, initialMode = "login" }) {
               )}
 
               {mode === "signup" && (
-                <p style={{ fontSize: 11, color: "#A8A59E", textAlign: "center", lineHeight: 1.6 }}>
+                <p style={{ fontSize: 11, color: "#7A766E", textAlign: "center", lineHeight: 1.6 }}>
                   By creating an account you agree to our <span onClick={()=>{ window.dispatchEvent(new CustomEvent("tpLegal",{detail:"terms"})); }} style={{ color: "#4F6EF7", cursor: "pointer" }}>Terms</span> and <span onClick={()=>{ window.dispatchEvent(new CustomEvent("tpLegal",{detail:"privacy"})); }} style={{ color: "#4F6EF7", cursor: "pointer" }}>Privacy Policy</span>.
                 </p>
               )}
@@ -1759,28 +1216,7 @@ const EN_FORMATS = [
 ];
 
 // ─── Landing / Welcome Page ───────────────────────────────────────────────────
-const LANDING_APPS = [
-  { icon:"✦", name:"Flash Cards",        color:"#C8B8FF", glow:"#9B7FFF", desc:"Build decks from any text, paste notes for instant AI-generated cards, and study with 9 smart modes including spaced repetition and focus mode." },
-  { icon:"⬡", name:"Notes",           color:"#F0D080", glow:"#D4A830", desc:"Write, record, and organize your notes. Upload any material — AI instantly builds comprehensive study notes, flashcards, and summaries." },
-  { icon:"✺", name:"Brain Map",          color:"#F0A8C0", glow:"#D4607A", desc:"Build visual mind maps that connect ideas. Attach flashcard decks directly to any node so studying and understanding happen in the same place." },
-  { icon:"≋", name:"Text Simplifier",    color:"#6ED9B8", glow:"#2BAE7E", desc:"Paste any complex text or drop a YouTube link. Choose how much detail you want and get a clean, organized version you can actually understand." },
-  { icon:"◎", name:"Ace Academy",        color:"#7FD4C8", glow:"#4FBFB0", desc:"A complete AI school from elementary through college. Adaptive lessons, cinematic story-based learning, and personalized paths for every learner." },
-  { icon:"◷", name:"Tracker",          color:"#6ED9B8", glow:"#2BAE7E", desc:"Your all-in-one planner, calendar, to-do list, and reminder system. Syncs with your courses and adds due dates directly to your device calendar." },
-  { icon:"⟡", name:"Universe",           color:"#D0A8F8", glow:"#A060E8", desc:"Replace scattered web searches with one verified AI knowledge hub. Deep dive any topic, check facts, and watch how all knowledge connects." },
-  { icon:"◉", name:"Earth's Record",     color:"#88D8A8", glow:"#40B870", desc:"A tamper-resistant global archive of human history, culture, and knowledge — every perspective, every civilization, preserved forever." },
-  { icon:"◇", name:"Career Compass",     color:"#F8E070", glow:"#D4B820", desc:"Map your path from where you are to where you want to be. Discover careers, close skill gaps, and track every certification you're working toward." },
-  { icon:"⊕", name:"Personal Assistant", color:"#90C8F8", glow:"#4898E8", desc:"Your AI guide across the entire platform. Answers questions, builds study plans, detects when you're burning out, and connects all your apps." },
-  { icon:"⬟", name:"Mental Health",      color:"#FFB3C6", glow:"#FF6B9D", desc:"Study hard without burning out. Daily mood check-ins, guided mindfulness, emotional journaling, and well-being tools built for students." },
-  { icon:"⬢", name:"Flow",              color:"#A8E6CF", glow:"#56C596", desc:"Your personal learning optimizer. Detects how you learn best, builds your ideal study environment, and eliminates wasted time." },
-  { icon:"❋", name:"Study Buddy",        color:"#FFA8D0", glow:"#FF5CA8", desc:"Never study alone again. Your real-time AI partner quizzes you, explains concepts, tracks your weak spots, and celebrates every win." },
-];
 
-const LANDING_STATS = [
-  { value:"13", label:"Learning Apps" },
-  { value:"AI", label:"Powered" },
-  { value:"Free", label:"To Start" },
-  { value:"∞", label:"Curiosity" },
-];
 
 // ─── Per-app SEO landing pages (shown to logged-out visitors on app routes) ───
 function SeoGlyph({ appId, color, size = 20 }) {
@@ -1928,7 +1364,7 @@ function AppSEOLanding({ appId, onEnter, openAuth, onLegal, onHome }) {
         <div style={{ position: "absolute", width: 560, height: 560, borderRadius: "50%", background: "radial-gradient(circle, rgba(245,200,66,0.06) 0%, transparent 70%)", top: "50%", left: "50%", transform: "translate(-50%,-50%)", pointerEvents: "none" }} />
         <div style={{ position: "relative", maxWidth: 620, margin: "0 auto" }}>
           <h2 style={{ fontFamily: "'Playfair Display',serif", fontSize: "clamp(30px,4.5vw,52px)", fontWeight: 900, letterSpacing: -1, lineHeight: 1.1, marginBottom: 20, color: "#F7F6F2" }}>Start using {c.name} free.</h2>
-          <p style={{ fontSize: 17, fontWeight: 300, color: "rgba(247,246,242,0.55)", lineHeight: 1.8, margin: "0 auto 40px", maxWidth: 460 }}>No subscriptions, no paywalls. Create a free account and get all 10 study tools in one place.</p>
+          <p style={{ fontSize: 17, fontWeight: 300, color: "rgba(247,246,242,0.55)", lineHeight: 1.8, margin: "0 auto 40px", maxWidth: 460 }}>Free to start. Create a free account and get all 9 study tools in one place.</p>
           <div className="seo-cta-row" style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
             <button onClick={() => openAuth("signup")} className="seo-btn" style={{ background: "linear-gradient(135deg,#F5C842,#E8A82A)", border: "none", borderRadius: 12, padding: "18px 46px", fontSize: 18, fontWeight: 800, cursor: "pointer", color: "#1A1814", boxShadow: "0 8px 40px rgba(245,200,66,0.4)", fontFamily: "'Montserrat',sans-serif" }}>Get started free →</button>
           </div>
@@ -2198,7 +1634,7 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
             The future of learning<br/>is <em style={{ color:"#F5C842", fontStyle:"italic" }}>yours.</em>
           </h2>
           <p style={{ fontSize:17, fontWeight:300, color:"rgba(247,246,242,0.45)", lineHeight:1.8, marginBottom:44, maxWidth:480, margin:"0 auto 44px" }}>
-            9 study tools, completely free. No subscriptions, no paywalls, no excuses. Just you, your goals, and everything you need to reach them.
+            9 study tools, free to start. No credit card, no excuses. Just you, your goals, and everything you need to reach them.
           </p>
           <div style={{ display:"flex", gap:14, justifyContent:"center", flexWrap:"wrap", marginBottom:20 }}>
             <button onClick={() => openAuth("signup")} className="lp-btn-primary" style={{ background:"linear-gradient(135deg,#F5C842,#E8A82A)", border:"none", borderRadius:12, padding:"18px 48px", fontSize:18, fontWeight:800, cursor:"pointer", color:"#1A1814", boxShadow:"0 8px 40px rgba(245,200,66,0.4)", fontFamily:"'Montserrat',sans-serif" }}>
@@ -2228,7 +1664,7 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
         <div style={{ position:"fixed", bottom:0, left:0, right:0, zIndex:490, background:"rgba(6,4,14,0.97)", backdropFilter:"blur(20px)", borderTop:"1px solid rgba(245,200,66,0.15)", padding:"14px 40px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:16, flexWrap:"wrap", animation:"fade-up 0.3s ease both" }}>
           <div>
             <div style={{ fontFamily:"'Playfair Display',serif", fontSize:15, fontWeight:800, color:"#F7F6F2" }}>Ready to study smarter?</div>
-            <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginTop:2 }}>9 study tools, completely free. No credit card needed.</div>
+            <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginTop:2 }}>9 study tools, free to start. No credit card needed.</div>
           </div>
           <div style={{ display:"flex", gap:10 }}>
             <button onClick={onEnter} style={{ background:"transparent", border:"1px solid rgba(255,255,255,0.15)", borderRadius:8, padding:"10px 20px", fontSize:13, fontWeight:600, cursor:"pointer", color:"rgba(255,255,255,0.6)", transition:"all 0.15s" }}
@@ -2364,15 +1800,15 @@ ctx.globalAlpha=1;}
       {!isMobile&&<div ref={iconsRef} style={{position:'absolute',inset:0,pointerEvents:'none',zIndex:3}}/>}
       {isMobile&&(<div style={{position:'absolute',top:58,left:0,right:0,bottom:0,overflowY:'auto',padding:'10px 12px',display:'grid',gridTemplateColumns:'1fr 1fr',gap:9,alignContent:'start'}}>{PLANETS.map(app=>(<div key={app.appId} onClick={()=>setSelectedApp({...app})} style={{background:'rgba(255,255,255,0.04)',border:`1px solid ${app.color}28`,borderRadius:13,padding:'14px 12px',cursor:'pointer'}}><div style={{fontSize:22,marginBottom:7}}>{app.symbol}</div><div style={{fontSize:11,fontWeight:700,color:app.color,marginBottom:3}}>{app.name}</div><div style={{fontSize:9.5,color:'rgba(247,246,242,0.32)',lineHeight:1.4}}>{app.desc}</div></div>))}</div>)}
       <nav style={{position:'absolute',top:0,left:0,right:0,height:56,display:'flex',alignItems:'center',padding:'0 12px',gap:8,zIndex:20,background:'linear-gradient(180deg,rgba(4,2,12,0.98),transparent)'}}>
-        <button onClick={()=>setSidebarOpen(true)} style={{background:'none',border:'1.5px solid rgba(255,255,255,0.3)',borderRadius:8,width:36,height:36,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4.5,flexShrink:0}}><div style={{width:14,height:1.5,background:'#fff',borderRadius:2}}/><div style={{width:10,height:1.5,background:'#fff',borderRadius:2,alignSelf:'flex-start',marginLeft:2}}/><div style={{width:14,height:1.5,background:'#fff',borderRadius:2}}/></button>
+        <button aria-label="Open menu" onClick={()=>setSidebarOpen(true)} style={{background:'none',border:'1.5px solid rgba(255,255,255,0.3)',borderRadius:8,width:36,height:36,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4.5,flexShrink:0}}><div style={{width:14,height:1.5,background:'#fff',borderRadius:2}}/><div style={{width:10,height:1.5,background:'#fff',borderRadius:2,alignSelf:'flex-start',marginLeft:2}}/><div style={{width:14,height:1.5,background:'#fff',borderRadius:2}}/></button>
         {!isMobile&&(<div style={{position:'absolute',left:'50%',transform:'translateX(-50%)',width:220}}><input value={searchQ} onChange={e=>setSearchQ(e.target.value)} onKeyDown={e=>e.stopPropagation()} placeholder="Search apps…" style={{width:'100%',padding:'7px 12px 7px 30px',background:'rgba(255,255,255,0.07)',border:'1.5px solid rgba(255,255,255,0.2)',borderRadius:8,fontSize:11,color:'#fff',outline:'none',fontFamily:"'DM Sans',sans-serif"}}/></div>)}
         <div style={{marginLeft:'auto',display:'flex',gap:8,alignItems:'center',background:'rgba(4,2,12,0.75)',padding:'4px 4px 4px 8px',borderRadius:10,border:'1px solid rgba(255,255,255,0.08)',flexShrink:0}}>
           {user?(<>{syncStatus!=='idle'&&!isMobile&&<span style={{fontSize:11,fontWeight:600,color:syncStatus==='saved'?'#2BAE7E':syncStatus==='error'?'#E85D3F':'rgba(245,200,66,0.8)'}}>{syncStatus==='saved'?'Saved':syncStatus==='error'?'Sync failed':'Saving…'}</span>}{!isMobile&&<div style={{textAlign:'right'}}><div style={{fontSize:12,fontWeight:700,color:'#fff'}}>{user.name}</div></div>}<div onClick={()=>setSidebarOpen(true)} style={{width:32,height:32,borderRadius:'50%',background:'linear-gradient(135deg,#9B7FFF,#F5D96A)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,fontWeight:800,color:'#1A1814',cursor:'pointer'}}>{user.avatar}</div></>):(<><button onClick={()=>openAuth('login')} style={{...navBtn,fontWeight:700,background:'rgba(255,255,255,0.12)',border:'1.5px solid rgba(255,255,255,0.5)',color:'#ffffff',padding:isMobile?'7px 12px':'7px 16px'}}>Log In</button><button onClick={()=>openAuth('signup')} style={{...navBtn,fontWeight:800,background:'#D4920A',border:'1.5px solid #F5C842',color:'#ffffff',boxShadow:'0 0 16px rgba(245,200,66,0.4)',padding:isMobile?'7px 10px':'7px 16px',fontSize:isMobile?11:12}}>{isMobile?'Get Started':'Get Started Free'}</button></>)}
         </div>
       </nav>
-      <div style={{position:'absolute',bottom:20,left:0,right:0,textAlign:'center',pointerEvents:'none',zIndex:5}}><p style={{fontSize:9,color:'rgba(255,255,255,0.18)',letterSpacing:2.8,textTransform:'uppercase',fontWeight:600}}>The future of learning is yours</p></div>
-      {!isMobile&&(<div style={{position:'absolute',bottom:20,right:16,zIndex:20,display:'flex',alignItems:'center',gap:7}}><label style={{fontSize:8.5,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'rgba(255,255,255,0.25)'}}>Speed</label><input type="range" min="0.2" max="3" step="0.1" value={speedMult} onChange={e=>{const v=parseFloat(e.target.value);setSpeedMult(v);stateRef.current.speedMult=v;}} style={{width:65,accentColor:'#F5C842',cursor:'pointer'}}/><span style={{fontSize:9,fontWeight:700,color:'rgba(245,200,66,0.6)',minWidth:24}}>{speedMult.toFixed(1)}×</span></div>)}
-      {selectedApp&&(<div onClick={e=>{if(e.target===e.currentTarget)setSelectedApp(null);}} style={{position:'absolute',inset:0,zIndex:50,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(4,2,12,0.78)'}}><div style={{position:'relative',background:'rgba(7,4,20,0.99)',border:'1px solid rgba(255,255,255,0.1)',borderRadius:18,padding:'0 28px 26px',width:isMobile?'86vw':250,maxWidth:300,textAlign:'center'}}><div style={{height:3,background:selectedApp.color,borderRadius:'17px 17px 0 0',margin:'0 -28px 24px'}}/><button onClick={()=>setSelectedApp(null)} style={{position:'absolute',top:12,right:14,background:'none',border:'none',color:'rgba(255,255,255,0.3)',fontSize:16,cursor:'pointer'}}>✕</button><div style={{fontSize:36,marginBottom:12}}>{selectedApp.symbol}</div><div style={{fontSize:17,fontWeight:800,color:selectedApp.color,marginBottom:6}}>{selectedApp.name}</div><div style={{fontSize:12,color:'rgba(247,246,242,0.4)',lineHeight:1.65,marginBottom:20}}>{selectedApp.desc}</div><button onClick={()=>{launchApp(selectedApp.appId);setSelectedApp(null);}} style={{width:'100%',padding:12,borderRadius:10,border:'none',fontSize:13,fontWeight:800,cursor:'pointer',fontFamily:"'DM Sans',sans-serif",background:selectedApp.color,color:'#fff'}}>Launch →</button></div></div>)}
+      <div className="aig-hide-sm" style={{position:'absolute',bottom:20,left:0,right:0,textAlign:'center',pointerEvents:'none',zIndex:5}}><p style={{fontSize:9,color:'rgba(255,255,255,0.18)',letterSpacing:2.8,textTransform:'uppercase',fontWeight:600}}>The future of learning is yours</p></div>
+      {!isMobile&&(<div style={{position:'absolute',bottom:20,right:16,zIndex:20,display:'flex',alignItems:'center',gap:7}}><label style={{fontSize:8.5,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'rgba(255,255,255,0.25)'}}>Speed</label><input aria-label="Galaxy spin speed" type="range" min="0.2" max="3" step="0.1" value={speedMult} onChange={e=>{const v=parseFloat(e.target.value);setSpeedMult(v);stateRef.current.speedMult=v;}} style={{width:65,accentColor:'#F5C842',cursor:'pointer'}}/><span style={{fontSize:9,fontWeight:700,color:'rgba(245,200,66,0.6)',minWidth:24}}>{speedMult.toFixed(1)}×</span></div>)}
+      {selectedApp&&(<div onClick={e=>{if(e.target===e.currentTarget)setSelectedApp(null);}} style={{position:'absolute',inset:0,zIndex:50,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(4,2,12,0.78)'}}><div style={{position:'relative',background:'rgba(7,4,20,0.99)',border:'1px solid rgba(255,255,255,0.1)',borderRadius:18,padding:'0 28px 26px',width:isMobile?'86vw':250,maxWidth:300,textAlign:'center'}}><div style={{height:3,background:selectedApp.color,borderRadius:'17px 17px 0 0',margin:'0 -28px 24px'}}/><button aria-label="Close" onClick={()=>setSelectedApp(null)} style={{position:'absolute',top:12,right:14,background:'none',border:'none',color:'rgba(255,255,255,0.3)',fontSize:16,cursor:'pointer'}}>✕</button><div style={{fontSize:36,marginBottom:12}}>{selectedApp.symbol}</div><div style={{fontSize:17,fontWeight:800,color:selectedApp.color,marginBottom:6}}>{selectedApp.name}</div><div style={{fontSize:12,color:'rgba(247,246,242,0.4)',lineHeight:1.65,marginBottom:20}}>{selectedApp.desc}</div><button onClick={()=>{launchApp(selectedApp.appId);setSelectedApp(null);}} style={{width:'100%',padding:12,borderRadius:10,border:'none',fontSize:13,fontWeight:800,cursor:'pointer',fontFamily:"'DM Sans',sans-serif",background:selectedApp.color,color:'#fff'}}>Launch →</button></div></div>)}
     </div>
   );
 }
@@ -2941,7 +2377,6 @@ Help them see connections ACROSS their apps. For example:
   if (currentApp === 'studybuddy') return <Suspense fallback={<AppChunkFallback />}><StudyBuddyApp user={user} openAuth={openAuth} onBack={goHome} /></Suspense>;
   if (currentApp === 'settings')   return <SettingsApp user={user} onBack={goHome} openAuth={openAuth} onLogout={handleLogout} onDeleted={handleAccountDeleted} onNameChange={(n) => { setUser(u => { const nu = u ? { ...u, name: n, avatar: n[0].toUpperCase() } : u; try { if (nu) localStorage.setItem("tp_user", JSON.stringify(nu)); } catch {} return nu; }); }} />;
   if (currentApp === 'coursehub')  return <CourseHubApp user={user} openAuth={openAuth} onBack={goHome} launchApp={launchApp} />;
-  if (currentApp) { const planet = PLANETS.find(p => p.appId === currentApp); if (planet) return <>{<AppLanding planet={planet} onBack={goHome} />}{floating(true)}</>; }
 
   return (
     <>

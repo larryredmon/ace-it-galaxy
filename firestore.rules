@@ -24,10 +24,12 @@ service cloud.firestore {
 
       // The host can change anything except who the host is.
       // Everyone else can only join/leave, share docs, and run the shared timer.
+      // People the host removed ("banned") can't add themselves back.
       allow update: if signedIn()
                     && request.resource.data.host == resource.data.host
                     && (isHost()
-                        || request.resource.data.diff(resource.data).affectedKeys()
+                        || !(request.auth.uid in resource.data.get('banned', {}))
+                        && request.resource.data.diff(resource.data).affectedKeys()
                              .hasOnly(['participants', 'studyDocs', 'timerOn', 'timerSecs',
                                        'timerMode', 'timerChangedBy', 'pinnedMsg']));
 
@@ -56,6 +58,16 @@ service cloud.firestore {
         allow delete: if signedIn()
                       && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
       }
+    }
+
+    // ── Safety reports from Study Buddy: anyone signed in can file one as themselves;
+    //    only you (in the Firebase console) can read them ──
+    match /reports/{reportId} {
+      allow create: if request.auth != null
+                    && request.resource.data.reporter == request.auth.uid
+                    && request.resource.data.keys().hasOnly(['app','roomId','roomTitle','reportedUid','reportedName','messageText','reason','details','reporter','reporterName','createdAt'])
+                    && request.resource.data.reason is string && request.resource.data.reason.size() < 100
+                    && (request.resource.data.details == null || request.resource.data.details.size() <= 1000);
     }
 
     // ── Everything else (including aceUsage daily AI counters) is server-only ─
