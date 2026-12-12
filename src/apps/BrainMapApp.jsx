@@ -544,7 +544,7 @@ function BrainMapCanvas({ map, onNodesChange, onBack, allDecks = FC_DECKS }) {
                 </div>
               )}
               <button onClick={() => setShowDeckPicker(p => !p)} style={{ width: "100%", padding: "7px 0", borderRadius: 7, border: `1.5px dashed ${showDeckPicker ? "rgba(245,200,66,0.5)" : "rgba(255,255,255,0.13)"}`, background: showDeckPicker ? "rgba(245,200,66,0.06)" : "none", fontSize: 11, fontWeight: 600, cursor: "pointer", color: showDeckPicker ? "#F5C842" : "rgba(255,255,255,0.38)", transition: "all 0.15s" }}>
-                {showDeckPicker ? "✕ Close" : "+ Attach Flash Deck"}
+                {showDeckPicker ? "✕ Close" : "+ Attach Flash Cards"}
               </button>
               {showDeckPicker && (
                 <div style={{ marginTop: 8, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.09)", borderRadius: 8, overflow: "hidden" }}>
@@ -676,7 +676,7 @@ function BrainMapCanvas({ map, onNodesChange, onBack, allDecks = FC_DECKS }) {
                 </div>
               </>
             ) : (
-              <div style={{ textAlign: "center", padding: "32px 0", color: "#7A766E", fontSize: 14 }}>No flash card decks linked to this node.<br /><span style={{ fontSize: 12 }}>Select the node and click "+ Attach Flash Deck"</span></div>
+              <div style={{ textAlign: "center", padding: "32px 0", color: "#7A766E", fontSize: 14 }}>No flash card decks linked to this node.<br /><span style={{ fontSize: 12 }}>Select the node and click "+ Attach Flash Cards"</span></div>
             )}
           </div>
         </>
@@ -827,7 +827,7 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
                 </div>
               </div>
             ))}
-            <div style={{ fontSize: 10, color: "rgba(255,255,255,0.18)", marginTop: 10, lineHeight: 1.55 }}>Select a node on the map, then click "+ Attach Flash Deck" to link it.</div>
+            <div style={{ fontSize: 10, color: "rgba(255,255,255,0.18)", marginTop: 10, lineHeight: 1.55 }}>Select a node on the map, then click "+ Attach Flash Cards" to link it.</div>
           </div>
         </div>
 
