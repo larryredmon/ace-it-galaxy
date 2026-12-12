@@ -85,7 +85,7 @@ function SettingsApp({ user, onBack, openAuth, onLogout, onDeleted, onNameChange
           <div style={h2}>Settings</div>
           <p style={{ fontSize: 14, color: "#5A5752", marginBottom: 18 }}>Sign in to manage your account.</p>
           <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-            <button style={btn(false)} onClick={onBack}>← Galaxy</button>
+            <button aria-label="Back to Galaxy" style={btn(false)} onClick={onBack}>←<span className="aig-hide-sm"> Galaxy</span></button>
             <button style={btn(true)} onClick={() => openAuth("login")}>Log in</button>
           </div>
         </div>
@@ -203,7 +203,7 @@ function SettingsApp({ user, onBack, openAuth, onLogout, onDeleted, onNameChange
   const formBox = { display: "flex", flexDirection: "column", gap: 10, padding: "4px 20px 20px", maxWidth: 420 };
   const currentPassField = hasPassword
     ? <input type="password" placeholder="Current password" value={fCurrent} onChange={e => setFCurrent(e.target.value)} style={input} autoComplete="current-password" />
-    : <span style={{ fontSize: 12, color: "#8C8880" }}>You'll confirm with {hasGoogle ? "Google" : "Apple"} when you save.</span>;
+    : <span style={{ fontSize: 12, color: "#6B675F" }}>You'll confirm with {hasGoogle ? "Google" : "Apple"} when you save.</span>;
   const formButtons = (key, onSave, label) => (
     <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
       <button style={btn(true)} disabled={!!busy} onClick={onSave}>{busy === key ? "Saving…" : label}</button>
@@ -221,7 +221,7 @@ function SettingsApp({ user, onBack, openAuth, onLogout, onDeleted, onNameChange
       {/* Header */}
       <header style={{ position: "sticky", top: 0, zIndex: 20, background: "rgba(255,255,255,0.92)", backdropFilter: "blur(10px)", borderBottom: `1px solid ${LINE}` }}>
         <div style={{ maxWidth: 760, margin: "0 auto", height: 60, padding: "0 20px", display: "flex", alignItems: "center", gap: 14 }}>
-          <button style={{ ...btn(false), height: 32, padding: "0 12px" }} onClick={onBack}>← Galaxy</button>
+          <button aria-label="Back to Galaxy" style={{ ...btn(false), height: 32, padding: "0 12px" }} onClick={onBack}>←<span className="aig-hide-sm"> Galaxy</span></button>
           <div style={{ width: 1, height: 22, background: LINE }} />
           <AceHead size={28} />
           <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, fontWeight: 800, color: INK }}>Settings</span>

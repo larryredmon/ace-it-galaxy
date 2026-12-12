@@ -21,7 +21,7 @@ export const PAGE_META = {
 
 // Shown on the landing page and marked up for Google (FAQPage).
 export const LANDING_FAQS = [
-  { q: "Is Ace It Galaxy really free?", a: "Yes. Every study tool is free for students, with no ads and no paywalls. AI features have a generous daily limit so the site stays free for everyone." },
+  { q: "Is Ace It Galaxy really free?", a: "Yes. Every study tool is free to use, with no ads. AI features have a daily limit so the site can stay free for everyone." },
   { q: "Is Ace It Galaxy a free Quizlet alternative?", a: "Yes. You can make flashcards by hand or let AI build a deck from your notes, study with spaced repetition, and browse decks other students shared, all free." },
   { q: "What can I make flashcards from?", a: "Paste notes or a textbook passage, upload a PDF or document, or snap a photo. AI turns it into a study-ready deck in seconds." },
   { q: "Who is Ace It Galaxy for?", a: "High school and college students (13 and up) who want one place for flashcards, notes, mind maps, planning and an AI study assistant." },

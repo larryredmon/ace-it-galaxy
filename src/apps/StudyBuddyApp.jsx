@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { db, app } from "../firebase";
 import {
   collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot,
-  serverTimestamp, deleteField, getDoc, getDocs, query, orderBy, limit, where,
+  serverTimestamp, deleteField, getDoc, getDocs, setDoc, query, orderBy, limit, where,
 } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 const storage = getStorage(app);
@@ -28,6 +28,15 @@ function StudyBuddyApp({ onBack, user, openAuth }) {
   const [activeRoom,   setActiveRoom]   = useState(null);
   const [roomCode,     setRoomCode]     = useState('');
   const [participants, setParticipants] = useState({});
+  // ── Safety: people I've blocked (hidden + silenced everywhere), people I've muted in this room,
+  //    the report form, and the 18+ check for public video rooms ──
+  const [blocked,      setBlocked]      = useState(()=>{try{return JSON.parse(localStorage.getItem('tp_sb_blocked')||'[]');}catch{return [];}});
+  const [localMuted,   setLocalMuted]   = useState({});
+  const [reportFor,    setReportFor]    = useState(null);   // {uid,name,messageText?}
+  const [reportReason, setReportReason] = useState('');
+  const [reportDetails,setReportDetails]= useState('');
+  const [reportStatus, setReportStatus] = useState('');     // '' | 'sending' | 'sent' | 'error'
+  const [ageGate,      setAgeGate]      = useState(null);   // a function to run after the 18+ check
   const [messages,     setMessages]     = useState([]);
   const [newMsg,       setNewMsg]       = useState('');
   const [timerSecs,    setTimerSecs]    = useState(25*60);
@@ -312,8 +321,50 @@ function StudyBuddyApp({ onBack, user, openAuth }) {
     setDocUploading(false);
   };
 
+  // ── Safety helpers ──
+  const saveBlocked=(list)=>{setBlocked(list);try{localStorage.setItem('tp_sb_blocked',JSON.stringify(list));}catch{}};
+  const toggleBlock=(uid)=>saveBlocked(blocked.includes(uid)?blocked.filter(x=>x!==uid):[...blocked,uid]);
+  const toggleLocalMute=(uid)=>setLocalMuted(m=>({...m,[uid]:!m[uid]}));
+  const openReport=(target)=>{setReportFor(target);setReportReason('');setReportDetails('');setReportStatus('');};
+  const sendReport=async()=>{
+    if(!user||!reportFor||!reportReason)return;
+    setReportStatus('sending');
+    try{
+      await addDoc(collection(db,'reports'),{
+        app:'studybuddy',roomId:activeRoomRef.current?.id||null,roomTitle:activeRoomRef.current?.title||null,
+        reportedUid:reportFor.uid||null,reportedName:String(reportFor.name||'').slice(0,80),
+        messageText:reportFor.messageText?String(reportFor.messageText).slice(0,1000):null,
+        reason:reportReason,details:reportDetails.trim().slice(0,1000),
+        reporter:user.uid,reporterName:String(user.name||'').slice(0,80),createdAt:serverTimestamp(),
+      });
+      setReportStatus('sent');
+    }catch{setReportStatus('error');}
+  };
+  // Public video rooms are for adults; private rooms (joined with a code) are for people you know.
+  const adultOk=async()=>{
+    try{if(localStorage.getItem('tp_sb_adult_'+user.uid)==='1')return true;}catch{}
+    try{const snap=await getDoc(doc(db,'users',user.uid));if(snap.exists()&&snap.data().adultConfirmed===true){try{localStorage.setItem('tp_sb_adult_'+user.uid,'1');}catch{}return true;}}catch{}
+    return false;
+  };
+  const confirmAdult=async()=>{
+    try{localStorage.setItem('tp_sb_adult_'+user.uid,'1');}catch{}
+    try{await setDoc(doc(db,'users',user.uid),{adultConfirmed:true},{merge:true});}catch{}
+    const next=ageGate;setAgeGate(null);if(next)next();
+  };
+  const withAdultCheck=async(run)=>{if(await adultOk())run();else setAgeGate(()=>run);};
+  // The host removes someone: they leave now and can't rejoin this room.
+  const removeFromRoom=async(uid)=>{
+    try{
+      await updateDoc(doc(db,'studyRooms',activeRoom.id),{[`participants.${uid}`]:deleteField(),[`banned.${uid}`]:true});
+      const pc=peerConns.current[uid];if(pc){pc.close();delete peerConns.current[uid];}
+      setRemoteStreams(prev=>{const n={...prev};delete n[uid];return n;});
+    }catch{}
+  };
+
   const enterRoom=async(room)=>{
     if(!user){openAuth('login');return;}
+    if(room.banned?.[user.uid]){setErrMsg('The host removed you from this room.');return;}
+    if(room.isPublic&&room.host!==user.uid&&!(await adultOk())){setAgeGate(()=>()=>enterRoom(room));return;}
     if(room.isLocked&&room.host!==user.uid){setErrMsg('This room is locked.');return;}
     const currentCount=Object.keys(room.participants||{}).length;
     if(room.maxParticipants&&currentCount>=room.maxParticipants&&room.host!==user.uid){setErrMsg(`This room is full (${currentCount}/${room.maxParticipants} people).`);return;}
@@ -356,7 +407,7 @@ function StudyBuddyApp({ onBack, user, openAuth }) {
           if(uid!==user.uid&&(!peerConns.current[uid]||peerConns.current[uid].connectionState==='failed')){console.log('[health] missing peer',uid.slice(-4));connectToPeer(rId,uid);}
         });
       },6000);
-      try{unsubRoom.current=onSnapshot(doc(db,'studyRooms',room.id),snap=>{if(!snap.exists()){doLeave(true);return;}const d=snap.data();const parts=d.participants||{};setParticipants(parts);participantsRef.current=parts;setRoomLocked(d.isLocked||false);if(d.timerOn!==undefined)setTimerOn(d.timerOn);if(d.timerSecs!==undefined)setTimerSecs(d.timerSecs);if(d.timerMode!==undefined)setTimerMode(d.timerMode);if(d.pinnedMsg!==undefined)setPinnedMsg(d.pinnedMsg||null);
+      try{unsubRoom.current=onSnapshot(doc(db,'studyRooms',room.id),snap=>{if(!snap.exists()){doLeave(true);return;}const d=snap.data();if(d.banned?.[user.uid]){doLeave(true);setErrMsg('The host removed you from this room.');return;}const parts=d.participants||{};setParticipants(parts);participantsRef.current=parts;setRoomLocked(d.isLocked||false);if(d.timerOn!==undefined)setTimerOn(d.timerOn);if(d.timerSecs!==undefined)setTimerSecs(d.timerSecs);if(d.timerMode!==undefined)setTimerMode(d.timerMode);if(d.pinnedMsg!==undefined)setPinnedMsg(d.pinnedMsg||null);
           if(d.studyDocs){
             setSharedDocs(prev=>{
               const incoming=d.studyDocs||{};
@@ -379,6 +430,7 @@ function StudyBuddyApp({ onBack, user, openAuth }) {
   const createRoom=async()=>{
     if(!user){openAuth('login');return;}
     if(!createForm.title.trim()||!createForm.subject.trim())return;
+    if(createForm.isPublic&&!(await adultOk())){setAgeGate(()=>()=>createRoom());return;}
     setJoining(true);setErrMsg('');
     try{
       const code=createForm.isPublic?'':Math.random().toString(36).substr(2,6).toUpperCase();
@@ -469,13 +521,48 @@ function StudyBuddyApp({ onBack, user, openAuth }) {
   const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
   const nowMs=Date.now();const isLive=r=>Object.keys(presenceMap[r.id]||{}).length>0||(nowMs-(r.createdAt?.toDate?.()?.getTime?.()||nowMs))<NEW_ROOM_GRACE_MS;
   const filteredRooms=rooms.filter(r=>r.isPublic&&isLive(r)&&(!searchQ||r.subject?.toLowerCase().includes(searchQ.toLowerCase())||r.title?.toLowerCase().includes(searchQ.toLowerCase())));
+  // ── Safety pop-ups (shared by the lobby and the room) ──
+  const REPORT_REASONS=['Inappropriate camera or screen','Harassment or bullying','Hate speech','Sexual content','Asking for personal info or to meet','Spam or disruption','Someone may be under 13','Other'];
+  const overlay={position:'fixed',inset:0,zIndex:400,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(10,8,20,0.6)',backdropFilter:'blur(6px)',padding:16};
+  const card={background:'#fff',color:'#1A1814',borderRadius:16,padding:'24px 22px',width:'100%',maxWidth:420,boxShadow:'0 20px 60px rgba(0,0,0,0.35)',fontFamily:"'DM Sans',sans-serif"};
+  const sbMini={background:'rgba(255,255,255,0.06)',border:'1px solid rgba(255,255,255,0.1)',borderRadius:5,cursor:'pointer',color:'rgba(255,255,255,0.75)',fontSize:10,fontWeight:600,padding:'3px 6px',fontFamily:'inherit'};
+  const safetyModals=(<>
+    {ageGate&&(<div style={overlay} onClick={()=>setAgeGate(null)}><div style={card} onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="sb-age-title">
+      <h2 id="sb-age-title" style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:800,margin:'0 0 10px'}}>Public rooms are 18+</h2>
+      <p style={{fontSize:14,color:'#4A4740',lineHeight:1.6,margin:'0 0 10px'}}>Public study rooms connect you on camera with people you don't know, so they're for students 18 and older.</p>
+      <p style={{fontSize:14,color:'#4A4740',lineHeight:1.6,margin:'0 0 18px'}}>Under 18? Make a <b>private room</b> and share its code with classmates and friends you know.</p>
+      <button onClick={confirmAdult} style={{width:'100%',padding:'12px 0',borderRadius:10,border:'none',background:'#1A1814',color:'#fff',fontSize:14,fontWeight:700,cursor:'pointer',marginBottom:8}}>I'm 18 or older</button>
+      <button onClick={()=>setAgeGate(null)} style={{width:'100%',padding:'12px 0',borderRadius:10,border:'1px solid #DDD9D0',background:'#fff',color:'#1A1814',fontSize:14,fontWeight:600,cursor:'pointer'}}>I'm under 18</button>
+    </div></div>)}
+    {reportFor&&(<div style={overlay} onClick={()=>setReportFor(null)}><div style={card} onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="sb-report-title">
+      {reportStatus==='sent'?(<>
+        <h2 id="sb-report-title" style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:800,margin:'0 0 10px'}}>Thanks for telling us</h2>
+        <p style={{fontSize:14,color:'#4A4740',lineHeight:1.6,margin:'0 0 14px'}}>We'll review your report. If you feel unsafe, leave the room now. You can also block {reportFor.name||'this person'} so you won't see or hear them again.</p>
+        {reportFor.uid&&!blocked.includes(reportFor.uid)&&<button onClick={()=>{toggleBlock(reportFor.uid);setReportFor(null);}} style={{width:'100%',padding:'12px 0',borderRadius:10,border:'none',background:'#E85D3F',color:'#fff',fontSize:14,fontWeight:700,cursor:'pointer',marginBottom:8}}>Block {reportFor.name||'them'}</button>}
+        <button onClick={()=>setReportFor(null)} style={{width:'100%',padding:'12px 0',borderRadius:10,border:'1px solid #DDD9D0',background:'#fff',color:'#1A1814',fontSize:14,fontWeight:600,cursor:'pointer'}}>Done</button>
+      </>):(<>
+        <h2 id="sb-report-title" style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:800,margin:'0 0 6px'}}>Report {reportFor.messageText?'message':(reportFor.name||'someone')}</h2>
+        {reportFor.messageText&&<p style={{fontSize:13,color:'#6B675F',background:'#F7F6F2',borderRadius:8,padding:'8px 10px',margin:'0 0 10px'}}>"{String(reportFor.messageText).slice(0,160)}"</p>}
+        <p style={{fontSize:13,color:'#4A4740',margin:'0 0 10px'}}>What's going on?</p>
+        <div role="radiogroup" aria-label="Reason" style={{display:'flex',flexDirection:'column',gap:6,marginBottom:12}}>
+          {REPORT_REASONS.map(r=>(<button key={r} role="radio" aria-checked={reportReason===r} onClick={()=>setReportReason(r)} style={{textAlign:'left',padding:'9px 12px',borderRadius:8,border:`1.5px solid ${reportReason===r?'#E85D3F':'#E4E1DA'}`,background:reportReason===r?'#FFF1EC':'#fff',fontSize:13,color:'#1A1814',cursor:'pointer'}}>{r}</button>))}
+        </div>
+        <textarea value={reportDetails} onChange={e=>setReportDetails(e.target.value)} onKeyDown={e=>e.stopPropagation()} placeholder="Anything else we should know? (optional)" aria-label="Details" rows={3} style={{width:'100%',boxSizing:'border-box',borderRadius:8,border:'1px solid #E4E1DA',padding:'8px 10px',fontSize:13,fontFamily:'inherit',resize:'vertical',marginBottom:12}}/>
+        {reportStatus==='error'&&<p style={{fontSize:12,color:'#C0392B',margin:'0 0 10px'}}>That didn't send. Check your connection and try again.</p>}
+        <button disabled={!reportReason||reportStatus==='sending'} onClick={sendReport} style={{width:'100%',padding:'12px 0',borderRadius:10,border:'none',background:reportReason?'#E85D3F':'#E4E1DA',color:reportReason?'#fff':'#8C8880',fontSize:14,fontWeight:700,cursor:reportReason?'pointer':'default',marginBottom:8}}>{reportStatus==='sending'?'Sending…':'Send report'}</button>
+        <button onClick={()=>setReportFor(null)} style={{width:'100%',padding:'12px 0',borderRadius:10,border:'1px solid #DDD9D0',background:'#fff',color:'#1A1814',fontSize:14,fontWeight:600,cursor:'pointer'}}>Cancel</button>
+      </>)}
+    </div></div>)}
+  </>);
+
   const partList=Object.values(participants);
   const otherStreams=Object.entries(remoteStreams);
   const isHost=activeRoom&&user&&activeRoom.host===user.uid;
 
   if(view==='room'&&activeRoom) return(
     <div style={{position:'fixed',inset:0,background:'#060412',display:'flex',flexDirection:'column',fontFamily:"'DM Sans',sans-serif",color:'#F7F6F2'}}>
-      {(()=>{const code=roomCode||(!activeRoom?.isPublic?activeRoom?.code:'');return code&&isHost&&(<div style={{background:`${SB}18`,borderBottom:`1px solid ${SB}30`,padding:'8px 16px',display:'flex',alignItems:'center',justifyContent:'space-between',flexShrink:0}}><span style={{fontSize:12,color:SB,fontWeight:600}}>Room code: <strong style={{fontFamily:'monospace',letterSpacing:4,fontSize:14}}>{code}</strong></span><button onClick={()=>setRoomCode('')} style={{background:'none',border:'none',cursor:'pointer',color:SB,fontSize:16}}>✕</button></div>);})()}
+      {safetyModals}
+      {(()=>{const code=roomCode||(!activeRoom?.isPublic?activeRoom?.code:'');return code&&isHost&&(<div style={{background:`${SB}18`,borderBottom:`1px solid ${SB}30`,padding:'8px 16px',display:'flex',alignItems:'center',justifyContent:'space-between',flexShrink:0}}><span style={{fontSize:12,color:SB,fontWeight:600}}>Room code: <strong style={{fontFamily:'monospace',letterSpacing:4,fontSize:14}}>{code}</strong></span><button aria-label="Close" onClick={()=>setRoomCode('')} style={{background:'none',border:'none',cursor:'pointer',color:SB,fontSize:16}}>✕</button></div>);})()}
       {pinnedMsg&&(<div style={{background:'rgba(245,200,66,0.1)',borderBottom:'1px solid rgba(245,200,66,0.2)',padding:'8px 16px',display:'flex',alignItems:'center',gap:8,flexShrink:0}}><span style={{fontSize:12,color:'rgba(245,200,66,0.9)',fontWeight:600}}>{pinnedMsg.userName}:</span><span style={{fontSize:12,color:'rgba(247,246,242,0.8)'}}>{pinnedMsg.text}</span></div>)}
       <div style={{height:52,background:'rgba(6,4,18,0.98)',borderBottom:'1px solid rgba(255,255,255,0.07)',display:'flex',alignItems:'center',padding:'0 12px',gap:8,flexShrink:0}}>
         <button onClick={()=>doLeave()} style={{background:'none',border:'1px solid rgba(255,255,255,0.12)',borderRadius:7,padding:'5px 10px',fontSize:12,cursor:'pointer',color:'rgba(255,255,255,0.45)',flexShrink:0}}>← Leave</button>
@@ -502,7 +589,7 @@ function StudyBuddyApp({ onBack, user, openAuth }) {
                   style={{display:'flex',alignItems:'center',gap:6,padding:'6px 12px',borderRadius:7,cursor:'pointer',background:activeDocUid===uid?SB+'25':'transparent',border:`1px solid ${activeDocUid===uid?SB+'60':'transparent'}`,flexShrink:0,maxWidth:180,transition:'all 0.15s'}}>
                   <div style={{width:20,height:20,borderRadius:'50%',background:SB+'40',display:'flex',alignItems:'center',justifyContent:'center',fontSize:10,fontWeight:800,color:SB,flexShrink:0}}>{docInfo.uploaderName?.[0]||'?'}</div>
                   <span style={{fontSize:11,fontWeight:600,color:activeDocUid===uid?SB:'rgba(255,255,255,0.5)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{docInfo.name}</span>
-                  {uid===user.uid&&<button onClick={async e=>{e.stopPropagation();try{await updateDoc(doc(db,'studyRooms',activeRoom.id),{[`studyDocs.${user.uid}`]:deleteField()});setSharedDocs(prev=>{const n={...prev};delete n[user.uid];return n;});if(activeDocUid===user.uid){setActiveDocUid(null);setDocPages([]);}}catch(err){console.error(err);}}} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.3)',fontSize:12,padding:'0 2px',flexShrink:0,lineHeight:1}} onMouseEnter={e=>e.currentTarget.style.color='#E85D3F'} onMouseLeave={e=>e.currentTarget.style.color='rgba(255,255,255,0.3)'}>✕</button>}
+                  {uid===user.uid&&<button aria-label="Close" onClick={async e=>{e.stopPropagation();try{await updateDoc(doc(db,'studyRooms',activeRoom.id),{[`studyDocs.${user.uid}`]:deleteField()});setSharedDocs(prev=>{const n={...prev};delete n[user.uid];return n;});if(activeDocUid===user.uid){setActiveDocUid(null);setDocPages([]);}}catch(err){console.error(err);}}} style={{background:'none',border:'none',cursor:'pointer',color:'rgba(255,255,255,0.3)',fontSize:12,padding:'0 2px',flexShrink:0,lineHeight:1}} onMouseEnter={e=>e.currentTarget.style.color='#E85D3F'} onMouseLeave={e=>e.currentTarget.style.color='rgba(255,255,255,0.3)'}>✕</button>}
                 </div>
               ))}
               <label style={{background:SB,border:'none',borderRadius:7,padding:'5px 12px',fontSize:11,fontWeight:700,cursor:docUploading?'default':'pointer',color:'#1A1814',opacity:docUploading?0.6:1,display:'flex',alignItems:'center',gap:5,flexShrink:0,marginLeft:'auto'}}>
@@ -559,7 +646,7 @@ function StudyBuddyApp({ onBack, user, openAuth }) {
                         {mediaError&&<button onClick={async()=>{setMediaError(null);const s=await startMedia();if(s&&activeRoom)enterRoom(activeRoom);}} style={{marginTop:8,background:'#F5C842',border:'none',borderRadius:8,padding:'8px 16px',fontSize:12,fontWeight:700,cursor:'pointer',color:'#1A1814'}}>Retry Camera</button>}
                       </div>}
                 </Tile>
-                {otherStreams.map(([uid,stream])=>{const p=participants[uid];const attachRef=(el)=>{if(el&&el.srcObject!==stream){remoteVidRefs.current[uid]=el;el.srcObject=stream;el.play().catch(()=>{});}};return(<Tile key={uid} label={`${p?.name||'User'}${p?.uid===activeRoom?.host?<Icon e="👑" />:''}`} sublabel={p?.avatar||p?.name?.[0]}><video ref={attachRef} autoPlay playsInline style={{width:'100%',height:'100%',objectFit:'cover',position:'absolute',inset:0}}/></Tile>);})}
+                {otherStreams.map(([uid,stream])=>{const p=participants[uid];const attachRef=(el)=>{if(el&&el.srcObject!==stream){remoteVidRefs.current[uid]=el;el.srcObject=stream;el.play().catch(()=>{});}};const isBlocked=blocked.includes(uid);return(<Tile key={uid} label={isBlocked?'Blocked':`${p?.name||'User'}${p?.uid===activeRoom?.host?' (host)':''}`} sublabel={isBlocked?'–':(p?.avatar||p?.name?.[0])} camOff={isBlocked} muted={isBlocked||!!localMuted[uid]}><video ref={attachRef} autoPlay playsInline muted={isBlocked||!!localMuted[uid]} style={{width:'100%',height:'100%',objectFit:'cover',position:'absolute',inset:0,visibility:isBlocked?'hidden':'visible'}}/></Tile>);})}
                 {allParts.filter(p=>!remoteStreams[p.uid]).map(p=>(<Tile key={p.uid||p.name} label={`${p.name||'User'}${p.uid===activeRoom?.host?<Icon e="👑" />:''}`} sublabel={p.avatar||p.name?.[0]} camOff><div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:8}}><div style={{width:56,height:56,borderRadius:'50%',background:'rgba(255,255,255,0.07)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,color:'rgba(255,255,255,0.4)',fontWeight:800}}>{p.avatar||p.name?.[0]||'?'}</div><div style={{display:'flex',alignItems:'center',gap:5}}><div style={{width:7,height:7,borderRadius:'50%',background:SB,animation:'pulse 1.4s ease-in-out infinite'}}/><span style={{fontSize:10,color:'rgba(255,255,255,0.35)'}}>Connecting…</span></div><button onClick={()=>connectToPeer(activeRoom.id,p.uid)} style={{background:`rgba(255,165,208,0.12)`,border:`1px solid ${SB}40`,borderRadius:6,padding:'4px 12px',fontSize:10,fontWeight:700,cursor:'pointer',color:SB}}>↺ Reconnect</button></div></Tile>))}
               </div>
             );
@@ -577,12 +664,18 @@ function StudyBuddyApp({ onBack, user, openAuth }) {
           <div style={{padding:'10px 12px',borderBottom:'1px solid rgba(255,255,255,0.06)'}}>
             <div style={{fontSize:9,fontWeight:700,letterSpacing:2,textTransform:'uppercase',color:'rgba(255,255,255,0.22)',marginBottom:7}}>In this room ({partList.length})</div>
             <div style={{display:'flex',flexDirection:'column',gap:4}}>
-              {partList.map(p=>(<div key={p.uid||p.name} style={{display:'flex',alignItems:'center',gap:6,padding:'4px 6px',borderRadius:7}}><div style={{width:22,height:22,borderRadius:'50%',background:`${SB}35`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:800,color:SB,flexShrink:0}}>{p.avatar||p.name?.[0]||'?'}</div><span style={{fontSize:11,color:'rgba(255,255,255,0.7)',fontWeight:600}}>{p.name}{p.uid===user?.uid?' (you)':''}{p.uid===activeRoom.host?null:''}</span>{isHost&&p.uid!==user?.uid&&(<button onClick={async()=>{try{await updateDoc(doc(db,'studyRooms',activeRoom.id),{[`participants.${p.uid}`]:deleteField()});const pc=peerConns.current[p.uid];if(pc){pc.close();delete peerConns.current[p.uid];}setRemoteStreams(prev=>{const n={...prev};delete n[p.uid];return n;});}catch{}}} style={{marginLeft:'auto',background:'none',border:'none',cursor:'pointer',color:'rgba(232,93,63,0.4)',fontSize:12,padding:'2px 4px'}} onMouseEnter={e=>e.currentTarget.style.color='#E85D3F'} onMouseLeave={e=>e.currentTarget.style.color='rgba(232,93,63,0.4)'}>✕</button>)}</div>))}
+              {partList.map(p=>(<div key={p.uid||p.name} style={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:6,padding:'4px 6px',borderRadius:7}}><div style={{width:22,height:22,borderRadius:'50%',background:`${SB}35`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:800,color:SB,flexShrink:0}}>{p.avatar||p.name?.[0]||'?'}</div><span style={{fontSize:11,color:'rgba(255,255,255,0.7)',fontWeight:600}}>{p.name}{p.uid===user?.uid?' (you)':''}{p.uid===activeRoom.host?null:''}</span>{p.uid!==user?.uid&&(<div style={{marginLeft:'auto',display:'flex',gap:2,flexShrink:0}}>
+                <button onClick={()=>toggleLocalMute(p.uid)} aria-label={localMuted[p.uid]?`Unmute ${p.name} for me`:`Mute ${p.name} for me`} title={localMuted[p.uid]?'Unmute for me':'Mute for me'} style={sbMini}>{localMuted[p.uid]?'Unmute':'Mute'}</button>
+                <button onClick={()=>toggleBlock(p.uid)} aria-label={blocked.includes(p.uid)?`Unblock ${p.name}`:`Block ${p.name}`} title="Hide and silence them for you" style={sbMini}>{blocked.includes(p.uid)?'Unblock':'Block'}</button>
+                <button onClick={()=>openReport({uid:p.uid,name:p.name})} aria-label={`Report ${p.name}`} style={{...sbMini,color:'#FF8A6B'}}>Report</button>
+                {isHost&&<button onClick={()=>removeFromRoom(p.uid)} aria-label={`Remove ${p.name} from the room`} title="Remove from room (they can't rejoin)" style={{...sbMini,color:'#FF8A6B'}}>Remove</button>}
+              </div>)}</div>))}
             </div>
           </div>
+          <div style={{padding:'8px 12px',borderBottom:'1px solid rgba(255,255,255,0.06)',fontSize:10.5,lineHeight:1.5,color:'rgba(255,255,255,0.5)'}}>Room rules: be kind, keep cameras school-appropriate, and never share personal info like your address or phone number. Use Report or Block if anything feels wrong.</div>
           <div style={{flex:1,overflowY:'auto',padding:'12px 14px',display:'flex',flexDirection:'column',gap:10}}>
             {messages.length===0&&<div style={{textAlign:'center',padding:'24px 0',color:'rgba(255,255,255,0.2)',fontSize:12}}>No messages yet — say hello!</div>}
-            {messages.map(m=>(<div key={m.id} style={{display:'flex',gap:8,alignItems:'flex-start'}}><div style={{width:26,height:26,borderRadius:'50%',background:`${SB}25`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:800,color:SB,flexShrink:0}}>{m.avatar||m.userName?.[0]||'?'}</div><div style={{flex:1,minWidth:0}}><div style={{fontSize:10,fontWeight:700,color:m.userId===user?.uid?SB:'rgba(255,255,255,0.45)',marginBottom:2}}>{m.userId===user?.uid?'You':m.userName}</div><div style={{fontSize:13,color:'rgba(247,246,242,0.82)',lineHeight:1.5,wordBreak:'break-word'}}>{m.text}</div></div></div>))}
+            {messages.map(m=>blocked.includes(m.userId)?(<div key={m.id} style={{fontSize:11,color:'rgba(255,255,255,0.3)',fontStyle:'italic'}}>Message from a blocked person hidden</div>):(<div key={m.id} style={{display:'flex',gap:8,alignItems:'flex-start'}}><div style={{width:26,height:26,borderRadius:'50%',background:`${SB}25`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:800,color:SB,flexShrink:0}}>{m.avatar||m.userName?.[0]||'?'}</div><div style={{flex:1,minWidth:0}}><div style={{fontSize:10,fontWeight:700,color:m.userId===user?.uid?SB:'rgba(255,255,255,0.45)',marginBottom:2}}>{m.userId===user?.uid?'You':m.userName}</div><div style={{fontSize:13,color:'rgba(247,246,242,0.82)',lineHeight:1.5,wordBreak:'break-word'}}>{m.text}</div>{m.userId!==user?.uid&&<button onClick={()=>openReport({uid:m.userId,name:m.userName,messageText:m.text})} aria-label={`Report message from ${m.userName}`} style={{background:'none',border:'none',padding:0,marginTop:2,fontSize:10,color:'rgba(255,255,255,0.35)',cursor:'pointer',fontFamily:'inherit'}}>Report</button>}</div></div>))}
             <div ref={msgEndRef}/>
           </div>
           <div style={{padding:10,borderTop:'1px solid rgba(255,255,255,0.06)',display:'flex',gap:8}}>
@@ -598,8 +691,8 @@ function StudyBuddyApp({ onBack, user, openAuth }) {
     <div style={{fontFamily:"'DM Sans',sans-serif",background:'#F7F6F2',minHeight:'100vh',color:'#1A1814'}}>
       <style>{`@keyframes sb-fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:2px}@media(max-width:768px){.sb-nav{padding:0 12px!important}.sb-lobby{padding:16px 12px!important}.sb-rooms{grid-template-columns:1fr!important}}`}</style>
       <nav style={{position:'sticky',top:0,zIndex:100,height:56,background:'#fff',borderBottom:'1px solid #ECEAE4',display:'flex',alignItems:'center',padding:'0 20px',gap:12,backdropFilter:'blur(10px)'}}>
-        <button onClick={onBack} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,padding:'5px 12px',fontSize:12,cursor:'pointer',color:'#6F6B63'}}>← Galaxy</button>
-        <div style={{display:'flex',alignItems:'center',gap:9}}><div style={{width:30,height:30,borderRadius:8,background:SB,display:'flex',alignItems:'center',justifyContent:'center',fontSize:16}}>❋</div><span style={{fontFamily:"'Playfair Display',serif",fontSize:18,fontWeight:800,color:'#1A1814'}}><span style={{color:'#B8457F'}}>Ace It</span> Study Buddy</span></div>
+        <button aria-label="Back to Galaxy" onClick={onBack} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,padding:'5px 12px',fontSize:12,cursor:'pointer',color:'#6F6B63'}}>←<span className="aig-hide-sm"> Galaxy</span></button>
+        <div style={{display:'flex',alignItems:'center',gap:9}}><div style={{width:30,height:30,borderRadius:8,background:SB,display:'flex',alignItems:'center',justifyContent:'center',fontSize:16}}>❋</div><span style={{fontFamily:"'Playfair Display',serif",fontSize:18,fontWeight:800,color:'#1A1814'}}><span className="aig-hide-sm" style={{ color: '#B8457F' }}>Ace It</span> Study Buddy</span></div>
         <div style={{marginLeft:'auto'}}>{user?<div style={{fontSize:13,fontWeight:700,color:'#3A3830'}}>{user.name}</div>:<button onClick={()=>openAuth('login')} style={{background:SB,border:'none',borderRadius:7,padding:'7px 16px',fontSize:12,fontWeight:700,cursor:'pointer',color:'#1A1814'}}>Log In to Study</button>}</div>
       </nav>
       <div style={{maxWidth:1000,margin:'0 auto',padding:'40px 24px 80px',animation:'sb-fade 0.4s ease both'}}>
@@ -614,10 +707,11 @@ function StudyBuddyApp({ onBack, user, openAuth }) {
         </div>
         {errMsg&&<div style={{background:'rgba(232,93,63,0.1)',border:'1px solid rgba(232,93,63,0.25)',borderRadius:9,padding:'10px 16px',fontSize:13,color:'#E85D3F',marginBottom:20,textAlign:'center'}}>{errMsg}</div>}
         <div style={{position:'relative',marginBottom:28}}><input value={searchQ} onChange={e=>setSearchQ(e.target.value)} onKeyDown={e=>e.stopPropagation()} placeholder="Search by subject — Biology, Calculus, Spanish…" style={{width:'100%',padding:'12px 16px 12px 42px',background:'#fff',border:'1.5px solid #ECEAE4',borderRadius:10,fontSize:14,color:'#1A1814',outline:'none',fontFamily:"'DM Sans',sans-serif",boxSizing:'border-box'}}/></div>
-        {filteredRooms.length===0?(<div style={{textAlign:'center',padding:'60px 0',color:'#8C8880'}}><div style={{fontSize:48,marginBottom:16}}><Icon e="📚" /></div><div style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:800,color:'#6F6B63',marginBottom:8}}>{searchQ?'No rooms match that subject':'No study rooms open right now'}</div><p style={{fontSize:14,maxWidth:340,margin:'0 auto',lineHeight:1.7}}>{searchQ?'Try a different search or create a room.':'Be the first — create a room and others will find you.'}</p></div>):(<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:16}}>{filteredRooms.map(r=>{const count=Object.keys(presenceMap[r.id]||{}).length,full=r.maxParticipants&&count>=r.maxParticipants;return(<div key={r.id} style={{background:'#fff',border:`1.5px solid ${SB}22`,borderTop:`3px solid ${full?'rgba(232,93,63,0.5)':SB}`,borderRadius:14,padding:'20px',transition:'all 0.2s'}} onMouseEnter={e=>e.currentTarget.style.background=`${SB}08`} onMouseLeave={e=>e.currentTarget.style.background='#fff'}><div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8}}><div style={{fontSize:16,fontWeight:800,color:'#1A1814',fontFamily:"'Playfair Display',serif",flex:1,paddingRight:8}}>{r.title}</div><div style={{display:'flex',gap:4,alignItems:'center',flexShrink:0}}>{r.isLocked&&<span title="Locked" style={{fontSize:11}}><Icon e="🔒" /></span>}<div style={{display:'flex',alignItems:'center',gap:3,background:'#fff',borderRadius:6,padding:'2px 7px'}}><span style={{width:5,height:5,borderRadius:'50%',background:count>0?'#2BAE7E':'#ECEAE4',display:'inline-block'}}/><span style={{fontSize:10,color:'#6F6B63'}}>{count}{r.maxParticipants?`/${r.maxParticipants}`:''}</span></div></div></div><div style={{display:'inline-block',background:`${SB}18`,border:`1px solid ${SB}30`,borderRadius:6,padding:'2px 9px',fontSize:10,fontWeight:700,color:SB,marginBottom:10}}>{r.subject}</div><div style={{fontSize:11,color:'#6F6B63',marginBottom:12}}>Host: {r.hostName||'Anonymous'}</div><button onClick={()=>enterRoom(r)} disabled={joining||full||r.isLocked} style={{width:'100%',padding:'8px',borderRadius:8,border:'none',background:full||r.isLocked?'#fff':SB,fontSize:12,fontWeight:700,cursor:joining||full||r.isLocked?'default':'pointer',color:full||r.isLocked?'#8C8880':'#1A1814',opacity:joining?0.5:1}}>{joining?'Joining…':full?'Room Full':r.isLocked?'Locked':'Join Room →'}</button></div>);})}</div>)}
+        {filteredRooms.length===0?(<div style={{textAlign:'center',padding:'60px 0',color:'#6B675F'}}><div style={{fontSize:48,marginBottom:16}}><Icon e="📚" /></div><div style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:800,color:'#6F6B63',marginBottom:8}}>{searchQ?'No rooms match that subject':'No study rooms open right now'}</div><p style={{fontSize:14,maxWidth:340,margin:'0 auto',lineHeight:1.7}}>{searchQ?'Try a different search or create a room.':'Be the first — create a room and others will find you.'}</p></div>):(<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:16}}>{filteredRooms.map(r=>{const count=Object.keys(presenceMap[r.id]||{}).length,full=r.maxParticipants&&count>=r.maxParticipants;return(<div key={r.id} style={{background:'#fff',border:`1.5px solid ${SB}22`,borderTop:`3px solid ${full?'rgba(232,93,63,0.5)':SB}`,borderRadius:14,padding:'20px',transition:'all 0.2s'}} onMouseEnter={e=>e.currentTarget.style.background=`${SB}08`} onMouseLeave={e=>e.currentTarget.style.background='#fff'}><div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:8}}><div style={{fontSize:16,fontWeight:800,color:'#1A1814',fontFamily:"'Playfair Display',serif",flex:1,paddingRight:8}}>{r.title}</div><div style={{display:'flex',gap:4,alignItems:'center',flexShrink:0}}>{r.isLocked&&<span title="Locked" style={{fontSize:11}}><Icon e="🔒" /></span>}<div style={{display:'flex',alignItems:'center',gap:3,background:'#fff',borderRadius:6,padding:'2px 7px'}}><span style={{width:5,height:5,borderRadius:'50%',background:count>0?'#2BAE7E':'#ECEAE4',display:'inline-block'}}/><span style={{fontSize:10,color:'#6F6B63'}}>{count}{r.maxParticipants?`/${r.maxParticipants}`:''}</span></div></div></div><div style={{display:'inline-block',background:`${SB}18`,border:`1px solid ${SB}30`,borderRadius:6,padding:'2px 9px',fontSize:10,fontWeight:700,color:SB,marginBottom:10}}>{r.subject}</div><div style={{fontSize:11,color:'#6F6B63',marginBottom:12}}>Host: {r.hostName||'Anonymous'}</div><button onClick={()=>enterRoom(r)} disabled={joining||full||r.isLocked} style={{width:'100%',padding:'8px',borderRadius:8,border:'none',background:full||r.isLocked?'#fff':SB,fontSize:12,fontWeight:700,cursor:joining||full||r.isLocked?'default':'pointer',color:full||r.isLocked?'#8C8880':'#1A1814',opacity:joining?0.5:1}}>{joining?'Joining…':full?'Room Full':r.isLocked?'Locked':'Join Room →'}</button></div>);})}</div>)}
       </div>
       {showCreate&&(<div style={{position:'fixed',inset:0,zIndex:300,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(26,24,20,0.45)',backdropFilter:'blur(10px)'}} onClick={()=>setShowCreate(false)}><div style={{background:'#fff',border:'1px solid #ECEAE4',borderRadius:18,padding:'36px',width:420,animation:'sb-fade 0.22s ease'}} onClick={e=>e.stopPropagation()}><div style={{fontSize:28,marginBottom:14}}>❋</div><h3 style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:900,color:'#1A1814',marginBottom:6}}>Create a Study Room</h3>{errMsg&&<div style={{background:'rgba(232,93,63,0.12)',border:'1px solid rgba(232,93,63,0.3)',borderRadius:8,padding:'10px 12px',fontSize:12,color:'#E85D3F',marginBottom:16,wordBreak:'break-word'}}>{errMsg}</div>}<input value={createForm.title} onChange={e=>setCreateForm(f=>({...f,title:e.target.value}))} onKeyDown={e=>e.stopPropagation()} placeholder="Room name e.g. Bio 101 Midterm Prep" style={{width:'100%',padding:'12px 14px',border:'1.5px solid #ECEAE4',borderRadius:9,fontSize:14,color:'#1A1814',fontFamily:"'DM Sans',sans-serif",outline:'none',background:'#fff',marginBottom:12,boxSizing:'border-box'}}/><input value={createForm.subject} onChange={e=>setCreateForm(f=>({...f,subject:e.target.value}))} onKeyDown={e=>{if(e.key==='Enter')createRoom();e.stopPropagation();}} placeholder="Subject e.g. Biology, Calculus, Spanish" style={{width:'100%',padding:'12px 14px',border:'1.5px solid #ECEAE4',borderRadius:9,fontSize:14,color:'#1A1814',fontFamily:"'DM Sans',sans-serif",outline:'none',background:'#fff',marginBottom:16,boxSizing:'border-box'}}/><div style={{display:'flex',gap:8,marginBottom:24}}>{[true,false].map(pub=>(<button key={String(pub)} onClick={()=>setCreateForm(f=>({...f,isPublic:pub}))} style={{flex:1,padding:'10px',borderRadius:9,border:`1.5px solid ${createForm.isPublic===pub?SB:'#ECEAE4'}`,background:createForm.isPublic===pub?`${SB}18`:'transparent',fontSize:13,fontWeight:700,cursor:'pointer',color:createForm.isPublic===pub?SB:'#6F6B63'}}>{pub?'Public':'Private'}</button>))}</div><div style={{display:'flex',gap:10}}><button onClick={()=>setShowCreate(false)} style={{flex:1,padding:'11px',borderRadius:9,border:'1px solid #ECEAE4',background:'transparent',fontSize:13,fontWeight:600,cursor:'pointer',color:'#6F6B63'}}>Cancel</button><button onClick={createRoom} disabled={!createForm.title.trim()||!createForm.subject.trim()||joining} style={{flex:2,padding:'11px',borderRadius:9,border:'none',background:createForm.title.trim()&&createForm.subject.trim()?SB:'#fff',fontSize:13,fontWeight:700,cursor:'pointer',color:createForm.title.trim()&&createForm.subject.trim()?'#1A1814':'#8C8880'}}>{joining?'Creating…':'Create Room →'}</button></div></div></div>)}
       {showJoin&&(<div style={{position:'fixed',inset:0,zIndex:300,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(26,24,20,0.45)',backdropFilter:'blur(10px)'}} onClick={()=>{setShowJoin(false);setErrMsg('');}}><div style={{background:'#fff',border:'1px solid #ECEAE4',borderRadius:18,padding:'36px',width:380,animation:'sb-fade 0.22s ease'}} onClick={e=>e.stopPropagation()}><div style={{fontSize:28,marginBottom:14}}><Icon e="🔒" /></div><h3 style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:900,color:'#1A1814',marginBottom:6}}>Join Private Room</h3>{errMsg&&<div style={{background:'rgba(232,93,63,0.1)',border:'1px solid rgba(232,93,63,0.25)',borderRadius:8,padding:'8px 12px',fontSize:12,color:'#E85D3F',marginBottom:14}}>{errMsg}</div>}<input value={joinInput} onChange={e=>setJoinInput(e.target.value.toUpperCase())} onKeyDown={e=>{if(e.key==='Enter')joinByCode();e.stopPropagation();}} placeholder="e.g. A1B2C3" maxLength={6} style={{width:'100%',padding:'14px',border:`1.5px solid ${SB}50`,borderRadius:9,fontSize:22,fontWeight:800,color:SB,fontFamily:'monospace',letterSpacing:6,outline:'none',background:`${SB}08`,textAlign:'center',boxSizing:'border-box',marginBottom:16}}/><div style={{display:'flex',gap:10}}><button onClick={()=>{setShowJoin(false);setErrMsg('');}} style={{flex:1,padding:'11px',borderRadius:9,border:'1px solid #ECEAE4',background:'transparent',fontSize:13,fontWeight:600,cursor:'pointer',color:'#6F6B63'}}>Cancel</button><button onClick={joinByCode} disabled={joinInput.length<6} style={{flex:2,padding:'11px',borderRadius:9,border:'none',background:joinInput.length>=6?SB:'#fff',fontSize:13,fontWeight:700,cursor:'pointer',color:joinInput.length>=6?'#1A1814':'#8C8880'}}>Join Room →</button></div></div></div>)}
+      {safetyModals}
     </div>
   );
 }

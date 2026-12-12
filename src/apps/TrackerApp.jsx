@@ -67,22 +67,22 @@ function TrackerApp({ onBack, user, openAuth }) {
             {t.course&&<span style={{fontSize:10,color:"#fff",background:t.courseColor||TR,borderRadius:10,padding:"1px 7px",fontWeight:700}}>{t.course}</span>}
             {t.date&&<span style={{fontSize:11,fontWeight:600,color:isOD?"#E85D3F":TR}}>{new Date(t.date+"T12:00:00").toLocaleDateString([],{month:"short",day:"numeric"})}{isOD?null:""}</span>}
             <span style={{fontSize:10,fontWeight:700,color:PC[t.priority],background:PB[t.priority],borderRadius:6,padding:"1px 6px",textTransform:"uppercase"}}>{t.priority}</span>
-            {st>0&&<span style={{fontSize:10,color:"#8C8880",fontWeight:600}}>{sd}/{st} ✓</span>}
+            {st>0&&<span style={{fontSize:10,color:"#6B675F",fontWeight:600}}>{sd}/{st} ✓</span>}
           </div>
-          {t.notes&&<div style={{fontSize:11,color:"#8C8880",marginTop:3}}>{t.notes}</div>}
+          {t.notes&&<div style={{fontSize:11,color:"#6B675F",marginTop:3}}>{t.notes}</div>}
         </div>
         <div style={{display:"flex",gap:3,flexShrink:0}}>
           <button onClick={()=>setExpandedTask(isEx?null:t.id)} style={{background:"none",border:`1px solid ${TRL}`,borderRadius:6,padding:"3px 7px",fontSize:11,cursor:"pointer",color:isEx?TR:"#5A5752",fontWeight:600}}>{isEx?"▲":"▼"}{st>0?" "+st:""}</button>
           <button onClick={()=>startEdit(t)} style={{background:"none",border:`1px solid ${TRL}`,borderRadius:6,padding:"3px 7px",fontSize:11,cursor:"pointer",color:"#5A5752"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=TR;e.currentTarget.style.color=TR;}} onMouseLeave={e=>{e.currentTarget.style.borderColor=TRL;e.currentTarget.style.color="#5A5752";}}><Icon e="✎" /></button>
           {t.date&&<button onClick={()=>downloadICS(t)} style={{background:"none",border:`1px solid ${TRL}`,borderRadius:6,padding:"3px 7px",fontSize:11,cursor:"pointer",color:"#5A5752"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=TR;e.currentTarget.style.color=TR;}} onMouseLeave={e=>{e.currentTarget.style.borderColor=TRL;e.currentTarget.style.color="#5A5752";}}><Icon e="📅" /></button>}
-          <button onClick={()=>deleteTask(t.id)} style={{background:"none",border:"none",cursor:"pointer",fontSize:13,color:TRL,padding:"3px 5px"}} onMouseEnter={e=>e.currentTarget.style.color="#E85D3F"} onMouseLeave={e=>e.currentTarget.style.color=TRL}>✕</button>
+          <button aria-label="Close" onClick={()=>deleteTask(t.id)} style={{background:"none",border:"none",cursor:"pointer",fontSize:13,color:TRL,padding:"3px 5px"}} onMouseEnter={e=>e.currentTarget.style.color="#E85D3F"} onMouseLeave={e=>e.currentTarget.style.color=TRL}>✕</button>
         </div>
       </div>
       {isEx&&(<div style={{padding:"0 14px 12px 46px",borderTop:`1px solid ${TRL}30`}}>
         {(t.subtasks||[]).map(s=>(<div key={s.id} style={{display:"flex",alignItems:"center",gap:7,padding:"4px 0"}}>
           <div onClick={()=>toggleSubtask(t.id,s.id)} style={{width:15,height:15,borderRadius:4,border:`2px solid ${s.done?TR:TRL}`,background:s.done?TR:"#fff",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>{s.done&&<span style={{color:"#fff",fontSize:7,fontWeight:900}}>✓</span>}</div>
           <span style={{flex:1,fontSize:12,color:s.done?"#A8A59E":"#5A5752",textDecoration:s.done?"line-through":"none"}}>{s.text}</span>
-          <button onClick={()=>deleteSubtask(t.id,s.id)} style={{background:"none",border:"none",cursor:"pointer",fontSize:11,color:TRL}} onMouseEnter={e=>e.currentTarget.style.color="#E85D3F"} onMouseLeave={e=>e.currentTarget.style.color=TRL}>✕</button>
+          <button aria-label="Close" onClick={()=>deleteSubtask(t.id,s.id)} style={{background:"none",border:"none",cursor:"pointer",fontSize:11,color:TRL}} onMouseEnter={e=>e.currentTarget.style.color="#E85D3F"} onMouseLeave={e=>e.currentTarget.style.color=TRL}>✕</button>
         </div>))}
         <div style={{display:"flex",gap:5,marginTop:5}}>
           <input value={newSubtask} onChange={e=>setNewSubtask(e.target.value)} placeholder="Add subtask…" onKeyDown={e=>{if(e.key==="Enter")addSubtask(t.id);e.stopPropagation();}} style={{flex:1,padding:"5px 9px",border:`1.5px solid ${TRL}`,borderRadius:7,fontSize:12,color:"#1A1814",outline:"none",fontFamily:"'DM Sans',sans-serif"}} onFocus={e=>e.target.style.borderColor=TR} onBlur={e=>e.target.style.borderColor=TRL}/>
@@ -98,12 +98,12 @@ function TrackerApp({ onBack, user, openAuth }) {
 
     <nav className="tr-nav" style={{background:"#fff",borderBottom:`1px solid ${TRL}66`,position:"sticky",top:0,zIndex:100,height:58,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 18px",gap:8}}>
       <div style={{display:"flex",alignItems:"center",gap:8,flexShrink:0}}>
-        <button onClick={()=>setMenuOpen(o=>!o)} style={{background:"none",border:`1px solid ${TRL}`,borderRadius:7,width:32,height:32,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:4,flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.borderColor=TR} onMouseLeave={e=>e.currentTarget.style.borderColor=TRL}>
+        <button aria-label="Open menu" onClick={() => setMenuOpen(o => !o)} style={{background:"none",border:`1px solid ${TRL}`,borderRadius:7,width:32,height:32,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:4,flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.borderColor=TR} onMouseLeave={e=>e.currentTarget.style.borderColor=TRL}>
           <div style={{width:13,height:1.5,background:"#5A5752",borderRadius:1}}/><div style={{width:9,height:1.5,background:"#5A5752",borderRadius:1,alignSelf:"flex-start",marginLeft:2}}/><div style={{width:13,height:1.5,background:"#5A5752",borderRadius:1}}/>
         </button>
-        <button onClick={onBack} style={{background:"none",border:`1px solid ${TRL}`,borderRadius:7,padding:"5px 11px",fontSize:12,fontWeight:600,cursor:"pointer",color:"#5A5752",whiteSpace:"nowrap"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=TR;e.currentTarget.style.color=TR;}} onMouseLeave={e=>{e.currentTarget.style.borderColor=TRL;e.currentTarget.style.color="#5A5752";}}>← Galaxy</button>
+        <button aria-label="Back to Galaxy" onClick={onBack} style={{background:"none",border:`1px solid ${TRL}`,borderRadius:7,padding:"5px 11px",fontSize:12,fontWeight:600,cursor:"pointer",color:"#5A5752",whiteSpace:"nowrap"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=TR;e.currentTarget.style.color=TR;}} onMouseLeave={e=>{e.currentTarget.style.borderColor=TRL;e.currentTarget.style.color="#5A5752";}}>←<span className="aig-hide-sm"> Galaxy</span></button>
         <div style={{width:1,height:16,background:TRL}}/>
-        <div style={{display:"flex",alignItems:"center",gap:7}}><div style={{width:28,height:28,borderRadius:7,background:`linear-gradient(135deg,${TR},${TRD})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14}}>◷</div><span style={{fontFamily:"'Playfair Display',serif",fontSize:15,fontWeight:800,color:"#1A1814"}}><span style={{color:TR}}>Ace It</span> Tracker</span></div>
+        <div style={{display:"flex",alignItems:"center",gap:7}}><div style={{width:28,height:28,borderRadius:7,background:`linear-gradient(135deg,${TR},${TRD})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14}}>◷</div><span className="aig-hide-sm" style={{fontFamily:"'Playfair Display',serif",fontSize:15,fontWeight:800,color:"#1A1814"}}><span style={{ color: TR }}>Ace It</span> Tracker</span></div>
       </div>
       <div className="tr-tabs" style={{display:"flex",background:"#F1EFEA",borderRadius:9,padding:3,gap:2,overflowX:"auto",flexShrink:1}}>
         {[[null,"today","Today"],[null,"todo","All"],[null,"calendar","Calendar"],[null,"progress","Progress"]].map(([icon,t,label])=>(
@@ -121,7 +121,7 @@ function TrackerApp({ onBack, user, openAuth }) {
     <div style={{position:"fixed",left:0,top:0,bottom:0,width:248,zIndex:151,background:"#fff",borderRight:`1px solid ${TRL}`,transform:menuOpen?"translateX(0)":"translateX(-100%)",transition:"transform 0.3s cubic-bezier(0.16,1,0.3,1)",padding:"18px 12px",overflowY:"auto"}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14,paddingBottom:10,borderBottom:`1px solid ${TRL}`}}>
         <span style={{fontFamily:"'Playfair Display',serif",fontSize:14,fontWeight:800,color:TRD}}>Tracker Menu</span>
-        <button onClick={()=>setMenuOpen(false)} style={{background:"none",border:`1px solid ${TRL}`,borderRadius:5,width:24,height:24,cursor:"pointer",fontSize:11,color:"#5A5752",display:"flex",alignItems:"center",justifyContent:"center"}}>✕</button>
+        <button aria-label="Close" onClick={()=>setMenuOpen(false)} style={{background:"none",border:`1px solid ${TRL}`,borderRadius:5,width:24,height:24,cursor:"pointer",fontSize:11,color:"#5A5752",display:"flex",alignItems:"center",justifyContent:"center"}}>✕</button>
       </div>
       <div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:"uppercase",color:TRD,marginBottom:5}}>Sort By</div>
       {[["date","Due Date"],["priority","Priority"],["course","Course"],["created","Created"]].map(([val,label])=>(

@@ -87,3 +87,14 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+
+/* ── Phones: keep app headers on one line ──────────────────────────────── */
+@media (max-width: 640px) {
+  .aig-hide-sm { display: none !important; }
+  span:has(> .aig-hide-sm) { white-space: nowrap !important; font-size: 15px !important; }
+  nav button { white-space: nowrap; }
+  .aig-stats { grid-template-columns: repeat(2, 1fr) !important; }
+  .aig-stats > * { min-width: 0; }
+  .aig-cols3 { grid-template-columns: 1fr !important; }
+}

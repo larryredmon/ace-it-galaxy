@@ -451,13 +451,13 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
       <div key={folder.id}>
         <div style={{display:'flex',alignItems:'center',paddingLeft:depth*12}}>
           {children.length>0
-            ?<button onClick={e=>{e.stopPropagation();setExpandedFolders(ef=>({...ef,[folder.id]:!isOpen}));}} style={{background:'none',border:'none',cursor:'pointer',width:18,height:18,display:'flex',alignItems:'center',justifyContent:'center',color:'#A8A59E',fontSize:10,flexShrink:0}}>{isOpen?'▼':'▶'}</button>
+            ?<button onClick={e=>{e.stopPropagation();setExpandedFolders(ef=>({...ef,[folder.id]:!isOpen}));}} style={{background:'none',border:'none',cursor:'pointer',width:18,height:18,display:'flex',alignItems:'center',justifyContent:'center',color:'#7A766E',fontSize:10,flexShrink:0}}>{isOpen?'▼':'▶'}</button>
             :<div style={{width:18,flexShrink:0}}/>
           }
           <button onClick={()=>setActiveFolderId(folder.id)} style={{flex:1,display:'flex',alignItems:'center',gap:8,padding:'7px 8px',borderRadius:8,border:'none',background:isActive?active.color+'20':'transparent',cursor:'pointer',textAlign:'left',minWidth:0}}>
             <span style={{fontSize:13}}>{isOpen&&children.length>0?<Icon e="📂" />:<Icon e="📁" />}</span>
             <span style={{fontSize:12,fontWeight:isActive?700:500,color:isActive?active.color:'#3A3530',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',flex:1}}>{folder.name}</span>
-            {docCount>0&&<span style={{fontSize:10,color:'#A8A59E',flexShrink:0}}>{docCount}</span>}
+            {docCount>0&&<span style={{fontSize:10,color:'#7A766E',flexShrink:0}}>{docCount}</span>}
           </button>
         </div>
         {isOpen&&children.length>0&&children.map(child=>renderSidebarFolder(child,depth+1))}
@@ -468,7 +468,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
   // Send To dropdown renderer
   const renderSendToDropdown=(sourceType,sourceId)=>(
     <div style={{position:'absolute',top:'100%',right:0,zIndex:200,background:'#fff',border:'1px solid #ECEAE4',borderRadius:12,boxShadow:'0 8px 32px rgba(0,0,0,0.12)',padding:'6px',minWidth:180,marginTop:4}}>
-      <div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#A8A59E',padding:'4px 10px 6px'}}>Send to...</div>
+      <div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#7A766E',padding:'4px 10px 6px'}}>Send to...</div>
       {[
         {id:'flashcards',label:'Flash Cards',icon:'🃏',color:'#C8B8FF'},
         {id:'notes',label:'Notes',icon:null,color:'#F0D080'},
@@ -493,28 +493,28 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
       <div style={{position:'fixed',left:0,top:0,bottom:0,width:256,zIndex:151,background:'#fff',borderRight:'1px solid #ECEAE4',transform:chMenuOpen?'translateX(0)':'translateX(-100%)',transition:'transform 0.3s cubic-bezier(0.16,1,0.3,1)',padding:'18px 14px',overflowY:'auto'}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14,paddingBottom:10,borderBottom:'1px solid #ECEAE4'}}>
           <span style={{fontFamily:"'Playfair Display',serif",fontSize:14,fontWeight:800,color:'#166534'}}>Course Hub</span>
-          <button onClick={()=>setChMenuOpen(false)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:5,width:24,height:24,cursor:'pointer',fontSize:11,color:'#8C8880',display:'flex',alignItems:'center',justifyContent:'center'}}>✕</button>
+          <button aria-label="Close" onClick={()=>setChMenuOpen(false)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:5,width:24,height:24,cursor:'pointer',fontSize:11,color:'#6B675F',display:'flex',alignItems:'center',justifyContent:'center'}}>✕</button>
         </div>
         <button onClick={()=>{setView('home');setActive(null);setChMenuOpen(false);setActiveFolderId(null);}} style={{display:'block',width:'100%',padding:'9px 12px',borderRadius:8,border:'1.5px solid #ECEAE4',background:'#fff',fontSize:13,fontWeight:700,cursor:'pointer',color:'#166534',textAlign:'left',marginBottom:8}}>◎ All Courses</button>
-        {courses.length>0&&(<><div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#A8A59E',margin:'10px 0 6px'}}>My Courses</div>{courses.map(course=>(<button key={course.id} onClick={()=>{navigateTo(course,'course');setActiveFolderId(null);setChMenuOpen(false);}} style={{display:'block',width:'100%',padding:'9px 12px',borderRadius:8,border:`1.5px solid ${active?.id===course.id?course.color:'#ECEAE4'}`,background:active?.id===course.id?course.color+'15':'#fff',fontSize:12,fontWeight:700,cursor:'pointer',color:'#1A1814',textAlign:'left',marginBottom:5,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{course.name}</button>))}</>)}
+        {courses.length>0&&(<><div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#7A766E',margin:'10px 0 6px'}}>My Courses</div>{courses.map(course=>(<button key={course.id} onClick={()=>{navigateTo(course,'course');setActiveFolderId(null);setChMenuOpen(false);}} style={{display:'block',width:'100%',padding:'9px 12px',borderRadius:8,border:`1.5px solid ${active?.id===course.id?course.color:'#ECEAE4'}`,background:active?.id===course.id?course.color+'15':'#fff',fontSize:12,fontWeight:700,cursor:'pointer',color:'#1A1814',textAlign:'left',marginBottom:5,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{course.name}</button>))}</>)}
         <div style={{marginTop:12,paddingTop:12,borderTop:'1px solid #ECEAE4'}}>
           <button onClick={()=>{setShowCreate(true);setChMenuOpen(false);}} style={{display:'block',width:'100%',padding:'9px 12px',borderRadius:8,border:'none',background:'#1A1814',fontSize:13,fontWeight:700,cursor:'pointer',color:'#F7F6F2',textAlign:'center'}}>+ New Course</button>
         </div>
       </div>
 
       <nav style={{position:'sticky',top:0,zIndex:100,height:56,background:'#fff',borderBottom:'1px solid #ECEAE4',display:'flex',alignItems:'center',padding:'0 16px',gap:10,flexShrink:0}}>
-        <button onClick={()=>setChMenuOpen(o=>!o)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,width:34,height:34,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4,flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.borderColor=active.color} onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>
+        <button aria-label="Open menu" onClick={()=>setChMenuOpen(o=>!o)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,width:34,height:34,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4,flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.borderColor=active.color} onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>
           <div style={{width:13,height:1.5,background:'#6B6860',borderRadius:1}}/><div style={{width:9,height:1.5,background:'#6B6860',borderRadius:1,alignSelf:'flex-start',marginLeft:2}}/><div style={{width:13,height:1.5,background:'#6B6860',borderRadius:1}}/>
         </button>
-        <button onClick={onBack} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,padding:'5px 12px',fontSize:12,cursor:'pointer',color:'#8C8880',whiteSpace:'nowrap'}}>← Galaxy</button>
+        <button aria-label="Back to Galaxy" onClick={onBack} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,padding:'5px 12px',fontSize:12,cursor:'pointer',color:'#6B675F',whiteSpace:'nowrap'}}>←<span className="aig-hide-sm"> Galaxy</span></button>
         <div style={{width:1,height:16,background:'#ECEAE4',flexShrink:0}}/>
-        <span style={{fontSize:13,fontWeight:600,color:'#8C8880',cursor:'pointer',whiteSpace:'nowrap'}} onClick={()=>{setView('home');setActive(null);setActiveFolderId(null);}}>Course Hub</span>
+        <span style={{fontSize:13,fontWeight:600,color:'#6B675F',cursor:'pointer',whiteSpace:'nowrap'}} onClick={()=>{setView('home');setActive(null);setActiveFolderId(null);}}>Course Hub</span>
         <span style={{color:'#C8C4BE',fontSize:12}}>›</span>
         <span style={{fontSize:13,fontWeight:700,color:'#1A1814',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{active.name}</span>
         {activeFolderId&&getFolderPath(active.folders||[],activeFolderId).map((folder,idx,arr)=>(
           <span key={folder.id} style={{display:'flex',alignItems:'center',gap:6}}>
             <span style={{color:'#C8C4BE',fontSize:12}}>›</span>
-            <span onClick={()=>setActiveFolderId(folder.id)} style={{fontSize:13,fontWeight:idx===arr.length-1?700:500,color:idx===arr.length-1?active.color:'#8C8880',cursor:'pointer',whiteSpace:'nowrap'}}>{folder.name}</span>
+            <span onClick={()=>setActiveFolderId(folder.id)} style={{fontSize:13,fontWeight:idx===arr.length-1?700:500,color:idx===arr.length-1?active.color:'#6B675F',cursor:'pointer',whiteSpace:'nowrap'}}>{folder.name}</span>
           </span>
         ))}
       </nav>
@@ -527,11 +527,11 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
               <h3 style={{fontFamily:"'Playfair Display',serif",fontSize:20,fontWeight:900,color:'#1A1814'}}>
                 {addContentType?{text:'Paste Text',file:'Upload File',link:'Add Link',audio:'Record Audio'}[addContentType]:'Add Content'}
               </h3>
-              <button onClick={addContentType?()=>setAddContentType(null):resetAddModal} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:8,width:30,height:30,cursor:'pointer',fontSize:14,color:'#8C8880'}}>
+              <button onClick={addContentType?()=>setAddContentType(null):resetAddModal} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:8,width:30,height:30,cursor:'pointer',fontSize:14,color:'#6B675F'}}>
                 {addContentType?'←':'✕'}
               </button>
             </div>
-            <p style={{fontSize:13,color:'#8C8880',marginBottom:20}}>
+            <p style={{fontSize:13,color:'#6B675F',marginBottom:20}}>
               {activeFolderId?`Adding to: ${(active.folders||[]).find(f=>f.id===activeFolderId)?.name}`:'Choose how to add content'}
             </p>
 
@@ -551,7 +551,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                     <span style={{fontSize:28}}>{t.icon}</span>
                     <div>
                       <div style={{fontSize:13,fontWeight:700,color:'#1A1814'}}>{t.label}</div>
-                      <div style={{fontSize:11,color:'#A8A59E',marginTop:2}}>{t.desc}</div>
+                      <div style={{fontSize:11,color:'#7A766E',marginTop:2}}>{t.desc}</div>
                     </div>
                   </button>
                 ))}
@@ -569,7 +569,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                     ?<><div style={{width:32,height:32,border:`3px solid ${active.color}30`,borderTopColor:active.color,borderRadius:'50%',animation:'qbSpin 0.8s linear infinite',margin:'0 auto 10px'}}/><div style={{fontSize:13,fontWeight:600,color:'#6B6860'}}>Reading file…</div></>
                     :fileUploaded
                       ?<><div style={{fontSize:36,marginBottom:8}}><Icon e="✅" /></div><div style={{fontSize:13,fontWeight:700,color:'#166534'}}>File ready — give it a name below</div></>
-                      :<><div style={{fontSize:36,marginBottom:8}}><Icon e="📎" /></div><div style={{fontSize:13,fontWeight:700,color:'#1A1814'}}>Click to upload</div><div style={{fontSize:11,color:'#8C8880',marginTop:4}}>PDF, PNG, JPG, TXT, MD supported</div></>
+                      :<><div style={{fontSize:36,marginBottom:8}}><Icon e="📎" /></div><div style={{fontSize:13,fontWeight:700,color:'#1A1814'}}>Click to upload</div><div style={{fontSize:11,color:'#6B675F',marginTop:4}}>PDF, PNG, JPG, TXT, MD supported</div></>
                   }
                 </label>
                 <input value={docName} onChange={e=>setDocName(e.target.value)} placeholder="Document name (optional)" style={{width:'100%',padding:'9px 12px',borderRadius:9,border:'1.5px solid #ECEAE4',background:'#fff',fontSize:13,color:'#1A1814',outline:'none',marginBottom:16,boxSizing:'border-box',fontFamily:"'DM Sans',sans-serif"}} onFocus={e=>e.target.style.borderColor=active.color} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/>
@@ -605,14 +605,14 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                       <div style={{fontSize:14,fontWeight:700,color:'#E85D3F',marginBottom:12}}>Recording…</div>
                       <button onClick={stopRecording} style={{padding:'10px 24px',borderRadius:10,border:'none',background:'#E85D3F',fontSize:13,fontWeight:700,cursor:'pointer',color:'#fff'}}>Stop Recording</button></>
                     :audioBlob
-                      ?<><div style={{fontSize:36,marginBottom:8}}><Icon e="✅" /></div><div style={{fontSize:13,fontWeight:700,color:'#166534',marginBottom:4}}>Recording complete</div><div style={{fontSize:11,color:'#8C8880'}}>Name it below and save</div></>
+                      ?<><div style={{fontSize:36,marginBottom:8}}><Icon e="✅" /></div><div style={{fontSize:13,fontWeight:700,color:'#166534',marginBottom:4}}>Recording complete</div><div style={{fontSize:11,color:'#6B675F'}}>Name it below and save</div></>
                       :<><div style={{fontSize:40,marginBottom:10}}><Icon e="🎙️" /></div>
                         <div style={{fontSize:13,fontWeight:600,color:'#1A1814',marginBottom:4}}>Record a lecture or voice note</div>
-                        <div style={{fontSize:11,color:'#8C8880',marginBottom:14}}>Requires microphone access</div>
+                        <div style={{fontSize:11,color:'#6B675F',marginBottom:14}}>Requires microphone access</div>
                         <button onClick={startRecording} style={{padding:'10px 24px',borderRadius:10,border:'none',background:active.color,fontSize:13,fontWeight:700,cursor:'pointer',color:'#1A1814'}}>Start Recording</button></>
                   }
                 </div>
-                <div style={{textAlign:'center',fontSize:12,color:'#A8A59E',margin:'4px 0 10px'}}>— or upload an audio file —</div>
+                <div style={{textAlign:'center',fontSize:12,color:'#7A766E',margin:'4px 0 10px'}}>— or upload an audio file —</div>
                 <label style={{display:'block',border:'1.5px dashed #ECEAE4',borderRadius:10,padding:'12px',textAlign:'center',cursor:'pointer',marginBottom:12,transition:'all 0.15s'}}
                   onMouseEnter={e=>e.currentTarget.style.borderColor=active.color}
                   onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>
@@ -701,16 +701,16 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
 
         <div className='ch-sidebar' style={{width:240,flexShrink:0,background:'#fff',borderRight:'1px solid #ECEAE4',display:'flex',flexDirection:'column',overflowY:'auto'}}>
           <div style={{padding:'16px 14px 8px',flex:1}}>
-            <div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#A8A59E',marginBottom:10}}>My Materials</div>
+            <div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#7A766E',marginBottom:10}}>My Materials</div>
             <button onClick={()=>setActiveFolderId(null)} style={{display:'flex',alignItems:'center',gap:10,width:'100%',padding:'9px 12px',borderRadius:9,border:'none',background:activeFolderId===null?active.color+'20':'transparent',cursor:'pointer',textAlign:'left',marginBottom:2}}>
               <div style={{width:28,height:28,borderRadius:7,background:activeFolderId===null?active.color:'#F0EDE8',display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,flexShrink:0}}><Icon e="📂" /></div>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontSize:13,fontWeight:700,color:'#1A1814'}}>All Folders</div>
-                <div style={{fontSize:11,color:'#A8A59E'}}>{(active.folders||[]).length} folders</div>
+                <div style={{fontSize:11,color:'#7A766E'}}>{(active.folders||[]).length} folders</div>
               </div>
             </button>
             {(active.folders||[]).filter(f=>!f.parentId).map(folder=>renderSidebarFolder(folder,0))}
-            {(active.folders||[]).length===0&&<div style={{fontSize:12,color:'#A8A59E',padding:'8px 12px',lineHeight:1.5}}>No folders yet. Create one to organize your documents.</div>}
+            {(active.folders||[]).length===0&&<div style={{fontSize:12,color:'#7A766E',padding:'8px 12px',lineHeight:1.5}}>No folders yet. Create one to organize your documents.</div>}
           </div>
           <div style={{padding:'12px 14px',borderTop:'1px solid #ECEAE4'}}>
             <button onClick={()=>{if(chConfirmDelete){deleteCourse(active.id);setChConfirmDelete(false);}else{setChConfirmDelete(true);setTimeout(()=>setChConfirmDelete(false),4000);}}} style={{width:'100%',padding:'8px 12px',borderRadius:9,border:'none',background:chConfirmDelete?'rgba(232,93,63,0.1)':'transparent',cursor:'pointer',color:chConfirmDelete?'#E85D3F':'#D8D5CE',fontSize:11,fontWeight:600,textAlign:'left',transition:'all 0.15s'}} onMouseEnter={e=>e.currentTarget.style.color='#E85D3F'} onMouseLeave={e=>{if(!chConfirmDelete)e.currentTarget.style.color='#D8D5CE';}}>{chConfirmDelete?'Tap again to confirm':'Delete course'}</button>
@@ -734,7 +734,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                 <div style={{textAlign:'center',padding:'60px 20px',background:'#fff',borderRadius:16,border:'1px solid #ECEAE4'}}>
                   <div style={{fontSize:48,marginBottom:12}}><Icon e="📂" /></div>
                   <div style={{fontFamily:"'Playfair Display',serif",fontSize:20,fontWeight:900,color:'#1A1814',marginBottom:8}}>Start organizing</div>
-                  <p style={{fontSize:13,color:'#8C8880',maxWidth:320,margin:'0 auto 20px',lineHeight:1.6}}>Create folders to organize your materials by chapter, week, or topic — then add documents inside them.</p>
+                  <p style={{fontSize:13,color:'#6B675F',maxWidth:320,margin:'0 auto 20px',lineHeight:1.6}}>Create folders to organize your materials by chapter, week, or topic — then add documents inside them.</p>
                   <div style={{display:'flex',gap:10,justifyContent:'center'}}>
                     <button onClick={()=>{setFolderForm({name:'',parentId:null});setShowFolderModal(true);}} style={{background:'#1A1814',border:'none',borderRadius:9,padding:'10px 20px',fontSize:13,fontWeight:700,cursor:'pointer',color:'#F7F6F2'}}>Create a Folder</button>
                     <button onClick={()=>setShowAddDoc(true)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:9,padding:'10px 20px',fontSize:13,fontWeight:600,cursor:'pointer',color:'#6B6860'}}>+ Add Document</button>
@@ -744,7 +744,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                 <>
                   {(active.folders||[]).filter(f=>!f.parentId).length>0&&(
                     <>
-                      <div style={{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#A8A59E',marginBottom:12}}>Folders</div>
+                      <div style={{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#7A766E',marginBottom:12}}>Folders</div>
                       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(150px,1fr))',gap:12,marginBottom:28}}>
                         {(active.folders||[]).filter(f=>!f.parentId).map(folder=>(
                           <div key={folder.id} onClick={()=>setActiveFolderId(folder.id)}
@@ -752,7 +752,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                             onMouseEnter={e=>{e.currentTarget.style.borderColor=active.color;e.currentTarget.style.background=active.color+'08';}}
                             onMouseLeave={e=>{e.currentTarget.style.borderColor='#ECEAE4';e.currentTarget.style.background='#fff';}}>
                             <div style={{position:'absolute',top:8,right:8,display:'flex',gap:4}}>
-                              <button onClick={e=>{e.stopPropagation();setEditingFolder(folder.id);}} style={{background:'none',border:'none',cursor:'pointer',fontSize:11,color:'#A8A59E',padding:2}} onMouseEnter={e=>e.currentTarget.style.color=active.color} onMouseLeave={e=>e.currentTarget.style.color='#A8A59E'}><Icon e="✏️" /></button>
+                              <button onClick={e=>{e.stopPropagation();setEditingFolder(folder.id);}} style={{background:'none',border:'none',cursor:'pointer',fontSize:11,color:'#7A766E',padding:2}} onMouseEnter={e=>e.currentTarget.style.color=active.color} onMouseLeave={e=>e.currentTarget.style.color='#A8A59E'}><Icon e="✏️" /></button>
                               <button onClick={e=>{e.stopPropagation();const cnt=getDocCount(active.folders||[],active.documents||[],folder.id);if(cnt>0&&!window.confirm(`Delete "${folder.name}" and ${cnt} document(s) inside?`))return;deleteFolderDeep(active.id,folder.id);}} style={{background:'none',border:'none',cursor:'pointer',fontSize:12,color:'#D8D5CE',padding:2}} onMouseEnter={e=>e.currentTarget.style.color='#E85D3F'} onMouseLeave={e=>e.currentTarget.style.color='#D8D5CE'}><Icon e="🗑" /></button>
                             </div>
                             <div style={{fontSize:40,marginBottom:8}}><Icon e="📁" /></div>
@@ -762,7 +762,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                                 onBlur={e=>renameFolder(active.id,folder.id,e.target.value)}
                                 style={{width:'100%',padding:'3px 6px',borderRadius:5,border:`1.5px solid ${active.color}`,fontSize:13,fontWeight:700,color:'#1A1814',outline:'none',background:'#fff',boxSizing:'border-box',marginBottom:4}}/>
                               :<div style={{fontSize:13,fontWeight:700,color:'#1A1814',marginBottom:4,lineHeight:1.3}} onDoubleClick={()=>setEditingFolder(folder.id)}>{folder.name}</div>}
-                            <div style={{fontSize:11,color:'#A8A59E'}}>{(active.documents||[]).filter(d=>d.folderId===folder.id).length} docs</div>
+                            <div style={{fontSize:11,color:'#7A766E'}}>{(active.documents||[]).filter(d=>d.folderId===folder.id).length} docs</div>
                           </div>
                         ))}
                         <div onClick={()=>{setFolderForm({name:'',parentId:null});setShowFolderModal(true);}}
@@ -770,14 +770,14 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                           onMouseEnter={e=>{e.currentTarget.style.borderColor=active.color;}}
                           onMouseLeave={e=>{e.currentTarget.style.borderColor='#ECEAE4';}}>
                           <div style={{fontSize:28,color:'#C8C4BE'}}>+</div>
-                          <div style={{fontSize:12,color:'#A8A59E',fontWeight:600}}>New Folder</div>
+                          <div style={{fontSize:12,color:'#7A766E',fontWeight:600}}>New Folder</div>
                         </div>
                       </div>
                     </>
                   )}
                   {(active.documents||[]).filter(d=>!d.folderId).length>0&&(
                     <>
-                      <div style={{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#A8A59E',marginBottom:12}}>Unfiled Documents</div>
+                      <div style={{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#7A766E',marginBottom:12}}>Unfiled Documents</div>
                       <div style={{background:'#fff',border:'1px solid #ECEAE4',borderRadius:14,overflow:'hidden'}}>
                         {(active.documents||[]).filter(d=>!d.folderId).map((d,i,arr)=>(
                           <div key={d.id} style={{display:'flex',alignItems:'center',gap:12,padding:'14px 16px',borderBottom:i<arr.length-1?'1px solid #F0EDE8':'none',transition:'background 0.15s'}}
@@ -793,10 +793,10 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                                   :<div style={{fontSize:13,fontWeight:600,color:'#1A1814',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',flex:1}} onDoubleClick={()=>setEditingDoc(d.id)} title="Double-click to rename">{d.name}</div>}
                                 <button onClick={()=>setEditingDoc(id=>id===d.id?null:d.id)} style={{background:'none',border:'none',cursor:'pointer',fontSize:11,color:'#C8C4BE',padding:'0 2px',flexShrink:0}} title="Rename"><Icon e="✏️" /></button>
                               </div>
-                              <div style={{fontSize:11,color:'#A8A59E'}}>{(d.content||'').split(/\s+/).filter(Boolean).length} words</div>
+                              <div style={{fontSize:11,color:'#7A766E'}}>{(d.content||'').split(/\s+/).filter(Boolean).length} words</div>
                             </div>
                             {(active.folders||[]).length>0&&<select onChange={e=>{if(e.target.value)assignDocToFolder(active.id,d.id,e.target.value);}} defaultValue="" style={{padding:'4px 8px',borderRadius:6,border:'1px solid #ECEAE4',background:'#fff',fontSize:11,color:'#6B6860',cursor:'pointer'}}><option value="">Move to folder…</option>{(active.folders||[]).filter(f=>!f.parentId).map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select>}
-                            <button onClick={()=>updateCourse(active.id,{documents:(active.documents||[]).filter(x=>x.id!==d.id)})} style={{background:'none',border:'none',cursor:'pointer',fontSize:14,color:'#D8D5CE',flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.color='#E85D3F'} onMouseLeave={e=>e.currentTarget.style.color='#D8D5CE'}>✕</button>
+                            <button aria-label="Close" onClick={()=>updateCourse(active.id,{documents:(active.documents||[]).filter(x=>x.id!==d.id)})} style={{background:'none',border:'none',cursor:'pointer',fontSize:14,color:'#D8D5CE',flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.color='#E85D3F'} onMouseLeave={e=>e.currentTarget.style.color='#D8D5CE'}>✕</button>
                           </div>
                         ))}
                       </div>
@@ -814,7 +814,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
             return(
               <div style={{animation:'ch-fade 0.2s ease'}}>
                 <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:20}}>
-                  <button onClick={()=>setActiveFolderId(null)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,padding:'5px 12px',fontSize:12,cursor:'pointer',color:'#8C8880'}} onMouseEnter={e=>e.currentTarget.style.borderColor='#1A1814'} onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>← All Folders</button>
+                  <button onClick={()=>setActiveFolderId(null)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,padding:'5px 12px',fontSize:12,cursor:'pointer',color:'#6B675F'}} onMouseEnter={e=>e.currentTarget.style.borderColor='#1A1814'} onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>← All Folders</button>
                   <div style={{width:32,height:32,borderRadius:8,background:active.color+'20',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16}}><Icon e="📁" /></div>
                   {editingFolder===activeFolderId
                     ?<input autoFocus defaultValue={folder?.name}
@@ -822,18 +822,18 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                         onBlur={e=>{renameFolder(active.id,activeFolderId,e.target.value);setEditingFolder(null);}}
                         style={{fontFamily:"'Playfair Display',serif",fontSize:18,fontWeight:800,color:'#1A1814',border:'none',borderBottom:`2px solid ${active.color}`,outline:'none',background:'transparent',minWidth:120}}/>
                     :<span style={{fontFamily:"'Playfair Display',serif",fontSize:18,fontWeight:800,color:'#1A1814',cursor:'pointer'}} onDoubleClick={()=>setEditingFolder(activeFolderId)} title="Double-click to rename">{folder?.name}</span>}
-                  <button onClick={()=>setEditingFolder(ef=>ef===activeFolderId?null:activeFolderId)} style={{background:'none',border:'none',cursor:'pointer',fontSize:13,color:'#A8A59E',padding:'2px 4px'}} title="Rename folder"><Icon e="✏️" /></button>
+                  <button onClick={()=>setEditingFolder(ef=>ef===activeFolderId?null:activeFolderId)} style={{background:'none',border:'none',cursor:'pointer',fontSize:13,color:'#7A766E',padding:'2px 4px'}} title="Rename folder"><Icon e="✏️" /></button>
                 </div>
                 {subFolders.length===0&&folderDocs.length===0?(
                   <div style={{textAlign:'center',padding:'50px 20px',background:'#fff',borderRadius:16,border:'1px solid #ECEAE4'}}>
                     <div style={{fontSize:40,marginBottom:10}}><Icon e="📂" /></div>
                     <div style={{fontSize:15,fontWeight:700,color:'#1A1814',marginBottom:6}}>This folder is empty</div>
-                    <p style={{fontSize:13,color:'#8C8880',marginBottom:16}}>Use the <strong>New Folder</strong> tile or <strong>+ Add Document</strong> button above to add content.</p>
+                    <p style={{fontSize:13,color:'#6B675F',marginBottom:16}}>Use the <strong>New Folder</strong> tile or <strong>+ Add Document</strong> button above to add content.</p>
                   </div>
                 ):(
                   <>
                     {subFolders.length>0&&(<>
-                      <div style={{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#A8A59E',marginBottom:12}}>Subfolders</div>
+                      <div style={{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#7A766E',marginBottom:12}}>Subfolders</div>
                       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(150px,1fr))',gap:12,marginBottom:24}}>
                         {subFolders.map(sub=>(
                           <div key={sub.id} style={{background:'#fff',border:'1px solid #ECEAE4',borderRadius:14,padding:'18px 16px',textAlign:'center',transition:'all 0.15s',position:'relative'}}
@@ -842,7 +842,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                             <div onClick={()=>setActiveFolderId(sub.id)} style={{cursor:'pointer'}}>
                               <div style={{fontSize:32,marginBottom:8}}><Icon e="📁" /></div>
                               <div style={{fontSize:13,fontWeight:700,color:'#1A1814',marginBottom:3}}>{sub.name}</div>
-                              <div style={{fontSize:11,color:'#A8A59E'}}>{getDocCount(active.folders||[],active.documents||[],sub.id)} docs</div>
+                              <div style={{fontSize:11,color:'#7A766E'}}>{getDocCount(active.folders||[],active.documents||[],sub.id)} docs</div>
                             </div>
                             <div style={{display:'flex',gap:6,justifyContent:'center',marginTop:8,position:'relative'}}>
                               <button onClick={e=>{e.stopPropagation();setSendToMenu(sm=>sm?.id===sub.id?null:{type:'folder',id:sub.id});}} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:6,padding:'3px 8px',cursor:'pointer',fontSize:10,fontWeight:600,color:'#6B6860'}} onMouseEnter={e=>{e.currentTarget.style.borderColor=active.color;}} onMouseLeave={e=>{e.currentTarget.style.borderColor='#ECEAE4';}}>Send ↗</button>
@@ -857,12 +857,12 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                           onMouseEnter={e=>{e.currentTarget.style.borderColor=active.color;e.currentTarget.style.background=active.color+'08';}}
                           onMouseLeave={e=>{e.currentTarget.style.borderColor='#ECEAE4';e.currentTarget.style.background='transparent';}}>
                           <div style={{fontSize:28,marginBottom:8,color:'#C8C4BE'}}>+</div>
-                          <div style={{fontSize:12,fontWeight:600,color:'#A8A59E'}}>New Folder</div>
+                          <div style={{fontSize:12,fontWeight:600,color:'#7A766E'}}>New Folder</div>
                         </div>
                       </div>
                     </>)}
                     {folderDocs.length>0&&(<>
-                      <div style={{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#A8A59E',marginBottom:12}}>Documents</div>
+                      <div style={{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#7A766E',marginBottom:12}}>Documents</div>
                       <div style={{background:'#fff',border:'1px solid #ECEAE4',borderRadius:14,overflow:'hidden',marginBottom:24}}>
                         {folderDocs.map((d,i)=>(
                           <div key={d.id} style={{borderBottom:i<folderDocs.length-1?'1px solid #F0EDE8':'none'}}>
@@ -875,22 +875,22 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                                       onKeyDown={e=>{e.stopPropagation();if(e.key==='Enter'){renameDoc(active.id,d.id,e.target.value||d.name);setEditingDoc(null);}if(e.key==='Escape')setEditingDoc(null);}}
                                       style={{width:'100%',padding:'2px 6px',borderRadius:6,border:`1.5px solid ${active.color}`,fontSize:13,fontWeight:600,color:'#1A1814',outline:'none',background:'#fff',boxSizing:'border-box'}}/>
                                   :<div style={{fontSize:13,fontWeight:600,color:'#1A1814',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',cursor:'pointer'}} onDoubleClick={()=>setEditingDoc(d.id)} title="Double-click to rename">{d.name}</div>}
-                                <div style={{fontSize:11,color:'#A8A59E'}}>{(d.content||'').split(/\s+/).filter(Boolean).length} words</div>
+                                <div style={{fontSize:11,color:'#7A766E'}}>{(d.content||'').split(/\s+/).filter(Boolean).length} words</div>
                               </div>
                               {editingDoc===d.id
                                 ?<button onMouseDown={e=>{e.preventDefault();const inp=document.getElementById(`doc-rename-${d.id}`);if(inp)renameDoc(active.id,d.id,inp.value||d.name);setEditingDoc(null);}} style={{background:active.color,border:'none',borderRadius:6,padding:'4px 10px',cursor:'pointer',fontSize:11,fontWeight:700,color:'#1A1814',flexShrink:0}}>Save</button>
                                 :<button onClick={()=>setEditingDoc(d.id)} style={{background:'none',border:'none',cursor:'pointer',fontSize:12,color:'#C8C4BE',flexShrink:0,padding:'0 2px'}} title="Rename"><Icon e="✏️" /></button>}
-                              <button onClick={()=>setExpandedDoc(expandedDoc===d.id?null:d.id)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:6,padding:'4px 10px',cursor:'pointer',color:'#8C8880',fontSize:11,fontWeight:600,whiteSpace:'nowrap',flexShrink:0}} onMouseEnter={e=>{e.currentTarget.style.borderColor=active.color;e.currentTarget.style.color=active.color;}} onMouseLeave={e=>{e.currentTarget.style.borderColor='#ECEAE4';e.currentTarget.style.color='#8C8880';}}>{expandedDoc===d.id?'▲ Hide':'▼ View'}</button>
+                              <button onClick={()=>setExpandedDoc(expandedDoc===d.id?null:d.id)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:6,padding:'4px 10px',cursor:'pointer',color:'#6B675F',fontSize:11,fontWeight:600,whiteSpace:'nowrap',flexShrink:0}} onMouseEnter={e=>{e.currentTarget.style.borderColor=active.color;e.currentTarget.style.color=active.color;}} onMouseLeave={e=>{e.currentTarget.style.borderColor='#ECEAE4';e.currentTarget.style.color='#8C8880';}}>{expandedDoc===d.id?'▲ Hide':'▼ View'}</button>
                               <div style={{position:'relative',flexShrink:0}}>
                                 <button onClick={()=>setSendToMenu(sm=>sm?.id===d.id?null:{type:'doc',id:d.id})} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:6,padding:'4px 8px',cursor:'pointer',fontSize:11,fontWeight:600,color:'#6B6860'}} onMouseEnter={e=>{e.currentTarget.style.borderColor=active.color;e.currentTarget.style.color=active.color;}} onMouseLeave={e=>{e.currentTarget.style.borderColor='#ECEAE4';e.currentTarget.style.color='#6B6860';}}>Send ↗</button>
                                 {sendToMenu?.id===d.id&&renderSendToDropdown("doc",d.id)}
                               </div>
-                              <button onClick={()=>updateCourse(active.id,{documents:(active.documents||[]).filter(x=>x.id!==d.id)})} style={{background:'none',border:'none',cursor:'pointer',fontSize:14,color:'#D8D5CE',flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.color='#E85D3F'} onMouseLeave={e=>e.currentTarget.style.color='#D8D5CE'}>✕</button>
+                              <button aria-label="Close" onClick={()=>updateCourse(active.id,{documents:(active.documents||[]).filter(x=>x.id!==d.id)})} style={{background:'none',border:'none',cursor:'pointer',fontSize:14,color:'#D8D5CE',flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.color='#E85D3F'} onMouseLeave={e=>e.currentTarget.style.color='#D8D5CE'}>✕</button>
                             </div>
                             {expandedDoc===d.id&&(
                               <div style={{padding:'0 16px 16px',borderTop:'1px solid #F0EDE8',background:'#FAFAF8'}}>
                                 <textarea value={d.content||''} onChange={e=>{const updated=(active.documents||[]).map(x=>x.id===d.id?{...x,content:e.target.value}:x);updateCourse(active.id,{documents:updated});}} onKeyDown={e=>e.stopPropagation()} style={{width:'100%',minHeight:200,padding:'12px',border:'1px solid #ECEAE4',borderRadius:8,fontSize:12,color:'#1A1814',resize:'vertical',outline:'none',background:'#fff',lineHeight:1.6,boxSizing:'border-box',fontFamily:"'DM Sans',sans-serif",marginTop:12}} onFocus={e=>e.target.style.borderColor=active.color} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/>
-                                <div style={{fontSize:11,color:'#A8A59E',marginTop:6,textAlign:'right'}}>Changes save automatically</div>
+                                <div style={{fontSize:11,color:'#7A766E',marginTop:6,textAlign:'right'}}>Changes save automatically</div>
                               </div>
                             )}
                           </div>
@@ -905,7 +905,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
 
           <div style={{marginTop:32,background:'#fff',border:'1px solid #ECEAE4',borderRadius:16,padding:'22px'}}>
             <div style={{fontSize:13,fontWeight:700,color:'#1A1814',marginBottom:14}}>Generate study tools</div>
-            {errMsg&&<div style={{background:'#FEF2F2',border:'1px solid #FECACA',borderRadius:8,padding:'8px 12px',marginBottom:12,fontSize:12,color:'#E85D3F',display:'flex',justifyContent:'space-between'}}>{errMsg}<button onClick={()=>setErrMsg('')} style={{background:'none',border:'none',cursor:'pointer',color:'#E85D3F',fontSize:14}}>✕</button></div>}
+            {errMsg&&<div style={{background:'#FEF2F2',border:'1px solid #FECACA',borderRadius:8,padding:'8px 12px',marginBottom:12,fontSize:12,color:'#E85D3F',display:'flex',justifyContent:'space-between'}}>{errMsg}<button aria-label="Close" onClick={()=>setErrMsg('')} style={{background:'none',border:'none',cursor:'pointer',color:'#E85D3F',fontSize:14}}>✕</button></div>}
             {genProgress&&<div style={{fontSize:12,color:active.color,marginBottom:10,fontWeight:600}}>{genProgress}</div>}
             {genResult?.type==='cards'&&<div style={{background:'#F0FDF4',border:'1px solid #86EFAC',borderRadius:8,padding:'8px 12px',marginBottom:10,fontSize:12,color:'#166534'}}>✓ Created {genResult.count} decks · {genResult.total} cards! <button onClick={()=>launchApp('flashcards')} style={{marginLeft:6,background:'none',border:'none',cursor:'pointer',color:'#166534',fontWeight:700,textDecoration:'underline',fontSize:12}}>Open Flash Cards →</button></div>}
             {genResult?.type==='send-cards'&&<div style={{background:'#F0FDF4',border:'1px solid #86EFAC',borderRadius:8,padding:'8px 12px',marginBottom:10,fontSize:12,color:'#166534',display:'flex',justifyContent:'space-between',alignItems:'center'}}><span>✓ "{genResult.name}" → {genResult.count} flashcards created!</span><button onClick={()=>launchApp('flashcards')} style={{background:'none',border:'none',cursor:'pointer',color:'#166534',fontWeight:700,textDecoration:'underline',fontSize:12}}>Open →</button></div>}
@@ -935,21 +935,21 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
       <div style={{position:'fixed',left:0,top:0,bottom:0,width:264,zIndex:151,background:'#fff',borderRight:'1px solid #ECEAE4',transform:chMenuOpen?'translateX(0)':'translateX(-100%)',transition:'transform 0.3s cubic-bezier(0.16,1,0.3,1)',padding:'18px 14px',overflowY:'auto'}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14,paddingBottom:10,borderBottom:'1px solid #ECEAE4'}}>
           <span style={{fontFamily:"'Playfair Display',serif",fontSize:15,fontWeight:800,color:'#166534'}}>Course Hub</span>
-          <button onClick={()=>setChMenuOpen(false)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:5,width:26,height:26,cursor:'pointer',fontSize:12,color:'#8C8880',display:'flex',alignItems:'center',justifyContent:'center'}}>✕</button>
+          <button aria-label="Close" onClick={()=>setChMenuOpen(false)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:5,width:26,height:26,cursor:'pointer',fontSize:12,color:'#6B675F',display:'flex',alignItems:'center',justifyContent:'center'}}>✕</button>
         </div>
         <button onClick={()=>{setView('home');setActive(null);setChMenuOpen(false);setExpandedFolders({});}}
           style={{display:'block',width:'100%',padding:'9px 12px',borderRadius:9,border:`1.5px solid ${view==='home'?CH:'#ECEAE4'}`,background:view==='home'?CH+'20':'#fff',fontSize:13,fontWeight:700,cursor:'pointer',color:'#166534',textAlign:'left',marginBottom:10}}>
           ◎ All Courses {courses.length>0&&`(${courses.length})`}
         </button>
         {courses.length>0&&(<>
-          <div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#A8A59E',marginBottom:6}}>My Courses</div>
+          <div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#7A766E',marginBottom:6}}>My Courses</div>
           {courses.map(course=>(
             <div key={course.id} style={{marginBottom:4}}>
               <button onClick={()=>{setActive(course);setView('course');setChMenuOpen(false);setExpandedFolders(ef=>({...ef,[course.id]:!ef[course.id]}));}}
                 style={{display:'flex',alignItems:'center',gap:8,width:'100%',padding:'9px 12px',borderRadius:9,border:`1.5px solid ${active?.id===course.id?course.color:'#ECEAE4'}`,background:active?.id===course.id?course.color+'15':'#fff',fontSize:12,fontWeight:700,cursor:'pointer',color:'#1A1814',textAlign:'left',transition:'all 0.15s'}}>
                 <div style={{width:10,height:10,borderRadius:'50%',background:course.color,flexShrink:0}}/>
                 <span style={{flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{course.name}</span>
-                <span style={{fontSize:10,color:'#A8A59E',flexShrink:0}}>{expandedFolders[course.id]?'▲':'▼'}</span>
+                <span style={{fontSize:10,color:'#7A766E',flexShrink:0}}>{expandedFolders[course.id]?'▲':'▼'}</span>
               </button>
               {expandedFolders[course.id]&&(
                 <div style={{marginLeft:14,marginTop:3,borderLeft:'2px solid #ECEAE4',paddingLeft:10}}>
@@ -974,7 +974,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                   ))}
                   {(course.documents||[]).filter(d=>!d.folderId).length>0&&(
                     <div>
-                      <div style={{fontSize:10,color:'#A8A59E',padding:'4px 6px',fontWeight:600}}>Uncategorized</div>
+                      <div style={{fontSize:10,color:'#7A766E',padding:'4px 6px',fontWeight:600}}>Uncategorized</div>
                       {(course.documents||[]).filter(d=>!d.folderId).map(doc=>(
                         <div key={doc.id} style={{fontSize:11,color:'#6B6860',padding:'3px 6px',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
                           {doc.name}
@@ -995,12 +995,12 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
         </div>
       </div>
       <nav style={{position:'sticky',top:0,zIndex:100,height:56,background:'#fff',borderBottom:'1px solid #ECEAE4',display:'flex',alignItems:'center',padding:'0 16px',gap:10}}>
-        <button onClick={()=>setChMenuOpen(o=>!o)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,width:34,height:34,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4,flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.borderColor=CH} onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>
+        <button aria-label="Open menu" onClick={()=>setChMenuOpen(o=>!o)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,width:34,height:34,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4,flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.borderColor=CH} onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>
           <div style={{width:13,height:1.5,background:'#6B6860',borderRadius:1}}/><div style={{width:9,height:1.5,background:'#6B6860',borderRadius:1,alignSelf:'flex-start',marginLeft:2}}/><div style={{width:13,height:1.5,background:'#6B6860',borderRadius:1}}/>
         </button>
-        <button onClick={onBack} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,padding:'5px 12px',fontSize:12,cursor:'pointer',color:'#8C8880'}}>← Galaxy</button>
+        <button aria-label="Back to Galaxy" onClick={onBack} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,padding:'5px 12px',fontSize:12,cursor:'pointer',color:'#6B675F'}}>←<span className="aig-hide-sm"> Galaxy</span></button>
         <div style={{width:1,height:16,background:'#ECEAE4',flexShrink:0}}/>
-        <div style={{display:'flex',alignItems:'center',gap:8}}><div style={{width:28,height:28,borderRadius:7,background:CH,display:'flex',alignItems:'center',justifyContent:'center',fontSize:14}}>◎</div><span style={{fontFamily:"'Playfair Display',serif",fontSize:16,fontWeight:800,color:'#1A1814'}}><span style={{color:'#166534'}}>Ace It</span> Course Hub</span></div>
+        <div style={{display:'flex',alignItems:'center',gap:8}}><div style={{width:28,height:28,borderRadius:7,background:CH,display:'flex',alignItems:'center',justifyContent:'center',fontSize:14}}>◎</div><span style={{fontFamily:"'Playfair Display',serif",fontSize:16,fontWeight:800,color:'#1A1814'}}><span className="aig-hide-sm" style={{ color: '#166534' }}>Ace It</span> Course Hub</span></div>
         <div style={{marginLeft:'auto'}}>{!user&&<button onClick={()=>openAuth('login')} style={{background:CH,border:'none',borderRadius:7,padding:'7px 16px',fontSize:12,fontWeight:700,cursor:'pointer',color:'#1A1814'}}>Log In</button>}</div>
       </nav>
       {/* ── HERO ── */}
@@ -1009,7 +1009,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
         <div style={{position:'relative',zIndex:1}}>
           <div style={{display:'inline-flex',alignItems:'center',gap:8,background:'rgba(110,217,184,0.15)',border:'1px solid rgba(110,217,184,0.3)',borderRadius:20,padding:'5px 16px',fontSize:11,fontWeight:700,letterSpacing:2,textTransform:'uppercase',color:CH,marginBottom:20}}>◎ ACE IT COURSE HUB</div>
           <h1 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(32px,5vw,52px)',fontWeight:900,color:'#F7F6F2',lineHeight:1.1,marginBottom:16,letterSpacing:-1}}>
-            <span style={{color:CH}}>Ace It</span> Course Hub
+            <span className="aig-hide-sm" style={{ color: CH }}>Ace It</span> Course Hub
           </h1>
           <p style={{fontSize:15,color:'#9A9690',maxWidth:480,margin:'0 auto 32px',lineHeight:1.7}}>Upload your course materials once — get flash cards, brain maps, and study tools organized automatically.</p>
           <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap'}}>
@@ -1020,7 +1020,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
       </div>
 
       {/* ── STATS BAR ── */}
-      <div style={{background:'#222',borderBottom:'1px solid #333',display:'grid',gridTemplateColumns:'repeat(4,1fr)'}}>
+      <div className="aig-stats" style={{background:'#222',borderBottom:'1px solid #333',display:'grid',gridTemplateColumns:'repeat(4,1fr)'}}>
         {[['Courses',courses.length],['Documents',courses.reduce((a,c)=>a+(c.documents?.length||0),0)],['Flash Decks',courses.reduce((a,c)=>a+(c.flashDeckIds?.length||0),0)],['Brain Maps',courses.reduce((a,c)=>a+(c.brainMapIds?.length||0),0)]].map(([label,val])=>(
           <div key={label} style={{padding:'18px 24px',textAlign:'center',borderRight:'1px solid #333'}}>
             <div style={{fontFamily:"'Playfair Display',serif",fontSize:28,fontWeight:900,color:'#F7F6F2'}}>{val}</div>
@@ -1035,7 +1035,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
           <div style={{textAlign:'center',padding:'60px 20px'}}>
             <div style={{fontSize:52,marginBottom:16}}><Icon e="📚" /></div>
             <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:24,fontWeight:900,color:'#1A1814',marginBottom:8}}>No courses yet</h2>
-            <p style={{fontSize:14,color:'#8C8880',marginBottom:24,maxWidth:340,margin:'0 auto 24px',lineHeight:1.6}}>Create your first course to start organizing your study materials.</p>
+            <p style={{fontSize:14,color:'#6B675F',marginBottom:24,maxWidth:340,margin:'0 auto 24px',lineHeight:1.6}}>Create your first course to start organizing your study materials.</p>
             <button onClick={()=>setShowCreate(true)} style={{background:'#1A1814',border:'none',borderRadius:9,padding:'12px 28px',fontSize:14,fontWeight:700,cursor:'pointer',color:'#F7F6F2'}}>+ Create a Course</button>
           </div>
         ):(
@@ -1058,9 +1058,9 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                     </div>
                   </div>
                   <div style={{display:'flex',gap:12,paddingTop:12,borderTop:'1px solid #F0EDE8'}}>
-                    <span style={{fontSize:12,color:'#8C8880'}}>{(course.documents||[]).length} docs</span>
-                    <span style={{fontSize:12,color:'#8C8880'}}>🃏 {(course.flashDeckIds||[]).length} decks</span>
-                    <span style={{fontSize:12,color:'#8C8880'}}>{(course.brainMapIds||[]).length} maps</span>
+                    <span style={{fontSize:12,color:'#6B675F'}}>{(course.documents||[]).length} docs</span>
+                    <span style={{fontSize:12,color:'#6B675F'}}>🃏 {(course.flashDeckIds||[]).length} decks</span>
+                    <span style={{fontSize:12,color:'#6B675F'}}>{(course.brainMapIds||[]).length} maps</span>
                   </div>
                 </div>
               ))}
@@ -1070,7 +1070,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
         {courses.length===0&&(<div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:16,marginBottom:40}}>{[['1','Upload','Paste notes, syllabus, or textbook chapters.',null],['2','Generate','AI creates flash cards and brain maps from your content.','✦'],['3','Study','Use your generated content across all apps.',null]].map(([n,title,desc,icon])=>(<div key={n} style={{background:'#fff',border:'1.5px solid #ECEAE4',borderRadius:14,padding:'20px',textAlign:'center'}}><div style={{width:40,height:40,borderRadius:'50%',background:CH+'20',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20,margin:'0 auto 12px'}}>{icon}</div><div style={{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#166534',marginBottom:6}}>Step {n}</div><div style={{fontSize:14,fontWeight:700,color:'#1A1814',marginBottom:6}}>{title}</div><div style={{fontSize:12,color:'#6B6860',lineHeight:1.6}}>{desc}</div></div>))}</div>)}
 
       </div>
-      {showCreate&&(<div style={{position:'fixed',inset:0,zIndex:300,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(0,0,0,0.5)',backdropFilter:'blur(8px)'}} onClick={()=>setShowCreate(false)}><div style={{background:'#fff',borderRadius:18,padding:'36px',width:440,maxWidth:'94vw',animation:'ch-fade 0.2s ease'}} onClick={e=>e.stopPropagation()}><div style={{fontSize:28,marginBottom:14}}>◎</div><h3 style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:900,color:'#1A1814',marginBottom:6}}>Create a Course</h3><p style={{fontSize:13,color:'#8C8880',marginBottom:24,lineHeight:1.6}}>Give your course a name. You will add documents after.</p><input value={createForm.name} onChange={e=>setCreateForm(f=>({...f,name:e.target.value}))} onKeyDown={e=>{if(e.key==='Enter')createCourse();e.stopPropagation();}} placeholder="Course name e.g. Biology 101" style={{width:'100%',padding:'12px 14px',border:'1.5px solid #ECEAE4',borderRadius:9,fontSize:14,color:'#1A1814',background:'#fff',fontFamily:"'DM Sans',sans-serif",outline:'none',marginBottom:12,boxSizing:'border-box'}} onFocus={e=>e.target.style.borderColor='#1A1814'} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/><input value={createForm.subject} onChange={e=>setCreateForm(f=>({...f,subject:e.target.value}))} placeholder="Subject e.g. Biology, Math, History" style={{width:'100%',padding:'12px 14px',border:'1.5px solid #ECEAE4',borderRadius:9,fontSize:14,color:'#1A1814',background:'#fff',fontFamily:"'DM Sans',sans-serif",outline:'none',marginBottom:12,boxSizing:'border-box'}} onFocus={e=>e.target.style.borderColor='#1A1814'} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/><textarea value={createForm.description} onChange={e=>setCreateForm(f=>({...f,description:e.target.value}))} placeholder="Description (optional)" style={{width:'100%',padding:'12px 14px',border:'1.5px solid #ECEAE4',borderRadius:9,fontSize:13,color:'#1A1814',background:'#fff',fontFamily:"'DM Sans',sans-serif",outline:'none',resize:'none',minHeight:72,marginBottom:16,boxSizing:'border-box'}} onFocus={e=>e.target.style.borderColor='#1A1814'} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/><div style={{marginBottom:20}}><div style={{fontSize:11,fontWeight:700,letterSpacing:1,textTransform:'uppercase',color:'#8C8880',marginBottom:8}}>Color</div><div style={{display:'flex',gap:8}}>{PALETTE.map(col=>(<button key={col} onClick={()=>setCreateForm(f=>({...f,color:col}))} style={{width:28,height:28,borderRadius:'50%',background:col,border:`3px solid ${createForm.color===col?'#1A1814':'transparent'}`,cursor:'pointer'}}/>))}</div></div><div style={{display:'flex',gap:10}}><button onClick={()=>setShowCreate(false)} style={{flex:1,padding:'11px',borderRadius:9,border:'1px solid #ECEAE4',background:'#fff',fontSize:13,fontWeight:600,cursor:'pointer',color:'#8C8880'}}>Cancel</button><button onClick={createCourse} disabled={!createForm.name.trim()} style={{flex:2,padding:'11px',borderRadius:9,border:'none',background:createForm.name.trim()?'#1A1814':'#ECEAE4',fontSize:13,fontWeight:700,cursor:createForm.name.trim()?'pointer':'default',color:createForm.name.trim()?'#F7F6F2':'#A8A59E'}}>Create Course →</button></div></div></div>)}
+      {showCreate&&(<div style={{position:'fixed',inset:0,zIndex:300,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(0,0,0,0.5)',backdropFilter:'blur(8px)'}} onClick={()=>setShowCreate(false)}><div style={{background:'#fff',borderRadius:18,padding:'36px',width:440,maxWidth:'94vw',animation:'ch-fade 0.2s ease'}} onClick={e=>e.stopPropagation()}><div style={{fontSize:28,marginBottom:14}}>◎</div><h3 style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:900,color:'#1A1814',marginBottom:6}}>Create a Course</h3><p style={{fontSize:13,color:'#6B675F',marginBottom:24,lineHeight:1.6}}>Give your course a name. You will add documents after.</p><input value={createForm.name} onChange={e=>setCreateForm(f=>({...f,name:e.target.value}))} onKeyDown={e=>{if(e.key==='Enter')createCourse();e.stopPropagation();}} placeholder="Course name e.g. Biology 101" style={{width:'100%',padding:'12px 14px',border:'1.5px solid #ECEAE4',borderRadius:9,fontSize:14,color:'#1A1814',background:'#fff',fontFamily:"'DM Sans',sans-serif",outline:'none',marginBottom:12,boxSizing:'border-box'}} onFocus={e=>e.target.style.borderColor='#1A1814'} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/><input value={createForm.subject} onChange={e=>setCreateForm(f=>({...f,subject:e.target.value}))} placeholder="Subject e.g. Biology, Math, History" style={{width:'100%',padding:'12px 14px',border:'1.5px solid #ECEAE4',borderRadius:9,fontSize:14,color:'#1A1814',background:'#fff',fontFamily:"'DM Sans',sans-serif",outline:'none',marginBottom:12,boxSizing:'border-box'}} onFocus={e=>e.target.style.borderColor='#1A1814'} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/><textarea value={createForm.description} onChange={e=>setCreateForm(f=>({...f,description:e.target.value}))} placeholder="Description (optional)" style={{width:'100%',padding:'12px 14px',border:'1.5px solid #ECEAE4',borderRadius:9,fontSize:13,color:'#1A1814',background:'#fff',fontFamily:"'DM Sans',sans-serif",outline:'none',resize:'none',minHeight:72,marginBottom:16,boxSizing:'border-box'}} onFocus={e=>e.target.style.borderColor='#1A1814'} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/><div style={{marginBottom:20}}><div style={{fontSize:11,fontWeight:700,letterSpacing:1,textTransform:'uppercase',color:'#6B675F',marginBottom:8}}>Color</div><div style={{display:'flex',gap:8}}>{PALETTE.map(col=>(<button key={col} onClick={()=>setCreateForm(f=>({...f,color:col}))} style={{width:28,height:28,borderRadius:'50%',background:col,border:`3px solid ${createForm.color===col?'#1A1814':'transparent'}`,cursor:'pointer'}}/>))}</div></div><div style={{display:'flex',gap:10}}><button onClick={()=>setShowCreate(false)} style={{flex:1,padding:'11px',borderRadius:9,border:'1px solid #ECEAE4',background:'#fff',fontSize:13,fontWeight:600,cursor:'pointer',color:'#6B675F'}}>Cancel</button><button onClick={createCourse} disabled={!createForm.name.trim()} style={{flex:2,padding:'11px',borderRadius:9,border:'none',background:createForm.name.trim()?'#1A1814':'#ECEAE4',fontSize:13,fontWeight:700,cursor:createForm.name.trim()?'pointer':'default',color:createForm.name.trim()?'#F7F6F2':'#A8A59E'}}>Create Course →</button></div></div></div>)}
     </div>
   );
 }

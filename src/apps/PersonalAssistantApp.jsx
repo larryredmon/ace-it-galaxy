@@ -196,7 +196,7 @@ function PASidebar({ isOpen, onClose, view, setView, onBack, user, openAuth, onL
             </div>
             <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 15, fontWeight: 800, color: "#1A1814" }}>Ace</span>
           </div>
-          <button onClick={onClose} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 5, width: 28, height: 28, cursor: "pointer", fontSize: 13, color: "#8C8880", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s" }}
+          <button aria-label="Close" onClick={onClose} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 5, width: 28, height: 28, cursor: "pointer", fontSize: 13, color: "#6B675F", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s" }}
             onMouseEnter={e => { e.currentTarget.style.borderColor = "#90C8F8"; e.currentTarget.style.color = PA_GLOW; }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = "#ECEAE4"; e.currentTarget.style.color = "#8C8880"; }}>✕</button>
         </div>
@@ -209,8 +209,8 @@ function PASidebar({ isOpen, onClose, view, setView, onBack, user, openAuth, onL
             <button onClick={() => setProfileOpen(o => !o)} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 8px", background: "none", border: "none", cursor: "pointer", borderRadius: 6 }}
               onMouseEnter={e => e.currentTarget.style.background = "#F1EFEA"}
               onMouseLeave={e => e.currentTarget.style.background = "none"}>
-              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#A8A59E" }}>Account</span>
-              <span style={{ fontSize: 9, color: "#A8A59E", transform: profileOpen ? "rotate(180deg)" : "rotate(0)", display: "inline-block", transition: "transform 0.22s" }}>▾</span>
+              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E" }}>Account</span>
+              <span style={{ fontSize: 9, color: "#7A766E", transform: profileOpen ? "rotate(180deg)" : "rotate(0)", display: "inline-block", transition: "transform 0.22s" }}>▾</span>
             </button>
             {profileOpen && (
               <div style={{ margin: "4px 0 8px", padding: "14px", background: "#F7F6F2", borderRadius: 10, border: "1px solid #D8ECFF" }}>
@@ -225,7 +225,7 @@ function PASidebar({ isOpen, onClose, view, setView, onBack, user, openAuth, onL
                         
                       </div>
                     </div>
-                    <button onClick={() => { onLogout(); onClose(); }} style={{ width: "100%", padding: "8px 0", borderRadius: 6, background: "transparent", border: "1px solid #D8ECFF", fontSize: 11, fontWeight: 600, cursor: "pointer", color: "#8C8880", transition: "all 0.15s" }}
+                    <button onClick={() => { onLogout(); onClose(); }} style={{ width: "100%", padding: "8px 0", borderRadius: 6, background: "transparent", border: "1px solid #D8ECFF", fontSize: 11, fontWeight: 600, cursor: "pointer", color: "#6B675F", transition: "all 0.15s" }}
                       onMouseEnter={e => { e.currentTarget.style.borderColor = "#E85D3F"; e.currentTarget.style.color = "#E85D3F"; }}
                       onMouseLeave={e => { e.currentTarget.style.borderColor = "#D8ECFF"; e.currentTarget.style.color = "#8C8880"; }}>Sign Out</button>
                   </>
@@ -235,7 +235,7 @@ function PASidebar({ isOpen, onClose, view, setView, onBack, user, openAuth, onL
                       <div style={{ width: 42, height: 42, borderRadius: "50%", background: "#ECEAE4", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 18 }}><Icon e="👤" /></div>
                       <div>
                         <div style={{ fontSize: 13, fontWeight: 700, color: "#1A1814" }}>Not signed in</div>
-                        <div style={{ fontSize: 11, color: "#8C8880" }}>Sign in to save your chats</div>
+                        <div style={{ fontSize: 11, color: "#6B675F" }}>Sign in to save your chats</div>
                       </div>
                     </div>
                     <div style={{ display: "flex", gap: 8 }}>
@@ -250,7 +250,7 @@ function PASidebar({ isOpen, onClose, view, setView, onBack, user, openAuth, onL
 
           {/* Nav */}
           <div style={{ marginBottom: 6 }}>
-            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#A8A59E", padding: "6px 8px 8px" }}>Navigation</div>
+            <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", padding: "6px 8px 8px" }}>Navigation</div>
             {navItems.map(n => navItem(n.icon, n.label, n.v))}
           </div>
 
@@ -259,8 +259,8 @@ function PASidebar({ isOpen, onClose, view, setView, onBack, user, openAuth, onL
             <button onClick={onBack} style={{ width: "100%", display: "flex", alignItems: "center", gap: 11, padding: "9px 12px", borderRadius: 8, border: "none", background: "transparent", cursor: "pointer", transition: "all 0.15s" }}
               onMouseEnter={e => e.currentTarget.style.background = "#F1EFEA"}
               onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-              <span style={{ fontSize: 13, color: "#A8A59E" }}>←</span>
-              <span style={{ fontSize: 13, fontWeight: 500, color: "#8C8880" }}>Back to Galaxy</span>
+              <span style={{ fontSize: 13, color: "#7A766E" }}>←</span>
+              <span style={{ fontSize: 13, fontWeight: 500, color: "#6B675F" }}>Back to Galaxy</span>
             </button>
           </div>
         </div>
@@ -564,8 +564,8 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
 
       {/* Quick start — suggested prompts */}
       <div style={{ marginBottom: 44 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#A8A59E", marginBottom: 14 }}>Quick Start</div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 14 }}>Quick Start</div>
+        <div className="aig-cols3" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
           {PA_SUGGESTED.map((s, i) => (
             <button key={i} onClick={() => { setView("chat"); setTimeout(() => sendMessage(s), 100); }}
               style={{ textAlign: "left", padding: "14px 16px", borderRadius: 12, border: `1.5px solid #D8ECFF`, background: "#F7F6F2", cursor: "pointer", fontSize: 13, color: "#1A2030", fontWeight: 500, lineHeight: 1.5, transition: "all 0.18s", fontFamily: "'DM Sans', sans-serif" }}
@@ -578,7 +578,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
       </div>
 
       {/* Dashboard cards */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14 }}>
+      <div className="aig-cols3" style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14 }}>
         {[
           { icon: null, title: "Start Chatting",    desc: "Ask me anything — concepts, study help, or just a question", action: () => setView("chat"),    color: PA_COLOR },
           { icon: null, title: "View Study Plan",   desc: "Your personalized weekly schedule and daily tasks",           action: () => setView("planner"), color: "#F0D080" },
@@ -640,7 +640,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
                 style={{ width: "100%", padding: "8px 12px 8px 32px", border: "1.5px solid #D8ECFF", borderRadius: 8, fontSize: 12, outline: "none", background: "#fff", fontFamily: "'DM Sans',sans-serif", color: "#1A1814", boxSizing: "border-box", transition: "border-color 0.15s" }}
                 onFocus={e => e.target.style.borderColor = PA_GLOW} onBlur={e => e.target.style.borderColor = "#D8ECFF"} />
               
-              {searchQuery && <button onClick={() => setSearchQuery("")} style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: 12, color: "#A8A59E", lineHeight: 1 }}>✕</button>}
+              {searchQuery && <button aria-label="Close" onClick={() => setSearchQuery("")} style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", fontSize: 12, color: "#7A766E", lineHeight: 1 }}>✕</button>}
             </div>
           </div>
 
@@ -650,7 +650,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
               if (!items.length) return null;
               return (
                 <div key={label}>
-                  <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: "#A8A59E", padding: "12px 6px 6px" }}>{label}</div>
+                  <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: "#7A766E", padding: "12px 6px 6px" }}>{label}</div>
                   {items.map(c => {
                     const isActive   = c.id === activeConvoId;
                     const isRenaming = renamingId === c.id;
@@ -666,9 +666,9 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
                         ) : (
                           <>
                             <div style={{ fontSize: 12, fontWeight: isActive ? 700 : 500, color: isActive ? "#1A1814" : "#1A2030", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: 3, paddingRight: 44 }}>
-                              {c.messages.length === 0 ? <span style={{ color: "#A8A59E", fontStyle: "italic" }}>New Chat</span> : c.title}
+                              {c.messages.length === 0 ? <span style={{ color: "#7A766E", fontStyle: "italic" }}>New Chat</span> : c.title}
                             </div>
-                            {preview && <div style={{ fontSize: 11, color: "#8C8880", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", paddingRight: 44 }}>{preview}</div>}
+                            {preview && <div style={{ fontSize: 11, color: "#6B675F", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", paddingRight: 44 }}>{preview}</div>}
                             {/* Action buttons — revealed on hover */}
                             <div className="pa-convo-actions" style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", display: "flex", gap: 3, opacity: isActive ? 1 : 0, transition: "opacity 0.15s" }}>
                               <button onClick={e => { e.stopPropagation(); setRenamingId(c.id); setRenameVal(c.title); }}
@@ -685,7 +685,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
               );
             })}
             {filtered.length === 0 && (
-              <div style={{ textAlign: "center", padding: "40px 16px", color: "#A8A59E" }}>
+              <div style={{ textAlign: "center", padding: "40px 16px", color: "#7A766E" }}>
                 <div style={{ fontSize: 28, marginBottom: 8 }}><Icon e="🔍" /></div>
                 <div style={{ fontSize: 12 }}>No chats match "{searchQuery}"</div>
               </div>
@@ -694,7 +694,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
 
           {/* Sidebar footer */}
           <div style={{ padding: "12px 14px", borderTop: "1px solid #ECEAE4", flexShrink: 0 }}>
-            <div style={{ fontSize: 11, color: "#A8A59E", textAlign: "center" }}>{conversations.length} conversation{conversations.length !== 1 ? "s" : ""}</div>
+            <div style={{ fontSize: 11, color: "#7A766E", textAlign: "center" }}>{conversations.length} conversation{conversations.length !== 1 ? "s" : ""}</div>
           </div>
         </div>
 
@@ -709,7 +709,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
               <div style={{ fontSize: 14, fontWeight: 700, color: "#1A1814", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {messages.length === 0 ? "New Chat" : activeConvo.title}
               </div>
-              {messages.length > 0 && <div style={{ fontSize: 11, color: "#A8A59E" }}>{messages.length} message{messages.length !== 1 ? "s" : ""}</div>}
+              {messages.length > 0 && <div style={{ fontSize: 11, color: "#7A766E" }}>{messages.length} message{messages.length !== 1 ? "s" : ""}</div>}
             </div>
             <button onClick={startNewChat}
               style={{ padding: "7px 14px", borderRadius: 8, border: `1px solid #D8ECFF`, background: "#F7F6F2", cursor: "pointer", fontSize: 12, fontWeight: 700, color: PA_GLOW, whiteSpace: "nowrap", flexShrink: 0, fontFamily: "'DM Sans',sans-serif", transition: "all 0.15s" }}
@@ -750,7 +750,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
                     {/* Date separator */}
                     {i === 0 || new Date(messages[i-1].ts).toDateString() !== new Date(m.ts).toDateString() ? (
                       <div style={{ textAlign: "center", margin: "20px 0 12px" }}>
-                        <span style={{ fontSize: 10, fontWeight: 600, color: "#A8A59E", background: "#F7F6F2", padding: "3px 10px", borderRadius: 10, letterSpacing: 1 }}>
+                        <span style={{ fontSize: 10, fontWeight: 600, color: "#7A766E", background: "#F7F6F2", padding: "3px 10px", borderRadius: 10, letterSpacing: 1 }}>
                           {new Date(m.ts).toLocaleDateString([], { weekday:"short", month:"short", day:"numeric" })}
                         </span>
                       </div>
@@ -785,7 +785,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
                         {m.role === "assistant" && (
                           <div style={{ marginTop: 5, display: "flex", gap: 6 }}>
                             <button onClick={() => { navigator.clipboard.writeText(m.content); }}
-                              style={{ padding: "3px 10px", borderRadius: 6, border: "1px solid #ECEAE4", background: "transparent", fontSize: 10, color: "#A8A59E", cursor: "pointer", fontFamily: "'DM Sans',sans-serif", transition: "all 0.15s" }}
+                              style={{ padding: "3px 10px", borderRadius: 6, border: "1px solid #ECEAE4", background: "transparent", fontSize: 10, color: "#7A766E", cursor: "pointer", fontFamily: "'DM Sans',sans-serif", transition: "all 0.15s" }}
                               onMouseEnter={e => { e.currentTarget.style.color = PA_GLOW; e.currentTarget.style.borderColor = PA_GLOW; }}
                               onMouseLeave={e => { e.currentTarget.style.color = "#A8A59E"; e.currentTarget.style.borderColor = "#ECEAE4"; }}>
                               Copy
@@ -824,7 +824,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
   const PlannerView = () => (
     <div style={{ maxWidth: 860, margin: "0 auto", padding: "40px 28px" }}>
       <div style={{ marginBottom: 32 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#A8A59E", marginBottom: 8 }}>This Week</div>
+        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 8 }}>This Week</div>
         <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 900, color: "#1A1814", marginBottom: 6 }}>Study Planner</h2>
         <p style={{ fontSize: 14, color: "#6F6B63" }}>Check off tasks, add new ones, and build your weekly rhythm.</p>
       </div>
@@ -853,7 +853,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
                     <span style={{ flex:1, fontSize: 12, color: day.done[ti] ? "#A8A59E" : "#1A2030", textDecoration: day.done[ti] ? "line-through" : "none", lineHeight: 1.5, cursor:"pointer" }} onClick={() => {
                       setPlanDays(ds => ds.map((d,i) => i===di ? {...d, done: d.done.map((v,j) => j===ti ? !v : v)} : d));
                     }}>{task}</span>
-                    <button onClick={() => setPlanDays(ds => ds.map((d,i) => i===di ? {...d, tasks: d.tasks.filter((_,j)=>j!==ti), done: d.done.filter((_,j)=>j!==ti)} : d))} style={{ background:"none", border:"none", fontSize:10, color:"#D8ECFF", cursor:"pointer", padding:2, lineHeight:1, flexShrink:0 }}
+                    <button aria-label="Close" onClick={() => setPlanDays(ds => ds.map((d,i) => i===di ? {...d, tasks: d.tasks.filter((_,j)=>j!==ti), done: d.done.filter((_,j)=>j!==ti)} : d))} style={{ background:"none", border:"none", fontSize:10, color:"#D8ECFF", cursor:"pointer", padding:2, lineHeight:1, flexShrink:0 }}
                       onMouseEnter={e=>e.currentTarget.style.color="#E85D3F"} onMouseLeave={e=>e.currentTarget.style.color="#D8ECFF"}>✕</button>
                   </div>
                 ))}
@@ -899,7 +899,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
     return (
       <div style={{ maxWidth: 680, margin: "0 auto", padding: "40px 28px" }}>
         <div style={{ marginBottom: 32 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#A8A59E", marginBottom: 8 }}>Tracking</div>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 8 }}>Tracking</div>
           <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 900, color: "#1A1814", marginBottom: 6 }}>My Goals</h2>
           <p style={{ fontSize: 14, color: "#6F6B63" }}>{goals.filter(g => !g.done).length} active · {goals.filter(g => g.done).length} completed</p>
         </div>
@@ -939,14 +939,14 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
                       <option value="medium">Medium</option>
                       <option value="low">Low</option>
                     </select>
-                    <button onClick={() => setGoals(gs => gs.filter(x => x.id!==g.id))} style={{ background:"none", border:"none", cursor:"pointer", fontSize:12, color:"#D8ECFF", padding:4 }}
+                    <button aria-label="Close" onClick={() => setGoals(gs => gs.filter(x => x.id!==g.id))} style={{ background:"none", border:"none", cursor:"pointer", fontSize:12, color:"#D8ECFF", padding:4 }}
                       onMouseEnter={e=>e.currentTarget.style.color="#E85D3F"} onMouseLeave={e=>e.currentTarget.style.color="#D8ECFF"}>✕</button>
                   </div>
                 ))}
               </div>
             );
           })}
-          {goals.length === 0 && <div style={{ textAlign:"center", padding:"60px 0", color:"#A8A59E" }}><div style={{ fontSize:40, marginBottom:12 }}><Icon e="🎯" /></div><div style={{ fontSize:14 }}>Add your first goal above</div></div>}
+          {goals.length === 0 && <div style={{ textAlign:"center", padding:"60px 0", color:"#7A766E" }}><div style={{ fontSize:40, marginBottom:12 }}><Icon e="🎯" /></div><div style={{ fontSize:14 }}>Add your first goal above</div></div>}
         </div>
       </div>
     );
@@ -956,7 +956,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
   const ProgressView = () => (
     <div style={{ maxWidth: 860, margin: "0 auto", padding: "40px 28px" }}>
       <div style={{ marginBottom: 32 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#A8A59E", marginBottom: 8 }}>Overview</div>
+        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 8 }}>Overview</div>
         <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 900, color: "#1A1814" }}>My Progress</h2>
       </div>
       {/* Stats */}
@@ -970,7 +970,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
           <div key={label} style={{ background: "#fff", border: "1.5px solid #ECEAE4", borderRadius: 14, padding: "20px 18px", textAlign: "center" }}>
             <div style={{ fontSize: 24, marginBottom: 8 }}>{icon}</div>
             <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 900, color: "#1A1814", marginBottom: 4 }}>{val}</div>
-            <div style={{ fontSize: 11, color: "#A8A59E", fontWeight: 600, letterSpacing: 1, textTransform: "uppercase" }}>{label}</div>
+            <div style={{ fontSize: 11, color: "#7A766E", fontWeight: 600, letterSpacing: 1, textTransform: "uppercase" }}>{label}</div>
           </div>
         ))}
       </div>
@@ -985,7 +985,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
                 <div style={{ width: "100%", height: 64, background: "#F7F6F2", borderRadius: 8, overflow: "hidden", display: "flex", alignItems: "flex-end" }}>
                   <div style={{ width: "100%", height: `${pct * 100}%`, background: pct === 1 ? "#2BAE7E" : `linear-gradient(180deg, ${PA_COLOR}, ${PA_GLOW})`, borderRadius: 6, transition: "height 0.5s ease", minHeight: pct > 0 ? 8 : 0 }} />
                 </div>
-                <div style={{ fontSize: 10, color: "#A8A59E", fontWeight: 600 }}>{d.day.slice(0, 3)}</div>
+                <div style={{ fontSize: 10, color: "#7A766E", fontWeight: 600 }}>{d.day.slice(0, 3)}</div>
               </div>
             );
           })}
@@ -1016,7 +1016,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
     );
     const Section = ({ title, children }) => (
       <div style={{ background:"#fff", border:"1.5px solid #ECEAE4", borderRadius:14, padding:"18px 20px" }}>
-        <div style={{ fontSize:11, fontWeight:700, color:"#A8A59E", marginBottom:12, letterSpacing:1.5, textTransform:"uppercase" }}>{title}</div>
+        <div style={{ fontSize:11, fontWeight:700, color:"#7A766E", marginBottom:12, letterSpacing:1.5, textTransform:"uppercase" }}>{title}</div>
         {children}
       </div>
     );
@@ -1024,7 +1024,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
     return (
       <div style={{ maxWidth:820, margin:"0 auto", padding:"40px 28px" }}>
         <div style={{ marginBottom:28 }}>
-          <div style={{ fontSize:11, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:"#A8A59E", marginBottom:8 }}>Personalization</div>
+          <div style={{ fontSize:11, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:"#7A766E", marginBottom:8 }}>Personalization</div>
           <h2 style={{ fontFamily:"'Playfair Display', serif", fontSize:28, fontWeight:900, color:"#1A1814", marginBottom:6 }}>My Avatar</h2>
           <p style={{ fontSize:14, color:"#6F6B63" }}>Build your look. Appears on your AI assistant button across the entire platform.</p>
         </div>
@@ -1044,7 +1044,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
               {avatarSaved ? "✓ Saved!" : "Save Avatar"}
             </button>
             {avatar?.skinColor && <button onClick={() => { setDraftAvatar({...AV_DEFAULT}); setAvatar(null); }}
-              style={{ width:"100%", padding:"8px 0", borderRadius:10, border:"1px solid #ECEAE4", background:"transparent", color:"#A8A59E", fontSize:12, cursor:"pointer", marginTop:8, fontFamily:"'DM Sans',sans-serif" }}>
+              style={{ width:"100%", padding:"8px 0", borderRadius:10, border:"1px solid #ECEAE4", background:"transparent", color:"#7A766E", fontSize:12, cursor:"pointer", marginTop:8, fontFamily:"'DM Sans',sans-serif" }}>
               Reset
             </button>}
           </div>
@@ -1059,11 +1059,11 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
             </Section>
 
             <Section title="Hair Style">
-              <div style={{ fontSize:11, fontWeight:600, color:"#A8A59E", marginBottom:8, letterSpacing:1 }}>FRONT</div>
+              <div style={{ fontSize:11, fontWeight:600, color:"#7A766E", marginBottom:8, letterSpacing:1 }}>FRONT</div>
               <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:14 }}>
                 {AV_FRONT_HAIR.map(h => <Chip key={h.id} item={h} current={draftAvatar.hair} onChange={v=>setDraftAvatar(a=>({...a,hair:v}))} />)}
               </div>
-              <div style={{ fontSize:11, fontWeight:600, color:"#A8A59E", marginBottom:8, letterSpacing:1 }}>LONG / BACK</div>
+              <div style={{ fontSize:11, fontWeight:600, color:"#7A766E", marginBottom:8, letterSpacing:1 }}>LONG / BACK</div>
               <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
                 {AV_REAR_HAIR.map(h => <Chip key={h.id} item={h} current={draftAvatar.rearHair} onChange={v=>setDraftAvatar(a=>({...a,rearHair:v}))} />)}
               </div>
@@ -1105,7 +1105,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
               <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:14 }}>
                 {AV_CLOTHES.map(cl => <Chip key={cl.id} item={cl} current={draftAvatar.clothes} onChange={v=>setDraftAvatar(a=>({...a,clothes:v}))} />)}
               </div>
-              <div style={{ fontSize:11, fontWeight:600, color:"#A8A59E", marginBottom:10, letterSpacing:1 }}>COLOR</div>
+              <div style={{ fontSize:11, fontWeight:600, color:"#7A766E", marginBottom:10, letterSpacing:1 }}>COLOR</div>
               <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
                 {AV_CLOTHES_COLORS.map(c => <ColorSwatch key={c.id} item={c} current={draftAvatar.clothesColor} onChange={v=>setDraftAvatar(a=>({...a,clothesColor:v}))} />)}
               </div>
@@ -1121,7 +1121,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
   const PrefsView = () => (
     <div style={{ maxWidth: 620, margin: "0 auto", padding: "40px 28px" }}>
       <div style={{ marginBottom: 32 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#A8A59E", marginBottom: 8 }}>Configuration</div>
+        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 8 }}>Configuration</div>
         <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 900, color: "#1A1814", marginBottom: 6 }}>Preferences</h2>
         <p style={{ fontSize: 14, color: "#6F6B63" }}>Control how the assistant behaves and appears across Ace It.</p>
       </div>
@@ -1157,7 +1157,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
           <div style={{ fontSize:14, fontWeight:700, color:"#1A1814", marginBottom:3 }}>{avatar?.skinColor ? "Edit My Avatar" : "Create My Avatar"}</div>
           <div style={{ fontSize:12, color:"#6F6B63" }}>{avatar?.skinColor ? "Your avatar appears next to your messages and on your profile" : "Build your personal avatar — it appears next to your messages"}</div>
         </div>
-        <span style={{ fontSize:16, color:"#A8A59E" }}>→</span>
+        <span style={{ fontSize:16, color:"#7A766E" }}>→</span>
       </div>
 
       {/* Assistant personality */}
@@ -1219,15 +1219,15 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
       {/* Top nav */}
       <nav className="pa-nav" style={{ background: "#fff", borderBottom: "1px solid #ECEAE4", position: "sticky", top: 0, zIndex: 100, height: 64, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 28px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <button onClick={() => setSidebarOpen(true)} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 8, padding: "7px 12px", cursor: "pointer", color: "#6F6B63", fontSize: 16, transition: "all 0.15s", lineHeight: 1 }}
+          <button aria-label="Open menu" onClick={()=>setSidebarOpen(true)} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 8, padding: "7px 12px", cursor: "pointer", color: "#6F6B63", fontSize: 16, transition: "all 0.15s", lineHeight: 1 }}
             onMouseEnter={e => { e.currentTarget.style.borderColor = PA_GLOW; e.currentTarget.style.color = PA_GLOW; }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = "#ECEAE4"; e.currentTarget.style.color = "#6F6B63"; }}><Icon e="☰" /></button>
-          <button onClick={onBack} style={{background:"none",border:"1px solid #D8ECFF",borderRadius:7,padding:"5px 12px",fontSize:12,fontWeight:600,cursor:"pointer",color:"#8C8880",whiteSpace:"nowrap"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=PA_GLOW;e.currentTarget.style.color=PA_GLOW;}} onMouseLeave={e=>{e.currentTarget.style.borderColor="#D8ECFF";e.currentTarget.style.color="#8C8880";}}>← Galaxy</button>
+          <button aria-label="Back to Galaxy" onClick={onBack} style={{background:"none",border:"1px solid #D8ECFF",borderRadius:7,padding:"5px 12px",fontSize:12,fontWeight:600,cursor:"pointer",color:"#6B675F",whiteSpace:"nowrap"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=PA_GLOW;e.currentTarget.style.color=PA_GLOW;}} onMouseLeave={e=>{e.currentTarget.style.borderColor="#D8ECFF";e.currentTarget.style.color="#8C8880";}}>←<span className="aig-hide-sm"> Galaxy</span></button>
           <div style={{ width: 1, height: 20, background: "#ECEAE4" }} />
           <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
             <div style={{ width: 32, height: 32, borderRadius: 9, background: `linear-gradient(135deg, ${PA_GLOW}, ${PA_COLOR})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}><AceHead size={32} /></div>
             <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 17, fontWeight: 800, color: "#1A1814" }}>
-              <span style={{ color: PA_GLOW }}>Ace</span> · Personal Assistant
+              <span style={{ color: PA_GLOW }}>Ace</span><span className="aig-hide-sm"> · Personal Assistant</span>
             </span>
           </div>
         </div>
