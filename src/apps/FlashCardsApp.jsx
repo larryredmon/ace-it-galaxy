@@ -790,6 +790,22 @@ function FCCreateDeck({ onBack, onSave, onSaveDraft, userFolders = [], setUserFo
   const [qbImages, setQbImages]         = useState([]); // [{base64, name, preview}]
   const qbFileInputRef = useRef(null);
   const qbImageInputRef = useRef(null);
+  const qbPdfInputRef = useRef(null);
+  const [qbPdf, setQbPdf] = useState(null); // { name, pages, readPages, truncated } | { loading, step }
+  const handleQbPdf = async (file) => {
+    if (!file) return;
+    setQbError("");
+    setQbPdf({ loading: true, name: file.name, step: "Opening PDF…" });
+    try {
+      const { pdfToText } = await import("../pdfText.js");
+      const r = await pdfToText(file, { maxChars: 40000, onProgress: (i, n) => setQbPdf({ loading: true, name: file.name, step: `Reading page ${i} of ${n}…` }) });
+      setQbText(t => (t.trim() ? t.trim() + "\n\n" : "") + r.text);
+      setQbPdf({ name: file.name, pages: r.pages, readPages: r.readPages, truncated: r.truncated });
+    } catch (e) {
+      setQbPdf(null);
+      setQbError(e.message || "Couldn't read that PDF.");
+    }
+  };
   // Manual / post-AI highlight editor
   const [pendingTerm, setPendingTerm]   = useState("");
   const [pendingDef, setPendingDef]     = useState("");
@@ -1275,8 +1291,8 @@ Rules:
                 
                 <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, color: "#D4A830", textTransform: "uppercase" }}>Quick Build Mode</span>
               </div>
-              <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 800, color: "#1A1814", marginBottom: 6 }}>Paste Text → Instant Cards</h3>
-              <p style={{ fontSize: 14, color: "#6B675F", lineHeight: 1.6 }}>Paste any study material and choose how to build your deck.</p>
+              <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 800, color: "#1A1814", marginBottom: 6 }}>Notes or PDF → Instant Cards</h3>
+              <p style={{ fontSize: 14, color: "#6B675F", lineHeight: 1.6 }}>Paste your study material or upload a PDF, then choose how to build your deck.</p>
             </div>
 
             {/* MODE SELECTOR */}
@@ -1311,8 +1327,36 @@ Rules:
                         {qbText.length > 0 && <span style={{ marginLeft:"auto", fontSize:11, color:"#6B675F" }}>{qbText.split(/\s+/).filter(Boolean).length} words</span>}
                       </div>
                       <textarea value={qbText} onChange={e => setQbText(e.target.value)}
-                        placeholder={"Paste your lecture notes, textbook chapter, study guide, or any text here…\n\nAI will read and understand the full context — just like asking Claude to make flashcards for you."}
+                        placeholder={"Paste your lecture notes, textbook chapter, study guide, or any text here, or upload a PDF below.\n\nAI reads the full context and turns it into flash cards."}
                         style={{ width:"100%", minHeight:180, padding:"16px", fontSize:14, color:"#3A3830", fontFamily:"'DM Sans',sans-serif", border:"none", outline:"none", resize:"vertical", lineHeight:1.7, background:"transparent", boxSizing:"border-box" }} />
+                    </div>
+
+                    {/* PDF upload */}
+                    <input ref={qbPdfInputRef} type="file" accept="application/pdf,.pdf" style={{ display:"none" }}
+                      onChange={e => { const f = e.target.files?.[0]; e.target.value = ""; handleQbPdf(f); }} />
+                    <div style={{ marginBottom:16 }}>
+                      <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8 }}>
+                        <span style={{ fontSize:11, fontWeight:700, letterSpacing:1.5, color:"#7A766E", textTransform:"uppercase" }}>PDF</span>
+                        <span style={{ fontSize:11, color:"#C8C5BE" }}>(optional)</span>
+                      </div>
+                      <div onClick={() => { if (!qbPdf?.loading) qbPdfInputRef.current?.click(); }}
+                        onDragOver={e => { e.preventDefault(); e.currentTarget.style.borderColor = "#F5C842"; }}
+                        onDragLeave={e => { e.currentTarget.style.borderColor = "#D8D5CE"; }}
+                        onDrop={e => { e.preventDefault(); e.currentTarget.style.borderColor = "#D8D5CE"; const f = e.dataTransfer.files?.[0]; if (f) handleQbPdf(f); }}
+                        role="button" tabIndex={0} aria-label="Upload a PDF"
+                        onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); qbPdfInputRef.current?.click(); } }}
+                        style={{ display:"flex", alignItems:"center", gap:12, padding:"14px 16px", borderRadius:10, border:"2px dashed #D8D5CE", cursor: qbPdf?.loading ? "default" : "pointer", background:"#fff", transition:"border-color 0.15s", textAlign:"left" }}>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8900A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+                        <div style={{ flex:1, minWidth:0 }}>
+                          {qbPdf?.loading ? (
+                            <><div style={{ fontSize:13, fontWeight:700, color:"#1A1814", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{qbPdf.name}</div><div style={{ fontSize:12, color:"#6B675F" }}>{qbPdf.step}</div></>
+                          ) : qbPdf ? (
+                            <><div style={{ fontSize:13, fontWeight:700, color:"#1A1814", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>✓ {qbPdf.name}</div><div style={{ fontSize:12, color:"#6B675F" }}>Text from {qbPdf.readPages} page{qbPdf.readPages!==1?"s":""} added above{qbPdf.truncated ? ` (first part of a ${qbPdf.pages}-page PDF; upload one chapter at a time for best results)` : ""}. Add another PDF any time.</div></>
+                          ) : (
+                            <><div style={{ fontSize:13, fontWeight:700, color:"#1A1814" }}>Upload a PDF</div><div style={{ fontSize:12, color:"#6B675F" }}>Lecture slides, a textbook chapter or a study guide. Click or drop it here.</div></>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
                     {/* Image upload area */}
