@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
+import { AppTopBar, AppHero, HeroButton } from "../appChrome";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
@@ -379,73 +380,23 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
       </div>
 
       {/* ── NAV ── */}
-      <nav style={{ background:"#fff",borderBottom:`1px solid ${NL}66`,position:"sticky",top:0,zIndex:100,height:62,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 20px" }}>
-        <div style={{ display:"flex",alignItems:"center",gap:10 }}>
-          <button aria-label="Open menu" onClick={()=>setSidebarOpen(true)} style={{ background:"none",border:`1px solid ${NL}`,borderRadius:7,width:36,height:36,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:4,transition:"all 0.18s" }}
-            onMouseEnter={e=>{e.currentTarget.style.borderColor=NC;}}
-            onMouseLeave={e=>{e.currentTarget.style.borderColor=NL;}}>
-            <div style={{ width:14,height:1.5,background:NC,borderRadius:1 }} />
-            <div style={{ width:10,height:1.5,background:"#B8A06A",borderRadius:1 }} />
-            <div style={{ width:14,height:1.5,background:NC,borderRadius:1 }} />
-          </button>
-          <button aria-label="Back to Galaxy" onClick={onBack} style={{ background:"none",border:`1px solid ${NL}`,borderRadius:7,padding:"6px 14px",fontSize:12,fontWeight:600,cursor:"pointer",color:"#8C7A4A",transition:"all 0.18s",whiteSpace:"nowrap",flexShrink:0 }}
-            onMouseEnter={e=>{e.currentTarget.style.borderColor=NC;e.currentTarget.style.color=NC;}}
-            onMouseLeave={e=>{e.currentTarget.style.borderColor=NL;e.currentTarget.style.color="#8C7A4A";}}>←<span className="aig-hide-sm"> Galaxy</span></button>
-          <div style={{ width:1,height:20,background:NL,flexShrink:0 }} />
-          <div style={{ display:"flex",alignItems:"center",gap:9 }}>
-            <div style={{ width:32,height:32,borderRadius:9,background:`linear-gradient(135deg,${NC},${ND})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16 }}><Icon e="📝" /></div>
-            <span style={{ fontFamily:"'Playfair Display',serif",fontSize:18,fontWeight:800,color:"#1A1814" }}>
-              <span className="aig-hide-sm" style={{ color: NC }}>Ace It</span> Notes
-            </span>
-          </div>
-        </div>
-        <div className="notes-nav-tabs" style={{ display:"flex",gap:6 }}>
-          {[[null,"home","Notes"],[null,"upload","AI Upload"],[null,"folders","Folders"]].map(([icon,v,label])=>(
-            <button key={v} onClick={()=>setView(v)}
-              style={{ padding:"7px 14px",borderRadius:8,border:"none",fontSize:13,fontWeight:600,cursor:"pointer",transition:"all 0.18s",background:view===v?v==="upload"?"#4F6EF7":NC:"transparent",color:view===v?"#fff":"#8C7A4A" }}
-              onKeyDown={e=>{if(e.key===" ")e.preventDefault();}}>
-              {icon} {label}
-            </button>
-          ))}
-        </div>
-        <div style={{ display:"flex",alignItems:"center",gap:10 }}>
-          <button onClick={()=>newNote()} style={{ background:NC,border:"none",borderRadius:8,padding:"8px 16px",fontSize:13,fontWeight:700,cursor:"pointer",color:"#fff",boxShadow:`0 4px 16px ${NC}44` }}>
-            + New Note
-          </button>
-          {user ? (
-            <div onClick={()=>setSidebarOpen(true)} style={{ width:32,height:32,borderRadius:"50%",background:`linear-gradient(135deg,${NC},${ND})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:800,color:"#fff",cursor:"pointer" }}>{user.name?.[0]||"U"}</div>
-          ) : (
-            <button onClick={()=>openAuth("signup")} style={{ background:"none",border:`1px solid ${NL}`,borderRadius:8,padding:"7px 14px",fontSize:12,fontWeight:600,cursor:"pointer",color:"#8C7A4A" }}>Sign In</button>
-          )}
-        </div>
-      </nav>
+      <AppTopBar name="Notes" accent={NC} mark={<Icon e="📝" />}
+        onMenu={()=>setSidebarOpen(true)} onBack={onBack} onHome={()=>setView("home")}
+        tabs={[["home","Notes"],["upload","AI Upload"],["folders","Folders"]].map(([v,label])=>({ label, active: view===v, onClick: ()=>setView(v) }))}
+        right={<button onClick={()=>newNote()} style={{ height:32, padding:"0 14px", borderRadius:980, border:"none", background:NC, color:"#1D1D1F", fontSize:13, fontWeight:600, cursor:"pointer", whiteSpace:"nowrap" }}>+ New note</button>}
+        user={user} openAuth={openAuth} onAvatar={()=>setSidebarOpen(true)} />
 
       {/* ── HOME ── */}
       {view==="home" && (
         <div>
-          <div style={{ background:"#1A1814",padding:"64px 24px 48px",textAlign:"center",position:"relative",overflow:"hidden" }}>
-            <div style={{ position:"absolute",inset:0,opacity:0.05,backgroundImage:`radial-gradient(circle at 20% 50%, ${NC} 0%, transparent 50%), radial-gradient(circle at 80% 20%, ${NC} 0%, transparent 40%)` }}/>
-            <div style={{ position:"relative",zIndex:1 }}>
-              <div style={{ display:"inline-flex",alignItems:"center",gap:8,background:"rgba(212,168,48,0.15)",border:"1px solid rgba(212,168,48,0.3)",borderRadius:20,padding:"5px 16px",fontSize:11,fontWeight:700,letterSpacing:2,textTransform:"uppercase",color:NC,marginBottom:20 }}>ACE IT NOTES</div>
-              <h1 style={{ fontFamily:"'Playfair Display',serif",fontSize:"clamp(32px,5vw,52px)",fontWeight:900,color:"#F7F6F2",lineHeight:1.1,marginBottom:16,letterSpacing:-1 }}>
-                <span className="aig-hide-sm" style={{ color: NC }}>Ace It</span> Notes
-              </h1>
-              <p style={{ fontSize:15,color:"#9A9690",maxWidth:480,margin:"0 auto 32px",lineHeight:1.7 }}>Write, record, and organize your ideas. Upload any material and AI turns it into structured study notes.</p>
-              <div style={{ display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap" }}>
-                <button onClick={()=>newNote()} style={{ background:NC,border:"none",borderRadius:9,padding:"12px 28px",fontSize:14,fontWeight:700,cursor:"pointer",color:"#1A1814" }}>New Note</button>
-                <button onClick={()=>setView("upload")} style={{ background:"none",border:"1px solid rgba(255,255,255,0.2)",borderRadius:9,padding:"12px 28px",fontSize:14,fontWeight:600,cursor:"pointer",color:"#F7F6F2" }}>AI Upload</button>
-                {notes.length>0&&<button onClick={()=>setView("library")} style={{ background:"none",border:"1px solid rgba(255,255,255,0.2)",borderRadius:9,padding:"12px 28px",fontSize:14,fontWeight:600,cursor:"pointer",color:"#F7F6F2" }}>Browse All Notes</button>}
-              </div>
-            </div>
-          </div>
-          <div className="aig-stats" style={{ background:"#222",borderBottom:"1px solid #333",display:"grid",gridTemplateColumns:"repeat(4,1fr)" }}>
-            {[["Notes",notes.length],["Folders",folders.length],["AI Generated",notes.filter(n=>n.aiGenerated).length],["Words",notes.reduce((a,n)=>a+(n.wordCount||0),0).toLocaleString()]].map(([label,val])=>(
-              <div key={label} style={{ padding:"18px 24px",textAlign:"center",borderRight:"1px solid #333" }}>
-                <div style={{ fontFamily:"'Playfair Display',serif",fontSize:26,fontWeight:900,color:"#F7F6F2" }}>{val}</div>
-                <div style={{ fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:"uppercase",color:"#6B6860",marginTop:2 }}>{label}</div>
-              </div>
-            ))}
-          </div>
+          <AppHero accent={NC} accentText="Ace It" accentFirst title="Notes"
+            subtitle="Write, record, and organize your ideas. Upload any material and AI turns it into structured study notes."
+            actions={<>
+              <HeroButton accent={NC} onClick={()=>newNote()}>New note</HeroButton>
+              <HeroButton accent={NC} variant="secondary" onClick={()=>setView("upload")}>AI upload</HeroButton>
+              {notes.length>0&&<HeroButton accent={NC} variant="secondary" onClick={()=>setView("library")}>Browse all notes</HeroButton>}
+            </>}
+            stats={[{value:notes.length,label:"Notes"},{value:folders.length,label:"Folders"},{value:notes.filter(n=>n.aiGenerated).length,label:"AI generated"},{value:notes.reduce((a,n)=>a+(n.wordCount||0),0).toLocaleString(),label:"Words"}]} />
           <div className="notes-main" style={{ maxWidth:980,margin:"0 auto",padding:"36px 24px",animation:"notes-fade 0.4s ease both" }}>
           <div style={{ position:"relative",marginBottom:20 }}>
             

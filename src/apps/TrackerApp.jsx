@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
+import { AppTopBar } from "../appChrome";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
@@ -96,26 +97,14 @@ function TrackerApp({ onBack, user, openAuth }) {
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
     <style>{`*{box-sizing:border-box}::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:${TRL};border-radius:3px}@keyframes tr-fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}.tr-task:hover{background:#F1EFEA!important}.tr-task{transition:background 0.15s}@media(max-width:768px){.tr-nav{padding:0 12px!important}.tr-main{padding:16px 12px 60px!important}.tr-tabs button{padding:6px 8px!important;font-size:11px!important}}`}</style>
 
-    <nav className="tr-nav" style={{background:"#fff",borderBottom:`1px solid ${TRL}66`,position:"sticky",top:0,zIndex:100,height:58,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 18px",gap:8}}>
-      <div style={{display:"flex",alignItems:"center",gap:8,flexShrink:0}}>
-        <button aria-label="Open menu" onClick={() => setMenuOpen(o => !o)} style={{background:"none",border:`1px solid ${TRL}`,borderRadius:7,width:32,height:32,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:4,flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.borderColor=TR} onMouseLeave={e=>e.currentTarget.style.borderColor=TRL}>
-          <div style={{width:13,height:1.5,background:"#5A5752",borderRadius:1}}/><div style={{width:9,height:1.5,background:"#5A5752",borderRadius:1,alignSelf:"flex-start",marginLeft:2}}/><div style={{width:13,height:1.5,background:"#5A5752",borderRadius:1}}/>
-        </button>
-        <button aria-label="Back to Galaxy" onClick={onBack} style={{background:"none",border:`1px solid ${TRL}`,borderRadius:7,padding:"5px 11px",fontSize:12,fontWeight:600,cursor:"pointer",color:"#5A5752",whiteSpace:"nowrap"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=TR;e.currentTarget.style.color=TR;}} onMouseLeave={e=>{e.currentTarget.style.borderColor=TRL;e.currentTarget.style.color="#5A5752";}}>←<span className="aig-hide-sm"> Galaxy</span></button>
-        <div style={{width:1,height:16,background:TRL}}/>
-        <div style={{display:"flex",alignItems:"center",gap:7}}><div style={{width:28,height:28,borderRadius:7,background:`linear-gradient(135deg,${TR},${TRD})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14}}>◷</div><span className="aig-hide-sm" style={{fontFamily:"'Playfair Display',serif",fontSize:15,fontWeight:800,color:"#1A1814"}}><span style={{ color: TR }}>Ace It</span> Tracker</span></div>
-      </div>
-      <div className="tr-tabs" style={{display:"flex",background:"#F1EFEA",borderRadius:9,padding:3,gap:2,overflowX:"auto",flexShrink:1}}>
-        {[[null,"today","Today"],[null,"todo","All"],[null,"calendar","Calendar"],[null,"progress","Progress"]].map(([icon,t,label])=>(
-          <button key={t} onClick={()=>setTab(t)} style={{padding:"6px 12px",borderRadius:7,border:"none",fontSize:12,fontWeight:700,cursor:"pointer",background:tab===t?TR:"transparent",color:tab===t?"#fff":"#5A5752",whiteSpace:"nowrap"}}>{icon} {label}</button>
-        ))}
-      </div>
-      <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
-        <button onClick={()=>setShowAIImport(true)} style={{padding:"6px 11px",borderRadius:8,border:`1.5px solid ${TRL}`,background:"#F1EFEA",fontSize:12,fontWeight:700,cursor:"pointer",color:TRD,whiteSpace:"nowrap"}} onMouseEnter={e=>{e.currentTarget.style.background=TR;e.currentTarget.style.color="#fff";}} onMouseLeave={e=>{e.currentTarget.style.background="#F1EFEA";e.currentTarget.style.color=TRD;}}>AI</button>
-        <button onClick={()=>setShowAddForm(o=>!o)} style={{padding:"6px 13px",borderRadius:8,border:"none",background:TR,fontSize:12,fontWeight:700,cursor:"pointer",color:"#fff",whiteSpace:"nowrap"}}>+ Task</button>
-        {user&&<div style={{width:28,height:28,borderRadius:"50%",background:`linear-gradient(135deg,${TR},${TRD})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:800,color:"#fff"}}>{user.name?.[0]||"U"}</div>}
-      </div>
-    </nav>
+    <AppTopBar name="Tracker" accent={TR} mark="◷"
+      onMenu={() => setMenuOpen(o => !o)} onBack={onBack} onHome={() => setTab("today")}
+      tabs={[["today","Today"],["todo","All"],["calendar","Calendar"],["progress","Progress"]].map(([t,label])=>({ label, active: tab===t, onClick: ()=>setTab(t) }))}
+      right={<>
+        <button onClick={()=>setShowAIImport(true)} aria-label="Import tasks with AI" style={{height:32,padding:"0 12px",borderRadius:980,border:"none",background:"rgba(0,0,0,0.05)",fontSize:13,fontWeight:600,cursor:"pointer",color:TRD,whiteSpace:"nowrap"}}>AI import</button>
+        <button onClick={()=>setShowAddForm(o=>!o)} style={{height:32,padding:"0 14px",borderRadius:980,border:"none",background:TR,fontSize:13,fontWeight:600,cursor:"pointer",color:"#fff",whiteSpace:"nowrap"}}>+ Task</button>
+      </>}
+      user={user} openAuth={openAuth} />
 
     {menuOpen&&<div onClick={()=>setMenuOpen(false)} style={{position:"fixed",inset:0,zIndex:150,background:"rgba(0,0,0,0.3)",backdropFilter:"blur(4px)"}}/>}
     <div style={{position:"fixed",left:0,top:0,bottom:0,width:248,zIndex:151,background:"#fff",borderRight:`1px solid ${TRL}`,transform:menuOpen?"translateX(0)":"translateX(-100%)",transition:"transform 0.3s cubic-bezier(0.16,1,0.3,1)",padding:"18px 12px",overflowY:"auto"}}>

@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
+import { AppTopBar, AppHero, HeroButton } from "../appChrome";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
@@ -502,22 +503,19 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
         </div>
       </div>
 
-      <nav style={{position:'sticky',top:0,zIndex:100,height:56,background:'#fff',borderBottom:'1px solid #ECEAE4',display:'flex',alignItems:'center',padding:'0 16px',gap:10,flexShrink:0}}>
-        <button aria-label="Open menu" onClick={()=>setChMenuOpen(o=>!o)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,width:34,height:34,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4,flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.borderColor=active.color} onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>
-          <div style={{width:13,height:1.5,background:'#6B6860',borderRadius:1}}/><div style={{width:9,height:1.5,background:'#6B6860',borderRadius:1,alignSelf:'flex-start',marginLeft:2}}/><div style={{width:13,height:1.5,background:'#6B6860',borderRadius:1}}/>
-        </button>
-        <button aria-label="Back to Galaxy" onClick={onBack} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,padding:'5px 12px',fontSize:12,cursor:'pointer',color:'#6B675F',whiteSpace:'nowrap'}}>←<span className="aig-hide-sm"> Galaxy</span></button>
-        <div style={{width:1,height:16,background:'#ECEAE4',flexShrink:0}}/>
-        <span style={{fontSize:13,fontWeight:600,color:'#6B675F',cursor:'pointer',whiteSpace:'nowrap'}} onClick={()=>{setView('home');setActive(null);setActiveFolderId(null);}}>Course Hub</span>
-        <span style={{color:'#C8C4BE',fontSize:12}}>›</span>
-        <span style={{fontSize:13,fontWeight:700,color:'#1A1814',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{active.name}</span>
-        {activeFolderId&&getFolderPath(active.folders||[],activeFolderId).map((folder,idx,arr)=>(
-          <span key={folder.id} style={{display:'flex',alignItems:'center',gap:6}}>
-            <span style={{color:'#C8C4BE',fontSize:12}}>›</span>
-            <span onClick={()=>setActiveFolderId(folder.id)} style={{fontSize:13,fontWeight:idx===arr.length-1?700:500,color:idx===arr.length-1?active.color:'#6B675F',cursor:'pointer',whiteSpace:'nowrap'}}>{folder.name}</span>
-          </span>
-        ))}
-      </nav>
+      <AppTopBar name="Course Hub" accent={CH} mark="◎"
+        onMenu={()=>setChMenuOpen(o=>!o)} onBack={onBack} user={user} openAuth={openAuth}
+        titleNode={<>
+          <span style={{fontWeight:500,color:'#6E6E73',cursor:'pointer',whiteSpace:'nowrap'}} onClick={()=>{setView('home');setActive(null);setActiveFolderId(null);}}>Course Hub</span>
+          <span style={{color:'#C7C7CC'}}>›</span>
+          <span style={{fontWeight:600,color:'#1D1D1F',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',cursor:activeFolderId?'pointer':'default'}} onClick={()=>setActiveFolderId(null)}>{active.name}</span>
+          {activeFolderId&&getFolderPath(active.folders||[],activeFolderId).map((folder,idx,arr)=>(
+            <span key={folder.id} style={{display:'flex',alignItems:'center',gap:6}}>
+              <span style={{color:'#C7C7CC'}}>›</span>
+              <span onClick={()=>setActiveFolderId(folder.id)} style={{fontWeight:idx===arr.length-1?600:500,color:idx===arr.length-1?'#1D1D1F':'#6E6E73',cursor:'pointer',whiteSpace:'nowrap'}}>{folder.name}</span>
+            </span>
+          ))}
+        </>} />
 
       {showAddDoc&&(
         <div style={{position:'fixed',inset:0,zIndex:300,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(0,0,0,0.55)',backdropFilter:'blur(10px)'}} onClick={resetAddModal}>
@@ -994,40 +992,16 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
           </button>
         </div>
       </div>
-      <nav style={{position:'sticky',top:0,zIndex:100,height:56,background:'#fff',borderBottom:'1px solid #ECEAE4',display:'flex',alignItems:'center',padding:'0 16px',gap:10}}>
-        <button aria-label="Open menu" onClick={()=>setChMenuOpen(o=>!o)} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,width:34,height:34,cursor:'pointer',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:4,flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.borderColor=CH} onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>
-          <div style={{width:13,height:1.5,background:'#6B6860',borderRadius:1}}/><div style={{width:9,height:1.5,background:'#6B6860',borderRadius:1,alignSelf:'flex-start',marginLeft:2}}/><div style={{width:13,height:1.5,background:'#6B6860',borderRadius:1}}/>
-        </button>
-        <button aria-label="Back to Galaxy" onClick={onBack} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:7,padding:'5px 12px',fontSize:12,cursor:'pointer',color:'#6B675F'}}>←<span className="aig-hide-sm"> Galaxy</span></button>
-        <div style={{width:1,height:16,background:'#ECEAE4',flexShrink:0}}/>
-        <div style={{display:'flex',alignItems:'center',gap:8}}><div style={{width:28,height:28,borderRadius:7,background:CH,display:'flex',alignItems:'center',justifyContent:'center',fontSize:14}}>◎</div><span style={{fontFamily:"'Playfair Display',serif",fontSize:16,fontWeight:800,color:'#1A1814'}}><span className="aig-hide-sm" style={{ color: '#166534' }}>Ace It</span> Course Hub</span></div>
-        <div style={{marginLeft:'auto'}}>{!user&&<button onClick={()=>openAuth('login')} style={{background:CH,border:'none',borderRadius:7,padding:'7px 16px',fontSize:12,fontWeight:700,cursor:'pointer',color:'#1A1814'}}>Log In</button>}</div>
-      </nav>
-      {/* ── HERO ── */}
-      <div style={{background:'#1A1814',padding:'64px 24px 48px',textAlign:'center',position:'relative',overflow:'hidden'}}>
-        <div style={{position:'absolute',inset:0,opacity:0.04,backgroundImage:'radial-gradient(circle at 20% 50%, #6ED9B8 0%, transparent 50%), radial-gradient(circle at 80% 20%, #6ED9B8 0%, transparent 40%)'}}/>
-        <div style={{position:'relative',zIndex:1}}>
-          <div style={{display:'inline-flex',alignItems:'center',gap:8,background:'rgba(110,217,184,0.15)',border:'1px solid rgba(110,217,184,0.3)',borderRadius:20,padding:'5px 16px',fontSize:11,fontWeight:700,letterSpacing:2,textTransform:'uppercase',color:CH,marginBottom:20}}>◎ ACE IT COURSE HUB</div>
-          <h1 style={{fontFamily:"'Playfair Display',serif",fontSize:'clamp(32px,5vw,52px)',fontWeight:900,color:'#F7F6F2',lineHeight:1.1,marginBottom:16,letterSpacing:-1}}>
-            <span className="aig-hide-sm" style={{ color: CH }}>Ace It</span> Course Hub
-          </h1>
-          <p style={{fontSize:15,color:'#9A9690',maxWidth:480,margin:'0 auto 32px',lineHeight:1.7}}>Upload your course materials once — get flash cards, brain maps, and study tools organized automatically.</p>
-          <div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap'}}>
-            <button onClick={()=>setShowCreate(true)} style={{background:CH,border:'none',borderRadius:9,padding:'12px 28px',fontSize:14,fontWeight:700,cursor:'pointer',color:'#1A1814'}}>+ Create a Course</button>
-            {courses.length>0&&<button onClick={()=>{if(courses.length===1){setActive(courses[0]);setView('course');}else setChMenuOpen(true);}} style={{background:'none',border:'1px solid rgba(255,255,255,0.2)',borderRadius:9,padding:'12px 28px',fontSize:14,fontWeight:600,cursor:'pointer',color:'#F7F6F2'}}>Browse My Courses</button>}
-          </div>
-        </div>
-      </div>
-
-      {/* ── STATS BAR ── */}
-      <div className="aig-stats" style={{background:'#222',borderBottom:'1px solid #333',display:'grid',gridTemplateColumns:'repeat(4,1fr)'}}>
-        {[['Courses',courses.length],['Documents',courses.reduce((a,c)=>a+(c.documents?.length||0),0)],['Flash Decks',courses.reduce((a,c)=>a+(c.flashDeckIds?.length||0),0)],['Brain Maps',courses.reduce((a,c)=>a+(c.brainMapIds?.length||0),0)]].map(([label,val])=>(
-          <div key={label} style={{padding:'18px 24px',textAlign:'center',borderRight:'1px solid #333'}}>
-            <div style={{fontFamily:"'Playfair Display',serif",fontSize:28,fontWeight:900,color:'#F7F6F2'}}>{val}</div>
-            <div style={{fontSize:11,fontWeight:700,letterSpacing:1.5,textTransform:'uppercase',color:'#6B6860',marginTop:2}}>{label}</div>
-          </div>
-        ))}
-      </div>
+      <AppTopBar name="Course Hub" accent={CH} mark="◎"
+        onMenu={()=>setChMenuOpen(o=>!o)} onBack={onBack}
+        user={user} openAuth={openAuth} />
+      <AppHero accent={CH} accentText="Ace It" accentFirst title="Course Hub"
+        subtitle="Upload your course materials once and get flash cards, brain maps, and study tools organized automatically."
+        actions={<>
+          <HeroButton accent={CH} onClick={()=>setShowCreate(true)}>+ Create a course</HeroButton>
+          {courses.length>0&&<HeroButton accent={CH} variant="secondary" onClick={()=>{if(courses.length===1){setActive(courses[0]);setView('course');}else setChMenuOpen(true);}}>Browse my courses</HeroButton>}
+        </>}
+        stats={[{value:courses.length,label:'Courses'},{value:courses.reduce((a,c)=>a+(c.documents?.length||0),0),label:'Documents'},{value:courses.reduce((a,c)=>a+(c.flashDeckIds?.length||0),0),label:'Flash decks'},{value:courses.reduce((a,c)=>a+(c.brainMapIds?.length||0),0),label:'Brain maps'}]} />
 
       {/* ── COURSES ── */}
       <div style={{maxWidth:960,margin:'0 auto',padding:'40px 24px 80px',animation:'ch-fade 0.3s ease'}}>
