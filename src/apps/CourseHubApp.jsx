@@ -254,27 +254,15 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
       }
 
       if(isPDF){
-        // Extract text client-side using PDF.js — avoids server size limits entirely
-        const arrayBuffer=await file.arrayBuffer();
-        // Dynamically import pdfjs
-        const pdfjsLib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.9.155/build/pdf.min.mjs');
-        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.9.155/build/pdf.worker.min.mjs';
-        const pdf=await pdfjsLib.getDocument({data:arrayBuffer}).promise;
-        const totalPages=pdf.numPages;
-        let fullText='';
-        for(let i=1;i<=totalPages;i++){
-          setGenProgress&&setGenProgress(`Reading page ${i}/${totalPages}…`);
-          const page=await pdf.getPage(i);
-          const content=await page.getTextContent();
-          const pageText=content.items.map(item=>item.str).join(' ');
-          fullText+=pageText+'\n';
-        }
-        if(fullText.trim().length>10){
-          setDocText(fullText.trim());
+        // Extract text in the browser (shared helper, no server size limits)
+        try{
+          const { pdfToText } = await import('../pdfText.js');
+          const r=await pdfToText(file,{maxChars:60000,onProgress:(i,n)=>{ setGenProgress&&setGenProgress(`Reading page ${i}/${n}…`); }});
+          setDocText(r.text);
           setFileUploaded(true);
-        } else {
-          setFileUploaded(true);
-          setErrMsg('Could not extract text from this PDF. It may be a scanned image. Please paste the text content manually.');
+          if(r.truncated) setErrMsg(`This PDF has ${r.pages} pages, so only the first part was added. For best results, add one chapter at a time.`);
+        }catch(err){
+          setErrMsg(err.message||'Could not read this PDF. Please paste the text instead.');
         }
         setFileUploading(false);
         return;

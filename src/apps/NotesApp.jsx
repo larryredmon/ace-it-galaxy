@@ -230,7 +230,20 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
   const handleFileDrop = async (e) => {
     e.preventDefault(); setIsDragging(false);
     const file = e.dataTransfer?.files?.[0] || e.target?.files?.[0];
+    if (e.target?.value) e.target.value = "";
     if (!file) return;
+    if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
+      setUploadLoading(true); setUploadProgress("Opening PDF…");
+      try {
+        const { pdfToText } = await import("../pdfText.js");
+        const r = await pdfToText(file, { maxChars: 40000, onProgress: (i, n) => setUploadProgress(`Reading page ${i} of ${n}…`) });
+        setUploadTitle(file.name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " "));
+        setUploadText(r.text);
+        if (r.truncated) setNotesMsg(`This PDF has ${r.pages} pages, so only the first part was added. For best results, upload one chapter at a time.`);
+      } catch (err) { setNotesMsg(err.message || "Couldn't read that PDF."); }
+      setUploadLoading(false); setUploadProgress("");
+      return;
+    }
     const result = await readFile(file);
     const cleanName = file.name.replace(/\.[^.]+$/, "").replace(/[-_]/g, " ");
     setUploadTitle(cleanName);
@@ -643,8 +656,16 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
               onMouseLeave={e=>{if(!isDragging){e.currentTarget.style.borderColor=NL;e.currentTarget.style.background=`${NC}04`;}}}>
               <input ref={fileInputRef} type="file" accept=".txt,.md,.pdf,.jpg,.jpeg,.png,.webp" style={{ display:"none" }} onChange={handleFileDrop} />
               <div style={{ fontSize:52,marginBottom:14 }}><Icon e="📄" /></div>
-              <div style={{ fontFamily:"'Playfair Display',serif",fontSize:18,fontWeight:800,color:"#1A1814",marginBottom:8 }}>Drop your file here</div>
-              <p style={{ fontSize:13,color:"#8C7A4A",lineHeight:1.7,marginBottom:14 }}>PDF · Images · Text · Markdown</p>
+              {uploadLoading && uploadProgress ? (
+                <><div style={{ fontFamily:"'Playfair Display',serif",fontSize:18,fontWeight:800,color:"#1A1814",marginBottom:8 }}>{uploadProgress}</div>
+                <p style={{ fontSize:13,color:"#8C7A4A",lineHeight:1.7,marginBottom:14 }}>One moment…</p></>
+              ) : uploadText && !uploadText.startsWith("[Image:") ? (
+                <><div style={{ fontFamily:"'Playfair Display',serif",fontSize:18,fontWeight:800,color:"#1A1814",marginBottom:8 }}>✓ File ready</div>
+                <p style={{ fontSize:13,color:"#8C7A4A",lineHeight:1.7,marginBottom:14 }}>{uploadText.split(/\s+/).filter(Boolean).length.toLocaleString()} words read{uploadTitle ? ` from "${uploadTitle}"` : ""}. Click Build My Notes below, or choose a different file.</p></>
+              ) : (
+                <><div style={{ fontFamily:"'Playfair Display',serif",fontSize:18,fontWeight:800,color:"#1A1814",marginBottom:8 }}>Drop your file here</div>
+                <p style={{ fontSize:13,color:"#8C7A4A",lineHeight:1.7,marginBottom:14 }}>PDF · Images · Text · Markdown</p></>
+              )}
               <div style={{ display:"inline-flex",alignItems:"center",gap:6,background:NC,borderRadius:8,padding:"9px 22px",fontSize:13,fontWeight:700,color:"#fff" }}>Choose File</div>
             </div>
           )}

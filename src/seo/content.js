@@ -23,7 +23,7 @@ export const PAGE_META = {
 export const LANDING_FAQS = [
   { q: "Is Ace It Galaxy really free?", a: "Yes. Every study tool is free to use, with no ads. AI features have a daily limit so the site can stay free for everyone." },
   { q: "Is Ace It Galaxy a free Quizlet alternative?", a: "Yes. You can make flashcards by hand or let AI build a deck from your notes, study with spaced repetition, and browse decks other students shared, all free." },
-  { q: "What can I make flashcards from?", a: "Paste notes or a textbook passage, upload a PDF or document, or snap a photo. AI turns it into a study-ready deck in seconds." },
+  { q: "What can I make flashcards from?", a: "Paste notes or a textbook passage, upload a PDF, or snap a photo. AI turns it into a study-ready deck in seconds." },
   { q: "Who is Ace It Galaxy for?", a: "High school and college students (13 and up) who want one place for flashcards, notes, mind maps, planning and an AI study assistant." },
   { q: "Do I need to make an account?", a: "You can look around without one. A free account saves your work and syncs it across your phone and computer, and is needed for AI features." },
   { q: "Can I use it on my phone?", a: "Yes. Ace It Galaxy works in any phone browser, and you can add it to your home screen so it opens like an app." },
@@ -46,7 +46,7 @@ export const SEO_CONTENT = {
     ],
     faqs: [
       { q: "Is the flashcard generator really free?", a: "Yes. Every study tool on Ace It Galaxy is free for students, with no card limits or paywalls." },
-      { q: "What can I make flashcards from?", a: "Paste your notes or a textbook passage, or upload a PDF or document — AI turns any of it into a study-ready deck." },
+      { q: "What can I make flashcards from?", a: "Paste your notes or a textbook passage, upload a PDF, or add photos of your pages. AI turns any of it into a study-ready deck." },
       { q: "Do I need an account?", a: "You can try it without signing up. Create a free account to save your decks and sync them across devices." },
     ],
   },
