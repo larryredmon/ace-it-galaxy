@@ -1,4 +1,5 @@
 import { SEO_CONTENT, SEO_APP_ORDER, PAGE_META, LANDING_FAQS } from "./seo/content.js";
+import { Markdown } from "./markdown.jsx";
 import { lazy, useRef, useState, useEffect, Component, Suspense, Fragment } from "react";
 import { getDoc, doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { db, auth, APPLE_SIGNIN_ENABLED, googleProvider, appleProvider, appCheckHeader } from "./firebase";
@@ -795,7 +796,7 @@ function FloatingAssistant({ avatar, visible, user, onOpen, aiContext }) {
                   {m.role==="user" ? <span style={{fontSize:11,color:"#fff",fontWeight:800}}>{user?.avatar||"U"}</span> : <AceHead size={26}/>}
                 </div>
                 <div style={{ maxWidth:"78%", padding:"8px 11px", borderRadius: m.role==="user"?"12px 12px 3px 12px":"12px 12px 12px 3px", background: m.role==="user"?`linear-gradient(135deg,${PA_GLOW},#3A80D8)`:"#fff", border: m.role==="user"?"none":"1px solid #E4EEF8", fontSize:12, lineHeight:1.65, color: m.role==="user"?"#fff":"#1A1814" }}>
-                  {m.content}
+                  {m.role==="user" ? m.content : <Markdown text={m.content} accent={PA_GLOW} size={13} lineHeight={1.6} />}
                 </div>
               </div>
             ))}
@@ -1416,11 +1417,11 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
     { appId:"flashcards",  name:"Flash Cards",        color:"#C8B8FF", desc:"AI generates a full flashcard deck from any text, notes, or textbook in seconds. Study with spaced repetition until you master it." },
     { appId:"notes",       name:"Notes",              color:"#F0D080", desc:"Write, record lectures, and upload materials. AI turns everything into clean, organized study notes instantly." },
     { appId:"brainmap",    name:"Brain Map",          color:"#F0A8C0", desc:"Build visual mind maps to connect ideas and see the big picture. Attach flashcard decks directly to any concept." },
-    { appId:"simplifier",  name:"Text Simplifier",    color:"#6ED9B8", desc:"Paste any complex passage or YouTube link and get a simplified, structured version you can actually understand." },
+    { appId:"simplifier",  name:"Text Simplifier",    color:"#6ED9B8", desc:"Paste any complex passage, or a YouTube video's transcript, and get a simplified, structured version you can actually understand." },
     { appId:"tracker",     name:"Tracker",            color:"#6ED9B8", desc:"Your planner, calendar, and to-do list in one place. Never miss a deadline or forget an assignment again." },
     { appId:"assistant",   name:"Personal Assistant", color:"#90C8F8", desc:"Your AI study guide. Answers questions, builds study plans, and helps you stay on track across every app." },
     { appId:"studybuddy",  name:"Study Buddy",        color:"#FFA8D0", desc:"Study live with classmates over video. Share documents, sync timers, and collaborate in real time." },
-    { appId:"coursehub",   name:"Course Hub",         color:"#6ED9B8", desc:"Upload your syllabus and course materials once. AI organizes everything and keeps your coursework in one place." },
+    { appId:"coursehub",   name:"Course Hub",         color:"#6ED9B8", desc:"Keep your syllabus and course materials in one place, then turn them into flashcards, brain maps and notes with AI." },
     { appId:"journal",     name:"Journal",            color:"#E8C4F0", desc:"Reflect on what you've learned, track your progress, and build the habit of thinking deeply about your studies." },
     { appId:"settings",    name:"Settings",           color:"#B8C8E8", desc:"Customize your experience, manage your account, and personalize Ace It Galaxy to fit how you learn best." },
   ];
@@ -1556,7 +1557,7 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
             {[
               { icon:null, title:"Scattered everywhere", desc:"Your notes are in one app, flashcards in another, your planner somewhere else, and your tutor costs $80/hr." },
               { icon:null, title:"Running out of time", desc:"You spend more time organizing your study tools than actually studying. There has to be a better way." },
-              { icon:null, title:"Paying for everything", desc:"Quizlet charges. Chegg charges. Tutors charge. AI tools charge. It adds up fast — especially when you're a student." },
+              { icon:null, title:"Paying for everything", desc:"Study apps lock their best features behind subscriptions. Tutors charge by the hour. It adds up fast, especially when you're a student." },
             ].map(p => (
               <div key={p.title} style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.07)", borderRadius:14, padding:"28px 24px" }}>
                 <div style={{ fontSize:32, marginBottom:16 }}>{p.icon}</div>
@@ -1583,7 +1584,7 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
           <div className="lp-steps-grid" style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:20 }}>
             {[
               { num:"01", color:"#C8B8FF", title:"Upload your material", desc:"Drop in your textbook pages, lecture notes, a syllabus, or anything you're studying. Ace It reads it all." },
-              { num:"02", color:"#F5C842", title:"AI builds your tools", desc:"In seconds, AI generates flashcards, study notes, a brain map, and a personalized study plan — automatically." },
+              { num:"02", color:"#F5C842", title:"AI builds your tools", desc:"In seconds, AI turns it into flashcards, study notes, brain maps and a study plan, whichever you need." },
               { num:"03", color:"#6ED9B8", title:"Study and master it", desc:"Use every tool in the galaxy — quiz yourself, map concepts, chat with your AI tutor, and study live with friends." },
             ].map(s => (
               <div key={s.num} style={{ background:"rgba(255,255,255,0.02)", border:`1px solid ${s.color}22`, borderTop:`3px solid ${s.color}`, borderRadius:16, padding:"32px 28px" }}>

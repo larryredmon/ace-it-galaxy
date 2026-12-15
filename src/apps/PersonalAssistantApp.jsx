@@ -1,6 +1,7 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { createAvatar } from "@dicebear/core";
 import { AppTopBar, AppHero, HeroButton } from "../appChrome";
+import { Markdown, stripMarkdown } from "../markdown.jsx";
 import * as toonHead from "@dicebear/toon-head";
 import { useState, useRef, useEffect } from "react";
 import { AceHead, PA_COLOR, PA_DARK, PA_GLOW, aceRemember, aiFetch, tpSync } from "../shared.jsx";
@@ -353,10 +354,12 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
 
   const activeConvo = conversations.find(c => c.id === activeConvoId) || conversations[0];
   const messages    = activeConvo?.messages || [];
+  // The chat on screen. New users have no saved chat id yet, so fall back to the one shown.
+  const currentConvoId = activeConvo?.id;
 
   const setMessages = (updater) => {
     setConversations(cs => cs.map(c =>
-      c.id === activeConvoId
+      c.id === currentConvoId
         ? { ...c, messages: typeof updater === "function" ? updater(c.messages) : updater }
         : c
     ));
@@ -486,7 +489,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
     if (!userText || loading) return;
 
     if (messages.length === 0) {
-      setConversations(cs => cs.map(c => c.id === activeConvoId ? { ...c, title: autoTitle(userText) } : c));
+      setConversations(cs => cs.map(c => c.id === currentConvoId ? { ...c, title: autoTitle(userText) } : c));
     }
 
     const userMsg = { role: "user", content: userText, ts: new Date() };
@@ -640,7 +643,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
                 <div key={label}>
                   <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: "#7A766E", padding: "12px 6px 6px" }}>{label}</div>
                   {items.map(c => {
-                    const isActive   = c.id === activeConvoId;
+                    const isActive   = c.id === currentConvoId;
                     const isRenaming = renamingId === c.id;
                     const preview    = c.messages.filter(m => m.role === "user").slice(-1)[0]?.content;
                     return (
@@ -765,14 +768,14 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
                         <div style={{ padding: "13px 16px", borderRadius: m.role === "user" ? "18px 4px 18px 18px" : "4px 18px 18px 18px", background: m.role === "user" ? `linear-gradient(135deg, ${PA_GLOW}, #2A70C8)` : "#F7F6F2", border: m.role === "user" ? "none" : "1.5px solid #ECEAE4", boxShadow: m.role === "user" ? `0 4px 20px ${PA_GLOW}33` : "0 2px 8px rgba(0,0,0,0.04)", display: "inline-block", maxWidth: m.role === "user" ? "100%" : "100%" }}>
                           {m.role === "user"
                             ? <p style={{ fontSize: 14, color: "#fff", lineHeight: 1.65, margin: 0 }}>{m.content}</p>
-                            : <div style={{ lineHeight: 1.8 }}>{renderMarkdown(m.content)}</div>
+                            : <div style={{ lineHeight: 1.8 }}><Markdown text={m.content} accent={PA_GLOW} size={14} lineHeight={1.75} /></div>
                           }
                         </div>
 
                         {/* Copy button for assistant messages */}
                         {m.role === "assistant" && (
                           <div style={{ marginTop: 5, display: "flex", gap: 6 }}>
-                            <button onClick={() => { navigator.clipboard.writeText(m.content); }}
+                            <button onClick={() => { navigator.clipboard.writeText(stripMarkdown(m.content)); }}
                               style={{ padding: "3px 10px", borderRadius: 6, border: "1px solid #ECEAE4", background: "transparent", fontSize: 10, color: "#7A766E", cursor: "pointer", fontFamily: "'DM Sans',sans-serif", transition: "all 0.15s" }}
                               onMouseEnter={e => { e.currentTarget.style.color = PA_GLOW; e.currentTarget.style.borderColor = PA_GLOW; }}
                               onMouseLeave={e => { e.currentTarget.style.color = "#A8A59E"; e.currentTarget.style.borderColor = "#ECEAE4"; }}>

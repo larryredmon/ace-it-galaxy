@@ -504,8 +504,18 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
       {view === "edit"    && activeDeck && <FCCreateDeck onBack={() => fcNavigate("deck")} onSave={(deckData) => { updateDeck(deckData.id, { title:deckData.title, subject:deckData.subject, description:deckData.description, color:deckData.color, cards:deckData.cards, cardCount:deckData.cards.length, folderKey:deckData.folderKey, isPublic:deckData.isPublic }); setActiveDeck(d => d ? { ...d, ...deckData, cardCount:deckData.cards.length } : d); fcNavigate("deck"); const cur = decks.find(d => d.id === deckData.id); if (cur) maybeAskToShare({ ...cur, ...deckData }); }} onSaveDraft={saveDraft} userFolders={userFolders} setUserFolders={setUserFolders} initialTab="cards" initialDeck={activeDeck} />}
       {view === "public"  && <FCPublicLibrary user={user} openAuth={openAuth} onBack={() => fcNavigate("home")} onSave={savePublicDeck} incoming={incoming} clearIncoming={() => setIncoming(null)} />}
       {view === "setup"   && activeDeck && <FCStudySetup deck={activeDeck} onBack={() => fcNavigate("deck")} onStart={(cfg) => { setStudyConfig(cfg); fcNavigate("study"); }} />}
-      {view === "study"   && activeDeck && studyConfig && <FCStudyView deck={activeDeck} config={studyConfig} onBack={() => fcNavigate("setup")} onBackToLibrary={() => fcNavigate("library")} onUpdateCards={(deckId, newCards) => { const mastered = newCards.filter(c=>(c.timesCorrect||0)>0&&(c.timesCorrect||0)/((c.timesCorrect||0)+(c.timesWrong||0))>=0.8).length;
-const mastery = newCards.length > 0 ? Math.round(mastered/newCards.length*100) : 0; updateDeck(deckId, { cards: newCards, mastery }); if (activeDeck.id===deckId) setActiveDeck(d=>d?{...d,cards:newCards,mastery}:d); }} />}
+      {view === "study"   && activeDeck && studyConfig && <FCStudyView deck={activeDeck} config={studyConfig} onBack={() => fcNavigate("setup")} onBackToLibrary={() => fcNavigate("library")} onUpdateCards={(deckId, sessionCards) => {
+        // A session may hold only some of the deck (due cards, Pick Cards, Set Count). Merge its results
+        // into the full deck by card id so no other cards are lost.
+        const cur = decks.find(d => d.id === deckId) || activeDeck;
+        const full = cur?.cards || [];
+        const byId = new Map(sessionCards.filter(c => c.id != null).map(c => [c.id, c]));
+        const newCards = byId.size === sessionCards.length ? full.map(c => byId.get(c.id) || c) : (sessionCards.length === full.length ? sessionCards : full);
+        const mastered = newCards.filter(c=>(c.timesCorrect||0)>0&&(c.timesCorrect||0)/((c.timesCorrect||0)+(c.timesWrong||0))>=0.8).length;
+        const mastery = newCards.length > 0 ? Math.round(mastered/newCards.length*100) : 0;
+        updateDeck(deckId, { cards: newCards, mastery });
+        if (activeDeck.id===deckId) setActiveDeck(d=>d?{...d,cards:newCards,mastery}:d);
+      }} />}
     </div>
   );
 }
@@ -1363,16 +1373,12 @@ Rules:
                     <input ref={qbImageInputRef} type="file" accept="image/*" multiple style={{ display:"none" }}
                       onChange={e => {
                         const files = Array.from(e.target.files || []);
-                        files.forEach(file => {
-                          const reader = new FileReader();
-                          reader.onload = (ev) => {
-                            const dataUrl = ev.target.result;
-                            const base64 = dataUrl.split(",")[1];
-                            const mediaType = file.type || "image/jpeg";
-                            const preview = dataUrl;
-                            setQbImages(prev => [...prev, { base64, mediaType, preview, name: file.name, id: Date.now() + Math.random() }]);
-                          };
-                          reader.readAsDataURL(file);
+                        import("../imageShrink.js").then(({ shrinkImage }) => {
+                          files.forEach(file => {
+                            shrinkImage(file).then(im => {
+                              setQbImages(prev => [...prev, { base64: im.base64, mediaType: im.mediaType, preview: im.dataUrl, name: file.name, id: Date.now() + Math.random() }]);
+                            }).catch(err => setQbError(err.message));
+                          });
                         });
                         e.target.value = "";
                       }} />
@@ -1874,9 +1880,8 @@ Rules:
                         onMouseLeave={e=>{e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#8C8880";}}>
                         <input type="file" accept="image/*" style={{ display:"none" }} onChange={e=>{
                           const file=e.target.files?.[0]; if(!file) return;
-                          const reader=new FileReader();
-                          reader.onload=ev=>updateCard(c.id,"image",ev.target.result);
-                          reader.readAsDataURL(file); e.target.value="";
+                          e.target.value="";
+                          import("../imageShrink.js").then(({ shrinkImage }) => shrinkImage(file, { maxDim: 900, quality: 0.8 })).then(im => updateCard(c.id,"image",im.dataUrl)).catch(err => alert(err.message));
                         }} />
                         Add Image
                       </label>
@@ -3469,6 +3474,15 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
     } else { setIndex(next);setFlipped(false);setWrittenInput("");setWrittenResult(null);setTfAnswer(null); }
   };
 
+  // Save a right/wrong result on cards (all study modes), so mastery and streaks update.
+  const recordResult = (ids, correct) => {
+    recordStudyDay();
+    const set = new Set(ids);
+    const newCards = cards.map(c => set.has(c.id) ? { ...c, timesCorrect:(c.timesCorrect||0)+(correct?1:0), timesWrong:(c.timesWrong||0)+(correct?0:1), lastStudied:new Date().toISOString() } : c);
+    setCards(newCards);
+    if (onUpdateCards) onUpdateCards(deck.id, newCards);
+  };
+
   const rateCard = (quality) => {
     recordStudyDay();
     const updated = sm2Update(card, quality);
@@ -3491,8 +3505,8 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
       const txt = data.content?.find(b=>b.type==="text")?.text||"";
       const r = JSON.parse(txt.replace(/```json|```/g,"").trim());
       setWrittenResult(r);
-      if (r.grade==="correct") setKnown(p=>{const n=new Set(p);n.add(card.id);return n;});
-      else if (r.grade==="wrong") setWrong(p=>{const n=new Set(p);n.add(card.id);return n;});
+      if (r.grade==="correct") { setKnown(p=>{const n=new Set(p);n.add(card.id);return n;}); recordResult([card.id], true); }
+      else if (r.grade==="wrong") { setWrong(p=>{const n=new Set(p);n.add(card.id);return n;}); recordResult([card.id], false); }
     } catch { setWrittenResult({grade:"close",feedback:"Could not auto-grade."}); }
     setWrittenLoading(false);
   };
@@ -3505,6 +3519,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
       if (np.size===matchCards.length) {
         setMatchComplete(true);
         setKnown(p=>{const n=new Set(p);matchCards.forEach(c=>n.add(c.id));return n;});
+        recordResult(matchCards.map(c=>c.id), true);
       }
     } else { setMatchError(matchSelected); setTimeout(()=>setMatchError(null),800); setMatchSelected(null); }
   };
@@ -3512,6 +3527,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
   const answerTF = (answer) => {
     const stmt = tfStatements[index]; if (!stmt) return;
     setTfAnswer(answer);
+    recordStudyDay();
     if (answer===stmt.isTrue) setKnown(p=>{const n=new Set(p);n.add(index);return n;});
     else setWrong(p=>{const n=new Set(p);n.add(index);return n;});
   };
@@ -3794,11 +3810,11 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
               </div>
             ) : (
               <div className="fc-fade-in" style={{ display:"flex", gap:10, justifyContent:"center" }}>
-                <button onClick={()=>{setWrong(p=>{const n=new Set(p);n.add(card.id);return n;});advance();}}
+                <button onClick={()=>{setWrong(p=>{const n=new Set(p);n.add(card.id);return n;});recordResult([card.id], false);advance();}}
                   style={{ padding:"13px 32px",borderRadius:10,border:"2px solid #E85D3F",background:"#FEF2F2",fontSize:14,fontWeight:700,cursor:"pointer",color:"#E85D3F",transition:"all 0.18s" }}
                   onMouseEnter={e=>{e.currentTarget.style.background="#E85D3F";e.currentTarget.style.color="#fff";}}
                   onMouseLeave={e=>{e.currentTarget.style.background="#FEF2F2";e.currentTarget.style.color="#E85D3F";}}>✗ Still Learning</button>
-                <button onClick={()=>{setKnown(p=>{const n=new Set(p);n.add(card.id);return n;});advance();}}
+                <button onClick={()=>{setKnown(p=>{const n=new Set(p);n.add(card.id);return n;});recordResult([card.id], true);advance();}}
                   style={{ padding:"13px 32px",borderRadius:10,border:"none",background:"#2BAE7E",fontSize:14,fontWeight:700,cursor:"pointer",color:"#fff",transition:"all 0.18s",boxShadow:"0 4px 16px rgba(43,174,126,0.3)" }}
                   onMouseEnter={e=>e.currentTarget.style.opacity="0.88"} onMouseLeave={e=>e.currentTarget.style.opacity="1"}>Got It ✓</button>
               </div>

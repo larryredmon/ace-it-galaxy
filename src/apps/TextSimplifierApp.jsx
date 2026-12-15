@@ -1,6 +1,7 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
 import { AppTopBar, AppHero, HeroButton } from "../appChrome";
+import { Markdown, stripMarkdown } from "../markdown.jsx";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
@@ -134,7 +135,11 @@ function getYoutubeId(url) {
 
 function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange }) {
   const [inputMode, setInputMode]     = useState("text");   // text | youtube
-  const [inputText, setInputText]     = useState("");
+  const [inputText, setInputText] = useState(() => {
+    // Text sent over from Course Hub ("Send to Text Simplifier")
+    try { const t = localStorage.getItem("ch_pending_simplify"); if (t) { localStorage.removeItem("ch_pending_simplify"); return t; } } catch {}
+    return "";
+  });
   const [ytUrl, setYtUrl]             = useState("");
   const [ytTranscript, setYtTranscript] = useState(""); // optional: pasted from YouTube's "Show transcript"
   const [ytDetailLevel, setYtDetailLevel] = useState("overview");
@@ -274,7 +279,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
 
   const handleSpeak = () => {
     if (speaking) { window.speechSynthesis.cancel(); setSpeaking(false); return; }
-    const utt = new SpeechSynthesisUtterance(outputText);
+    const utt = new SpeechSynthesisUtterance(stripMarkdown(outputText));
     utt.rate = 0.9;
     utt.onend = () => setSpeaking(false);
     window.speechSynthesis.speak(utt);
@@ -282,7 +287,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
   };
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(outputText);
+    navigator.clipboard.writeText(stripMarkdown(outputText));
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
@@ -316,9 +321,9 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
   // Output formatting for accessibility modes
   const renderOutput = () => {
     if (!outputText) return null;
-    if (inputMode === "youtube") return <div style={{ lineHeight: 1.8 }}>{renderMarkdown(outputText)}</div>;
+    if (inputMode === "youtube") return <Markdown text={outputText} accent={accentColor} size={15} color="#1A1814" lineHeight={1.75} />;
     if (mode === "adhd") {
-      const sentences = outputText.split(/(?<=[.!?])\s+/);
+      const sentences = stripMarkdown(outputText).split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(Boolean);
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {sentences.map((s, i) => (
@@ -340,19 +345,21 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {lines.map((line, i) => {
-            const match = line.match(/\*\*(.+?)\*\*:?\s*(.*)/);
+            const clean = line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "");
+            const match = clean.match(/^\*\*(.+?)\*\*\s*[:\-–—]?\s*(.*)/) || clean.match(/^([^:*]{1,60}):\s+(.+)/);
             if (match) return (
               <div key={i} style={{ padding: "14px 18px", background: "#F7F6F2", borderRadius: 10, borderLeft: "3px solid #6ED9B8" }}>
-                <div style={{ fontWeight: 800, fontSize: 15, color: "#1A1814", marginBottom: 4 }}>{match[1]}</div>
-                <div style={{ fontSize: 14, color: "#5A5752", lineHeight: 1.6 }}>{match[2]}</div>
+                <div style={{ fontWeight: 800, fontSize: 15, color: "#1A1814", marginBottom: 4 }}>{stripMarkdown(match[1])}</div>
+                <div style={{ fontSize: 14, color: "#5A5752", lineHeight: 1.6 }}>{stripMarkdown(match[2])}</div>
               </div>
             );
-            return <div key={i} style={{ fontSize: 14, color: "#6B675F", paddingLeft: 4 }}>{line}</div>;
+            if (/^#{1,6}\s/.test(line.trim())) return null;
+            return <div key={i} style={{ fontSize: 14, color: "#6B675F", paddingLeft: 4, textAlign: "left" }}>{stripMarkdown(line)}</div>;
           })}
         </div>
       );
     }
-    return <p style={{ margin: 0, color: "#1A1814", ...fontStyle }}>{outputText}</p>;
+    return <Markdown text={outputText} accent={accentColor} size={fontStyle.fontSize || 17} lineHeight={fontStyle.lineHeight || 1.8} color="#1A1814" style={{ fontFamily: fontStyle.fontFamily, letterSpacing: fontStyle.letterSpacing, wordSpacing: fontStyle.wordSpacing }} />;
   };
 
   const accentColor = "#2BAE7E";
