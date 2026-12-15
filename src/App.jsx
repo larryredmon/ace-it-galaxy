@@ -466,120 +466,132 @@ function Planet({ planet, onClick, isActive }) {
   );
 }
 
-// Panel slide-in from left
+// Panel slide-in from left (Apple-style: frosted glass, hairlines, quiet type)
+const SB_FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'DM Sans', system-ui, sans-serif";
+function SidebarIcon({ appId, color }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {appId==="flashcards"&&<><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M7 9h10M7 13h6"/></>}
+      {appId==="notes"&&<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></>}
+      {appId==="tracker"&&<><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></>}
+      {appId==="brainmap"&&<><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><line x1="9.5" y1="10.5" x2="5.5" y2="7.5"/><line x1="14.5" y1="10.5" x2="18.5" y2="7.5"/><line x1="9.5" y1="13.5" x2="5.5" y2="16.5"/><line x1="14.5" y1="13.5" x2="18.5" y2="16.5"/></>}
+      {appId==="simplifier"&&<><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="10" x2="14" y2="10"/><line x1="4" y1="14" x2="16" y2="14"/><line x1="4" y1="18" x2="11" y2="18"/></>}
+      {appId==="assistant"&&<><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.5-5.4A8.5 8.5 0 1 1 21 12z"/></>}
+      {appId==="studybuddy"&&<><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><path d="M15 14.2a4 4 0 0 1 6 3.5V20"/></>}
+      {appId==="journal"&&<><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></>}
+      {appId==="settings"&&<><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></>}
+      {appId==="coursehub"&&<><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></>}
+    </svg>
+  );
+}
+function SidebarRow({ children, onClick, active, ariaLabel }) {
+  return (
+    <button onClick={onClick} aria-label={ariaLabel}
+      style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "0 10px", height: 38, background: active ? "rgba(255,255,255,0.10)" : "transparent", border: "none", borderRadius: 9, cursor: "pointer", textAlign: "left", transition: "background 0.18s ease", fontFamily: SB_FONT }}
+      onMouseEnter={e => { if (!active) e.currentTarget.style.background = "rgba(255,255,255,0.06)"; }}
+      onMouseLeave={e => { if (!active) e.currentTarget.style.background = "transparent"; }}>
+      {children}
+    </button>
+  );
+}
 function Sidebar({ isOpen, onClose, planets, onSelect, activePlanet, user, openAuth, onLogout, recentApps = [], onLaunch }) {
   const installApp = useInstallApp();
   const aiUsage = useAiUsage(isOpen && !!user);
+  const label = { fontSize: 12, fontWeight: 600, color: "rgba(235,235,245,0.42)", padding: "0 10px 6px", fontFamily: SB_FONT, textAlign: "left", letterSpacing: 0 };
   return (
     <>
-      {isOpen && (
-        <div onClick={onClose} style={{
-          position: "fixed", inset: 0, zIndex: 98,
-          background: "rgba(0,0,0,0.5)", backdropFilter: "blur(8px)",
-        }} />
-      )}
-      <div style={{
-        position: "fixed", left: 0, top: 0, bottom: 0, width: 260,
-        background: "rgba(6,4,16,0.97)",
-        borderRight: "1px solid rgba(255,255,255,0.07)",
+      <div onClick={onClose} aria-hidden="true" style={{
+        position: "fixed", inset: 0, zIndex: 98,
+        background: "rgba(0,0,0,0.35)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)",
+        opacity: isOpen ? 1 : 0, pointerEvents: isOpen ? "auto" : "none",
+        transition: "opacity 0.35s ease",
+      }} />
+      <nav aria-label="Apps" style={{
+        position: "fixed", left: 0, top: 0, bottom: 0, width: 288, maxWidth: "86vw",
+        background: "rgba(28,28,32,0.72)",
+        backdropFilter: "saturate(180%) blur(30px)", WebkitBackdropFilter: "saturate(180%) blur(30px)",
+        borderRight: "0.5px solid rgba(255,255,255,0.12)",
+        boxShadow: isOpen ? "0 20px 60px rgba(0,0,0,0.45)" : "none",
         transform: isOpen ? "translateX(0)" : "translateX(-100%)",
-        transition: "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+        transition: "transform 0.45s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.45s ease",
         zIndex: 99, display: "flex", flexDirection: "column", overflow: "hidden",
-        backdropFilter: "blur(20px)",
+        fontFamily: SB_FONT, textAlign: "left", WebkitFontSmoothing: "antialiased",
       }}>
         {/* Header */}
-        <div style={{ padding: "22px 20px 16px", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ fontFamily: "'Montserrat',sans-serif", fontSize: 15, fontWeight: 800, color: "#F5D96A", letterSpacing: 2 }}>ACE IT</div>
-          <button aria-label="Close" onClick={onClose} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.3)", width: 28, height: 28, borderRadius: 6, cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", transition: "color 0.15s" }}
-            onMouseEnter={e => e.target.style.color = "rgba(255,255,255,0.8)"}
-            onMouseLeave={e => e.target.style.color = "rgba(255,255,255,0.3)"}>✕</button>
+        <div style={{ padding: "18px 16px 10px 20px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ fontSize: 17, fontWeight: 600, color: "rgba(255,255,255,0.95)", letterSpacing: -0.2 }}>
+            Ace It <span style={{ color: "#F5D96A" }}>Galaxy</span>
+          </div>
+          <button aria-label="Close menu" onClick={onClose} style={{ background: "rgba(255,255,255,0.08)", border: "none", color: "rgba(255,255,255,0.6)", width: 28, height: 28, borderRadius: "50%", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "background 0.15s" }}
+            onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.16)"}
+            onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.08)"}>
+            <svg width="11" height="11" viewBox="0 0 12 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>
+          </button>
         </div>
 
-        {/* User card */}
-        <div style={{ padding: "16px 20px", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
+        {/* Account */}
+        <div style={{ padding: "6px 10px 12px" }}>
           {user ? (
-            <>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-                <div style={{ width: 40, height: 40, borderRadius: "50%", flexShrink: 0, background: "linear-gradient(135deg,#9B7FFF,#F5D96A)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Montserrat',sans-serif", fontSize: 15, fontWeight: 700, color: "rgba(0,0,0,0.75)" }}>{user.avatar}</div>
-                <div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,0.9)", fontFamily: "'DM Sans',sans-serif" }}>{user.name}</div>
-                  <div style={{ fontSize: 11, color: "#6ED9B8", marginTop: 2, fontFamily: "'DM Sans',sans-serif" }}>
-                    {aiUsage ? `AI uses today: ${aiUsage.used} of ${aiUsage.limit}` : "● Active"}
-                  </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px", borderRadius: 12, background: "rgba(255,255,255,0.05)" }}>
+              <div style={{ width: 38, height: 38, borderRadius: "50%", flexShrink: 0, background: "linear-gradient(135deg,#9B7FFF,#F5D96A)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 600, color: "rgba(0,0,0,0.75)" }}>{user.avatar}</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: "rgba(255,255,255,0.95)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{user.name}</div>
+                <div style={{ fontSize: 12, color: "rgba(235,235,245,0.5)", marginTop: 2 }}>
+                  {aiUsage ? `AI uses today: ${aiUsage.used} of ${aiUsage.limit}` : "Signed in"}
                 </div>
               </div>
-              <button onClick={onLogout} style={{ width: "100%", padding: "8px 0", borderRadius: 8, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", fontSize: 12, fontWeight: 500, color: "rgba(255,255,255,0.45)", cursor: "pointer", fontFamily: "'DM Sans',sans-serif", transition: "all 0.15s" }}
-                onMouseEnter={e => { e.currentTarget.style.background = "rgba(232,93,63,0.1)"; e.currentTarget.style.borderColor = "rgba(232,93,63,0.3)"; e.currentTarget.style.color = "#E85D3F"; }}
-                onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.04)"; e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)"; e.currentTarget.style.color = "rgba(255,255,255,0.45)"; }}>
-                Sign out
-              </button>
-            </>
+            </div>
           ) : (
-            <>
-              <div style={{ fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,0.5)", marginBottom: 12, fontFamily: "'DM Sans',sans-serif" }}>Not signed in</div>
-              <button onClick={() => { openAuth("login"); onClose(); }} style={{ width: "100%", padding: "9px 0", borderRadius: 8, background: "#F5D96A", border: "none", fontSize: 12, fontWeight: 700, color: "rgba(0,0,0,0.8)", cursor: "pointer", fontFamily: "'DM Sans',sans-serif", marginBottom: 8 }}>Log in</button>
-              <button onClick={() => { openAuth("signup"); onClose(); }} style={{ width: "100%", padding: "9px 0", borderRadius: 8, background: "transparent", border: "1px solid rgba(245,217,106,0.25)", fontSize: 12, fontWeight: 600, color: "rgba(245,217,106,0.65)", cursor: "pointer", fontFamily: "'DM Sans',sans-serif" }}>Create account</button>
-            </>
+            <div style={{ display: "flex", gap: 8, padding: "0 4px" }}>
+              <button onClick={() => { openAuth("login"); onClose(); }} style={{ flex: 1, height: 36, borderRadius: 980, background: "#F5D96A", border: "none", fontSize: 13, fontWeight: 600, color: "#1d1d1f", cursor: "pointer", fontFamily: SB_FONT }}>Log in</button>
+              <button onClick={() => { openAuth("signup"); onClose(); }} style={{ flex: 1, height: 36, borderRadius: 980, background: "rgba(255,255,255,0.08)", border: "none", fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,0.9)", cursor: "pointer", fontFamily: SB_FONT }}>Sign up</button>
+            </div>
           )}
         </div>
 
+        <div style={{ height: 0.5, background: "rgba(255,255,255,0.1)", margin: "0 20px" }} />
+
         {/* Apps list */}
-        <div style={{ flex: 1, overflowY: "auto", padding: "12px 12px 8px" }}>
+        <div style={{ flex: 1, overflowY: "auto", padding: "14px 10px 8px" }}>
           {[
-            { label: "Study Tools",    ids: ["flashcards","notes","tracker","brainmap","simplifier","coursehub"] },
-            { label: "AI & Social",    ids: ["assistant","studybuddy"] },
-            { label: "Personal",       ids: ["journal","settings"] },
+            { label: "Study Tools", ids: ["flashcards","notes","tracker","brainmap","simplifier","coursehub"] },
+            { label: "AI & Social", ids: ["assistant","studybuddy"] },
+            { label: "Personal",    ids: ["journal","settings"] },
           ].map(cat => {
-            const catPlanets = planets.filter(p => cat.ids.includes(p.appId));
+            const catPlanets = cat.ids.map(id => planets.find(p => p.appId === id)).filter(Boolean);
             if (!catPlanets.length) return null;
             return (
-              <div key={cat.label} style={{ marginBottom: 18 }}>
-                <div style={{ fontSize: 9, fontWeight: 700, color: "rgba(255,255,255,0.25)", letterSpacing: 2, textTransform: "uppercase", padding: "0 8px 8px", fontFamily: "'DM Sans',sans-serif" }}>{cat.label}</div>
+              <div key={cat.label} style={{ marginBottom: 16 }}>
+                <div style={label}>{cat.label}</div>
                 {catPlanets.map(p => (
-                  <button key={p.id} onClick={() => { onLaunch && onLaunch(p.appId); onClose(); }}
-                    style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "9px 8px", background: "transparent", border: "none", borderRadius: 8, cursor: "pointer", transition: "background 0.15s", marginBottom: 1 }}
-                    onMouseEnter={e => e.currentTarget.style.background = `${p.color}12`}
-                    onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                    <div style={{ width: 30, height: 30, borderRadius: 8, background: `${p.color}20`, border: `1px solid ${p.color}30`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={p.color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        {p.appId==="flashcards"&&<><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M7 9h10M7 13h6"/></>}
-                        {p.appId==="notes"&&<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></>}
-                        {p.appId==="tracker"&&<><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></>}
-                        {p.appId==="brainmap"&&<><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><line x1="9.5" y1="10.5" x2="5.5" y2="7.5"/><line x1="14.5" y1="10.5" x2="18.5" y2="7.5"/></>}
-                        {p.appId==="simplifier"&&<><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="10" x2="14" y2="10"/><line x1="4" y1="14" x2="16" y2="14"/></>}
-                        {p.appId==="assistant"&&<><path d="M12 2a8 8 0 0 1 8 8c0 3-1.6 5.6-4 7.1V20a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-2.9A8 8 0 0 1 12 2z"/></>}
-                        {p.appId==="studybuddy"&&<><circle cx="9" cy="7" r="3"/><circle cx="15" cy="7" r="3"/><path d="M3 21v-2a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v2"/></>}
-                        {p.appId==="journal"&&<><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></>}
-                        {p.appId==="settings"&&<><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></>}
-                        {p.appId==="coursehub"&&<><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></>}
-                      </svg>
-                    </div>
-                    <span style={{ fontSize: 13, fontWeight: 500, color: "rgba(255,255,255,0.75)", fontFamily: "'DM Sans',sans-serif" }}>{p.name}</span>
-                  </button>
+                  <SidebarRow key={p.id} active={activePlanet && activePlanet.appId === p.appId}
+                    onClick={() => { onLaunch && onLaunch(p.appId); onClose(); }}>
+                    <SidebarIcon appId={p.appId} color={p.color} />
+                    <span style={{ fontSize: 14, fontWeight: 400, color: "rgba(255,255,255,0.88)" }}>{p.name}</span>
+                  </SidebarRow>
                 ))}
               </div>
             );
           })}
         </div>
 
-        {installApp.state !== "installed" && (
-          <div style={{ padding: "0 12px 10px" }}>
-            <button onClick={async () => { if (installApp.state === "ready") { await installApp.install(); } else { onLaunch && onLaunch("settings"); } onClose(); }}
-              style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", background: "rgba(245,217,106,0.08)", border: "1px solid rgba(245,217,106,0.22)", borderRadius: 10, cursor: "pointer", fontFamily: "'DM Sans',sans-serif", textAlign: "left" }}>
-              <img src="/icons/icon-192.png" alt="" width={28} height={28} style={{ borderRadius: 7 }} />
-              <span>
-                <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#F5D96A" }}>Get the app</span>
-                <span style={{ display: "block", fontSize: 11, color: "rgba(255,255,255,0.45)" }}>Add Ace It to your home screen</span>
-              </span>
-            </button>
-          </div>
-        )}
-
-        {/* Footer */}
-        <div style={{ padding: "12px 20px", borderTop: "1px solid rgba(255,255,255,0.04)", fontSize: 10, color: "rgba(255,255,255,0.12)", fontFamily: "'DM Sans',sans-serif" }}>
-          © 2026 Ace It Galaxy
+        {/* Bottom */}
+        <div style={{ padding: "8px 10px 14px", borderTop: "0.5px solid rgba(255,255,255,0.1)" }}>
+          {installApp.state !== "installed" && (
+            <SidebarRow onClick={async () => { if (installApp.state === "ready") { await installApp.install(); } else { onLaunch && onLaunch("settings"); } onClose(); }}>
+              <img src="/icons/icon-192.png" alt="" width={18} height={18} style={{ borderRadius: 4 }} />
+              <span style={{ fontSize: 14, color: "rgba(255,255,255,0.88)" }}>Get the app</span>
+            </SidebarRow>
+          )}
+          {user && (
+            <SidebarRow onClick={onLogout}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(235,235,245,0.55)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span style={{ fontSize: 14, color: "rgba(235,235,245,0.6)" }}>Sign out</span>
+            </SidebarRow>
+          )}
+          <div style={{ fontSize: 11, color: "rgba(235,235,245,0.28)", padding: "8px 10px 0" }}>© 2026 Ace It Galaxy</div>
         </div>
-      </div>
+      </nav>
     </>
   );
 }
