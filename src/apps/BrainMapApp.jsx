@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
+import { AppTopBar, AppHero, HeroButton } from "../appChrome";
 import { FC_DECKS, aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
@@ -843,46 +844,10 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
       <style>{`* { box-sizing: border-box; } ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; } @keyframes bm-pop { from { opacity:0; transform:scale(0.9) translateY(8px); } to { opacity:1; transform:scale(1) translateY(0); } } @keyframes bm-fade { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } } .bm-card { transition: all 0.22s !important; } .bm-card:hover { transform: translateY(-4px) !important; background: rgba(255,255,255,0.07) !important; } @media (max-width: 768px) { .bm-nav-tabs { display: none !important; } .bm-nav { padding: 0 16px !important; } .bm-main { padding: 28px 16px 60px !important; } .bm-hero { padding: 48px 20px 40px !important; } .bm-cards-grid { grid-template-columns: 1fr !important; } .bm-stats-grid { grid-template-columns: 1fr 1fr !important; } .bm-feats-grid { grid-template-columns: 1fr 1fr !important; } } @media (max-width: 480px) { .bm-feats-grid { grid-template-columns: 1fr !important; } }`}</style>
 
       {/* Nav */}
-      <nav className="bm-nav" style={{ background: "#fff", borderBottom: "1px solid #ECEAE4", position: "sticky", top: 0, zIndex: 100, backdropFilter: "blur(10px)" }}>
-        <div style={{ padding: "0 20px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            {/* Hamburger */}
-            <button aria-label="Open menu" onClick={() => setSidebarOpen(o => !o)}
-              style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, width: 36, height: 36, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4.5, flexShrink: 0 }}
-              onMouseEnter={e => e.currentTarget.style.borderColor = "#ECEAE4"}
-              onMouseLeave={e => e.currentTarget.style.borderColor = "#ECEAE4"}>
-              <div style={{ width: 14, height: 1.5, background: "#5A5752", borderRadius: 1 }} />
-              <div style={{ width: 10, height: 1.5, background: "#5A5752", borderRadius: 1, alignSelf: "flex-start", marginLeft: 2 }} />
-              <div style={{ width: 14, height: 1.5, background: "#5A5752", borderRadius: 1 }} />
-            </button>
-            <button aria-label="Back to Galaxy" onClick={onBack} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", color: "#6F6B63", transition: "all 0.15s" }}
-              onMouseEnter={e => e.currentTarget.style.color = "#1A1814"} onMouseLeave={e => e.currentTarget.style.color = "#6F6B63"}>←<span className="aig-hide-sm"> Galaxy</span></button>
-            <div style={{ width: 1, height: 18, background: "#fff" }} />
-            <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-              <div style={{ width: 30, height: 30, borderRadius: 8, background: "#F0A8C0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>✺</div>
-              <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, fontWeight: 800, color: "#1A1814" }}><span className="aig-hide-sm" style={{ color: "#B8476E" }}>Ace It</span> Brain Map</span>
-            </div>
-          </div>
-          <div className="bm-nav-tabs" style={{ display: "flex", background: "#F1EFEA", borderRadius: 9, padding: 3, gap: 2 }}>
-            {[["home","Home"],["maps","All Maps"],["explore","Explore"]].map(([v,label]) => (
-              <button key={v} onClick={() => setView(v)} style={{ padding: "7px 18px", borderRadius: 7, border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer", background: view === v ? "#ECEAE4" : "transparent", color: view === v ? "#1A1814" : "#6F6B63", transition: "all 0.18s", whiteSpace:"nowrap" }}>{label}</button>
-            ))}
-          </div>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            {user ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: "#1A1814" }}>{user.name}</span>
-                <div style={{ width: 32, height: 32, borderRadius: "50%", background: "linear-gradient(135deg, #F0A8C0, #9B59B6)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Playfair Display', serif", fontSize: 13, fontWeight: 800, color: "#1A1814", cursor: "pointer" }} onClick={() => setSidebarOpen(true)}>{user.avatar}</div>
-              </div>
-            ) : (
-              <>
-                <button onClick={() => openAuth("login")} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, padding: "7px 14px", fontSize: 12, cursor: "pointer", color: "#3A3830" }}>Log In</button>
-                <button onClick={() => openAuth("signup")} style={{ background: "#F0A8C0", border: "none", borderRadius: 6, padding: "7px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer", color: "#1A1814" }}>Sign Up Free</button>
-              </>
-            )}
-          </div>
-        </div>
-      </nav>
+      <AppTopBar name="Brain Map" accent="#F0A8C0" mark="✺"
+        onMenu={() => setSidebarOpen(o => !o)} onBack={onBack} onHome={() => setView("home")}
+        tabs={[["home","Home"],["maps","All Maps"],["explore","Explore"]].map(([v,label]) => ({ label, active: view === v, onClick: () => setView(v) }))}
+        user={user} openAuth={openAuth} onAvatar={() => setSidebarOpen(true)} />
 
       {/* Sidebar overlay + panel — shared across home/maps views */}
       {sidebarOpen && <div onClick={() => setSidebarOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 150, background: "rgba(0,0,0,0.4)", backdropFilter: "blur(4px)" }} />}
@@ -927,42 +892,18 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
       {/* ── HOME view ── */}
       {view === "home" && (
         <div>
-          {/* Hero */}
-          <div className="bm-hero" style={{ padding: "80px 24px 72px", textAlign: "center", position: "relative", overflow: "hidden", background: "#1A1814" }}>
-            <div style={{ position: "absolute", top: -100, left: "50%", transform: "translateX(-50%)", width: 600, height: 400, borderRadius: "50%", background: "radial-gradient(circle, rgba(240,168,192,0.08) 0%, transparent 70%)", pointerEvents: "none" }} />
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(240,168,192,0.1)", border: "1px solid rgba(240,168,192,0.22)", borderRadius: 20, padding: "4px 14px", fontSize: 11, fontWeight: 600, letterSpacing: 2, textTransform: "uppercase", color: "#F0A8C0", marginBottom: 24 }}>
-              ✺ Visual Mind Mapping
-            </div>
-            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(40px, 6vw, 68px)", fontWeight: 900, color: "#F7F6F2", lineHeight: 1.08, marginBottom: 20, letterSpacing: -1.5 }}>
-              <span className="aig-hide-sm" style={{ color: "#F0A8C0" }}>Ace It</span> Brain Map</h1>
-            <p style={{ fontSize: 17, fontWeight: 300, color: "rgba(247,246,242,0.45)", lineHeight: 1.7, maxWidth: 520, margin: "0 auto 40px" }}>
-              Build beautiful mind maps and attach flash card decks directly to topics — so studying and understanding happen in the same place.
-            </p>
-            <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-              <button onClick={() => setShowNewMap(true)} style={{ background: "#F0A8C0", border: "none", borderRadius: 9, padding: "14px 30px", fontSize: 14, fontWeight: 700, cursor: "pointer", color: "#1A1814", transition: "all 0.2s" }}
-                onMouseEnter={e => e.currentTarget.style.opacity = "0.88"} onMouseLeave={e => e.currentTarget.style.opacity = "1"}>
-                + Create New Map
-              </button>
-              <button onClick={() => setView("maps")} style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 9, padding: "14px 30px", fontSize: 14, fontWeight: 500, cursor: "pointer", color: "rgba(247,246,242,0.7)" }}>Browse My Maps</button>
-            </div>
-          </div>
-
-          {/* Stats strip */}
-          <div style={{ background: "#fff", borderTop: "1px solid #ECEAE4", borderBottom: "1px solid #ECEAE4" }}>
-            <div className="bm-stats-grid aig-stats" style={{ maxWidth: 1100, margin: "0 auto", padding: "0 24px", display: "grid", gridTemplateColumns: "repeat(4, 1fr)" }}>
-              {[
-                [maps.length.toString(), "Brain Maps"],
-                [maps.reduce((a, m) => a + m.nodes.length, 0).toString(), "Total Nodes"],
-                [userDecks.length.toString(), "Linked Decks"],
-                [maps.reduce((a, m) => a + m.nodes.filter(n => n.deckIds?.length > 0).length, 0).toString(), "Nodes with Cards"],
-              ].map(([val, lbl], i) => (
-                <div key={lbl} style={{ padding: "22px 0", textAlign: "center", borderRight: i < 3 ? "1px solid #ECEAE4" : "none" }}>
-                  <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 800, color: "#B8476E" }}>{val}</div>
-                  <div style={{ fontSize: 11, fontWeight: 500, color: "#6F6B63", letterSpacing: 1, textTransform: "uppercase", marginTop: 4 }}>{lbl}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <AppHero accent="#F0A8C0" accentText="Ace It" accentFirst title="Brain Map"
+            subtitle="Build beautiful mind maps and attach flash card decks directly to topics, so studying and understanding happen in the same place."
+            actions={<>
+              <HeroButton accent="#F0A8C0" onClick={() => setShowNewMap(true)}>+ Create new map</HeroButton>
+              <HeroButton accent="#F0A8C0" variant="secondary" onClick={() => setView("maps")}>Browse my maps</HeroButton>
+            </>}
+            stats={[
+              { value: maps.length, label: "Brain maps" },
+              { value: maps.reduce((a, m) => a + m.nodes.length, 0), label: "Total nodes" },
+              { value: userDecks.length, label: "Linked decks" },
+              { value: maps.reduce((a, m) => a + m.nodes.filter(n => n.deckIds?.length > 0).length, 0), label: "Nodes with cards" },
+            ]} />
 
           {/* Recent maps */}
           <div style={{ maxWidth: 1100, margin: "0 auto", padding: "60px 24px" }}>

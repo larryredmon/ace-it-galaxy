@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
+import { AppTopBar, AppHero, HeroButton } from "../appChrome";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
@@ -310,79 +311,27 @@ ${user?.name ? `The user's name is ${user.name}.` : ""}`,
       </div>
 
       {/* ── NAV ── */}
-      <nav style={{ background:"#fff", borderBottom:`1px solid ${J_LIGHT}55`, position:"sticky", top:0, zIndex:100, height:60, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 20px" }}>
-        <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-          {/* Hamburger */}
-          <button aria-label="Open menu" onClick={()=>setSidebarOpen(true)} style={{ background:"none", border:`1px solid ${J_LIGHT}`, borderRadius:7, width:36, height:36, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:4, transition:"all 0.18s", flexShrink:0 }}
-            onMouseEnter={e=>{e.currentTarget.style.borderColor=J_COLOR;e.currentTarget.style.background=`${J_COLOR}08`;}}
-            onMouseLeave={e=>{e.currentTarget.style.borderColor=J_LIGHT;e.currentTarget.style.background="none";}}>
-            <div style={{ width:14, height:1.5, background:J_COLOR, borderRadius:1 }} />
-            <div style={{ width:10, height:1.5, background:"#8C8880", borderRadius:1 }} />
-            <div style={{ width:14, height:1.5, background:J_COLOR, borderRadius:1 }} />
-          </button>
-          <button aria-label="Back to Galaxy" onClick={onBack} style={{ background:"none", border:`1px solid ${J_LIGHT}`, borderRadius:7, padding:"6px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#6F6B63", transition:"all 0.18s", whiteSpace:"nowrap", flexShrink:0 }}
-            onMouseEnter={e=>{e.currentTarget.style.borderColor=J_COLOR;e.currentTarget.style.color=J_COLOR;}}
-            onMouseLeave={e=>{e.currentTarget.style.borderColor=J_LIGHT;e.currentTarget.style.color="#6F6B63";}}>←<span className="aig-hide-sm"> Galaxy</span></button>
-          <div style={{ width:1, height:20, background:J_LIGHT, flexShrink:0 }} />
-          <div style={{ display:"flex", alignItems:"center", gap:9 }}>
-            <div style={{ width:32, height:32, borderRadius:9, background:`linear-gradient(135deg, ${J_COLOR}, ${J_DARK})`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:16 }}><Icon e="✍" /></div>
-            <span className="aig-hide-sm" style={{ fontFamily:"'Playfair Display',serif", fontSize:18, fontWeight:800, color:"#1A1814" }}>
-              <span style={{ color: J_COLOR }}>Ace It</span> Journal
-            </span>
-          </div>
-        </div>
-        <div style={{ display:"flex", gap:8 }}>
-          {[[<Icon e="📖" />,"home"],[<Icon e="✍" />,"write"],[<Icon e="🗂" />,"browse"]].map(([icon, v]) => (
-            <button key={v} onClick={() => setView(v)} aria-label={v.charAt(0).toUpperCase()+v.slice(1)}
-              style={{ padding:"7px 16px", borderRadius:8, border:"none", fontSize:13, fontWeight:600, cursor:"pointer", transition:"all 0.18s", background: view===v ? J_COLOR : "transparent", color: view===v ? "#fff" : "#6F6B63" }}
-              onKeyDown={e => { if (e.key===" ") e.preventDefault(); }}>
-              {icon}<span className="aig-hide-sm"> {v.charAt(0).toUpperCase()+v.slice(1)}</span>
-            </button>
-          ))}
-        </div>
-        {user ? (
-          <div style={{ display:"flex", alignItems:"center", gap:8, cursor:"pointer" }} onClick={() => setSidebarOpen(true)}>
-            <span className="j-nav-name" style={{ fontSize:12, fontWeight:700, color:"#3A3830" }}>{user.name}</span>
-            <div style={{ width:30, height:30, borderRadius:"50%", background:`linear-gradient(135deg, ${J_COLOR}, ${J_DARK})`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:800, color:"#fff" }}>{user.name?.[0]||"U"}</div>
-          </div>
-        ) : (
-          <button onClick={() => openAuth("signup")} style={{ background:J_COLOR, border:"none", borderRadius:8, padding:"8px 18px", fontSize:13, fontWeight:700, cursor:"pointer", color:"#fff" }}>Sign Up Free</button>
-        )}
-      </nav>
+      <AppTopBar name="Journal" accent={J_COLOR} mark={<Icon e="✍" />}
+        onMenu={()=>setSidebarOpen(true)} onBack={onBack} onHome={()=>setView("home")}
+        tabs={[["home","Home"],["write","Write"],["browse","Browse"]].map(([v,label])=>({ label, active: view===v, onClick: ()=>setView(v) }))}
+        user={user} openAuth={openAuth} onAvatar={()=>setSidebarOpen(true)} />
 
       {/* ── HOME VIEW ── */}
-      {view === "home" && (
-        <div className="j-main" style={{ maxWidth:900, margin:"0 auto", padding:"48px 28px", animation:"j-fade 0.5s ease both" }}>
-
-          {/* Welcome header */}
-          <div style={{ marginBottom:40 }}>
-            <div style={{ display:"inline-flex", alignItems:"center", gap:8, background:`${J_COLOR}12`, border:`1px solid ${J_COLOR}30`, borderRadius:20, padding:"4px 14px", marginBottom:16 }}>
-              <span style={{ fontSize:11, fontWeight:700, letterSpacing:2, color:J_COLOR, textTransform:"uppercase" }}>Your Private Space</span>
-            </div>
-            <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:"clamp(28px,4vw,44px)", fontWeight:900, letterSpacing:-1, color:"#1A1814", lineHeight:1.1, marginBottom:10 }}>
-              Hey {user?.name?.split(" ")[0] || "there"}<br/>
-              <span style={{ color:J_COLOR }}>What's on your mind?</span>
-            </h1>
-            <p style={{ fontSize:15, color:"#6F6B63", lineHeight:1.7, maxWidth:500 }}>
-              This is your private space. Write freely, reflect deeply, and track your journey — mental health, daily life, goals, and everything in between.
-            </p>
-          </div>
-
-          {/* Stats bar */}
-          <div className="j-stats-strip" style={{ display:"flex", gap:12, marginBottom:36 }}>
-            {[
-              { label:"Entries",    value:entries.length,       icon:null },
-              { label:"Day Streak", value:`${streakDays}d`,     icon:null },
-              { label:"Words",      value:totalWords.toLocaleString(), icon:null },
-              { label:"This Week",  value:entries.filter(e => new Date(e.createdAt) > new Date(Date.now()-604800000)).length, icon:null },
-            ].map(({ label, value, icon }) => (
-              <div key={label} style={{ flex:1, background:"#fff", border:`1px solid ${J_LIGHT}88`, borderRadius:14, padding:"18px 16px", textAlign:"center" }}>
-                <div style={{ fontSize:20, marginBottom:6 }}>{icon}</div>
-                <div style={{ fontFamily:"'Playfair Display',serif", fontSize:22, fontWeight:900, color:J_COLOR, marginBottom:3 }}>{value}</div>
-                <div style={{ fontSize:10, fontWeight:700, color:"#6B675F", textTransform:"uppercase", letterSpacing:1 }}>{label}</div>
-              </div>
-            ))}
-          </div>
+      {view === "home" && (<>
+        <AppHero accent="#C98AE0" eyebrow="Your private space"
+          title={<>Hey {user?.name?.split(" ")[0] || "there"}<br/></>} accentText="What's on your mind?"
+          subtitle="Write freely, reflect deeply, and track your journey: mental health, daily life, goals, and everything in between."
+          actions={<>
+            <HeroButton accent="#C98AE0" onClick={() => setView("write")}>Write today's entry</HeroButton>
+            {entries.length > 0 && <HeroButton accent="#C98AE0" variant="secondary" onClick={() => setView("browse")}>Browse entries</HeroButton>}
+          </>}
+          stats={[
+            { label:"Entries", value:entries.length },
+            { label:"Day streak", value:streakDays },
+            { label:"Words", value:totalWords.toLocaleString() },
+            { label:"This week", value:entries.filter(e => new Date(e.createdAt) > new Date(Date.now()-604800000)).length },
+          ]} />
+        <div className="j-main" style={{ maxWidth:900, margin:"0 auto", padding:"32px 28px 48px", animation:"j-fade 0.5s ease both" }}>
 
           {/* Quick write + today's prompt */}
           <div className="j-prompts-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16, marginBottom:36 }}>
@@ -451,7 +400,7 @@ ${user?.name ? `The user's name is ${user.name}.` : ""}`,
             </div>
           )}
         </div>
-      )}
+      </>)}
 
       {/* ── WRITE VIEW ── */}
       {view === "write" && (

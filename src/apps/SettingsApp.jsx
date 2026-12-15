@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { auth, googleProvider, appleProvider, db } from "../firebase";
+import { AppTopBar } from "../appChrome";
 import { useState, useEffect } from "react";
 import { sendEmailVerification, linkWithPopup, reauthenticateWithCredential, EmailAuthProvider, reauthenticateWithPopup, updateProfile, verifyBeforeUpdateEmail, updatePassword, linkWithCredential } from "firebase/auth";
 import { cloudSync } from "../cloudSync";
@@ -219,14 +220,8 @@ function SettingsApp({ user, onBack, openAuth, onLogout, onDeleted, onNameChange
   return (
     <div style={{ minHeight: "100vh", background: "#F7F6F2", fontFamily: "'DM Sans', sans-serif", color: INK, textAlign: "left" }}>
       {/* Header */}
-      <header style={{ position: "sticky", top: 0, zIndex: 20, background: "rgba(255,255,255,0.92)", backdropFilter: "blur(10px)", borderBottom: `1px solid ${LINE}` }}>
-        <div style={{ maxWidth: 760, margin: "0 auto", height: 60, padding: "0 20px", display: "flex", alignItems: "center", gap: 14 }}>
-          <button aria-label="Back to Galaxy" style={{ ...btn(false), height: 32, padding: "0 12px" }} onClick={onBack}>←<span className="aig-hide-sm"> Galaxy</span></button>
-          <div style={{ width: 1, height: 22, background: LINE }} />
-          <AceHead size={28} />
-          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, fontWeight: 800, color: INK }}>Settings</span>
-        </div>
-      </header>
+      <AppTopBar name="Settings" accent="#8E8E93" mark={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>}
+        onBack={onBack} user={user} openAuth={openAuth} />
 
       <main style={{ maxWidth: 760, margin: "0 auto", padding: "32px 20px 80px" }}>
         {msg && <div role="status" style={{ display: "flex", gap: 10, alignItems: "flex-start", background: msg.type === "ok" ? "#E9F7EF" : "#FDECEA", border: `1px solid ${msg.type === "ok" ? "#B7E4C7" : "#F3C9C4"}`, color: msg.type === "ok" ? "#1E7A46" : "#B42318", borderRadius: 10, padding: "12px 14px", marginBottom: 24, fontSize: 13, fontWeight: 500, lineHeight: 1.5 }}>

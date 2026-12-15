@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
+import { AppTopBar, AppHero, HeroButton } from "../appChrome";
 import { FC_DECKS, aiFetch, tpSync } from "../shared.jsx";
 import { auth, appCheckHeader } from "../firebase";
 import { STANDARD_SUBJECTS, normalizeSubject, completeCards, MIN_PUBLIC_CARDS } from "../deckRules.js";
@@ -486,54 +487,10 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
       `}</style>
 
       {/* ── NAV ──────────────────────────────────────────────────────────── */}
-      <nav style={{ background: "#fff", borderBottom: "1px solid #ECEAE4", position: "sticky", top: 0, zIndex: 100 }}>
-        <div style={{ padding: "0 20px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          {/* Hamburger + Back + Logo */}
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <button aria-label="Open menu" onClick={() => setSidebarOpen(o => !o)} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, width: 36, height: 36, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, transition: "all 0.18s", flexShrink: 0 }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = "#1A1814"; e.currentTarget.style.background = "#F7F6F2"; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = "#ECEAE4"; e.currentTarget.style.background = "none"; }}>
-              <div style={{ width: 14, height: 1.5, background: "#1A1814", borderRadius: 1 }} />
-              <div style={{ width: 10, height: 1.5, background: "#8C8880", borderRadius: 1 }} />
-              <div style={{ width: 14, height: 1.5, background: "#1A1814", borderRadius: 1 }} />
-            </button>
-            <button aria-label="Back to Galaxy" onClick={onBack} style={{ background:"none", border:"1px solid #D8D5CE", borderRadius:7, padding:"6px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#6B675F", transition:"all 0.18s", whiteSpace:"nowrap", flexShrink:0 }}
-              onMouseEnter={e=>{e.currentTarget.style.borderColor="#1A1814";e.currentTarget.style.color="#1A1814";}}
-              onMouseLeave={e=>{e.currentTarget.style.borderColor="#D8D5CE";e.currentTarget.style.color="#8C8880";}}>←<span className="aig-hide-sm"> Galaxy</span></button>
-            <div style={{ width:1, height:20, background:"#ECEAE4", flexShrink:0 }} />
-            <div onClick={goHome} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
-              <div style={{ width: 32, height: 32, background: "#F5C842", borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, color: "#1A1814" }}>✦</div>
-              <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, fontWeight: 800, color: "#1A1814" }}><span className="aig-hide-sm" style={{ color: "#C8900A" }}>Ace It</span> Flash Cards</span>
-            </div>
-          </div>
-
-          {/* Nav links */}
-          <div className="fc-nav-links" style={{ display: "flex", gap: 28, alignItems: "center" }}>
-            {[["Home", "home"], ["My Library", "library"], ["Public Library", "public"]].map(([label, v]) => (
-              <span key={v} className="fc-nav-link" onClick={() => setView(v)} style={{ fontSize: 14, fontWeight: 500, color: view === v ? "#1A1814" : "#8C8880", cursor: "pointer", borderBottom: view === v ? "2px solid #1A1814" : "2px solid transparent", paddingBottom: 2, whiteSpace:"nowrap" }}>{label}</span>
-            ))}
-          </div>
-
-          {/* Right — user only */}
-          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            {user ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <div style={{ textAlign: "right" }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#1A1814" }}>{user.name}</div>
-                  
-                </div>
-                <div style={{ width: 32, height: 32, borderRadius: "50%", background: "linear-gradient(135deg, #1A1814, #4F6EF7)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Playfair Display', serif", fontSize: 13, fontWeight: 800, color: "#F7F6F2", cursor: "pointer" }}
-                  onClick={() => setSidebarOpen(true)}>{user.avatar}</div>
-              </div>
-            ) : (
-              <>
-                <button onClick={() => openAuth("login")} style={{ background: "none", border: "1px solid #D8D5CE", borderRadius: 6, padding: "7px 16px", fontSize: 13, fontWeight: 500, cursor: "pointer", color: "#5A5752", transition: "all 0.18s" }}>Log In</button>
-                <button className="fc-btn" onClick={() => openAuth("signup")} style={{ background: "#1A1814", border: "none", borderRadius: 6, padding: "7px 16px", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "#F7F6F2", transition: "all 0.18s" }}>Sign Up Free</button>
-              </>
-            )}
-          </div>
-        </div>
-      </nav>
+      <AppTopBar name="Flash Cards" accent="#F5C842" mark="✦"
+        onMenu={() => setSidebarOpen(o => !o)} onBack={onBack} onHome={goHome}
+        tabs={[["Home","home"],["My Library","library"],["Public Library","public"]].map(([label,v]) => ({ label, active: view === v, onClick: () => setView(v) }))}
+        user={user} openAuth={openAuth} onAvatar={() => setSidebarOpen(true)} />
 
       {/* ── SIDEBAR ──────────────────────────────────────────────────────── */}
       <FCSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} decks={decks} view={view} setView={(v) => { fcNavigate(v); setSidebarOpen(false); setActiveDeck(null); }} onBack={onBack} user={user} openAuth={openAuth} onLogout={onLogout} />
@@ -557,59 +514,37 @@ const mastery = newCards.length > 0 ? Math.round(mastered/newCards.length*100) :
 function FCHomeView({ decks, onOpenDeck, onStartStudy, onGoLibrary, onNewDeck, onQuickBuild, user }) {
   return (
     <div>
-      {/* Hero */}
-      <section style={{ background: "#1A1814", color: "#F7F6F2", padding: "80px 24px 72px" }}>
-        <div style={{ maxWidth: 740, margin: "0 auto", textAlign: "center" }}>
-          <div className="fc-fade-up" style={{ animationDelay: "0s", display: "inline-block", background: "rgba(247,246,242,0.1)", border: "1px solid rgba(247,246,242,0.15)", borderRadius: 20, padding: "4px 14px", fontSize: 11, fontWeight: 600, letterSpacing: 2, textTransform: "uppercase", color: "rgba(247,246,242,0.6)", marginBottom: 24 }}>
-            Ace It Flash Cards
-          </div>
-          {typeof user !== "undefined" && user?.name && <div className="fc-fade-up" style={{ animationDelay:"0.04s", fontSize:14, color:"rgba(247,246,242,0.45)", marginBottom:8 }}>Welcome back, <span style={{ color:"#F7F6F2", fontWeight:600 }}>{user.name.split(" ")[0]}</span></div>}
-          <h1 className="fc-fade-up" style={{ animationDelay: "0.08s", fontFamily: "'Playfair Display', serif", fontSize: "clamp(42px, 6vw, 68px)", fontWeight: 900, lineHeight: 1.05, letterSpacing: -1.5, marginBottom: 22, color: "#F7F6F2" }}>
-            <span className="aig-hide-sm" style={{ color: "#F5C842" }}>Ace It</span> Flash Cards
-          </h1>
-          <p className="fc-fade-up" style={{ animationDelay: "0.16s", fontSize: 17, fontWeight: 300, color: "rgba(247,246,242,0.55)", lineHeight: 1.7, marginBottom: 36, maxWidth: 520, margin: "0 auto 36px" }}>
-            Build flash card decks, flip through terms, and track your mastery — built for students who are serious about passing.
-          </p>
-          <div className="fc-fade-up" style={{ animationDelay: "0.24s", display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-            <button className="fc-btn" onClick={onGoLibrary} style={{ background: "#F5C842", border: "none", borderRadius: 8, padding: "13px 28px", fontSize: 14, fontWeight: 700, cursor: "pointer", color: "#1A1814", transition: "all 0.2s" }}>Browse My Decks</button>
-            <button style={{ background: "transparent", border: "1px solid rgba(247,246,242,0.2)", borderRadius: 8, padding: "13px 28px", fontSize: 14, fontWeight: 500, cursor: "pointer", color: "rgba(247,246,242,0.7)" }} onClick={onNewDeck}>Create a Deck</button>
-            <button style={{ background: "transparent", border: "1px solid #F5C84255", borderRadius: 8, padding: "13px 28px", fontSize: 14, fontWeight: 500, cursor: "pointer", color: "#F5C842" }} onClick={onQuickBuild}>Quick Build</button>
-          </div>
-        </div>
-      </section>
-
-
-
-      {/* Due today CTA */}
-      {(()=>{const now=Date.now();const decks=(()=>{try{return JSON.parse(localStorage.getItem("tp_fc_decks")||"[]");}catch{return[];}})();const due=decks.reduce((a,d)=>a+(d.cards||[]).filter(c=>!c.dueDate||new Date(c.dueDate).getTime()<=now).length,0);if(due===0)return null;return(
-        <div style={{ background:"#F5C84215", borderBottom:"1px solid #F5C84230", padding:"12px 24px", display:"flex", alignItems:"center", justifyContent:"center", gap:12 }}>
-          
-          <span style={{ fontSize:13, fontWeight:700, color:"#1A1814" }}>You have <span style={{ color:"#C8900A" }}>{due} card{due!==1?"s":""}</span> due for review today</span>
-          <a href="#my-library" style={{ background:"#F5C842", border:"none", borderRadius:7, padding:"6px 16px", fontSize:12, fontWeight:700, cursor:"pointer", color:"#1A1814", textDecoration:"none" }}>Study Now →</a>
-        </div>
-      );})()}
-      {/* Stats strip */}
-      <div style={{ background: "#ECEAE4", borderBottom: "1px solid #D8D5CE" }}>
-        {(()=>{
-              const decks=(()=>{try{return JSON.parse(localStorage.getItem("tp_fc_decks")||"[]");}catch{return[];}})();
-              const totalCards=decks.reduce((a,d)=>a+(d.cards?.length||0),0);
-              const avgMastery=decks.length?Math.round(decks.reduce((a,x)=>a+(x.mastery||0),0)/decks.length):null;
-              const streak=currentStreak();
-              const items=[[decks.length.toString(),"Study Decks"],[totalCards.toString(),"Total Cards"]];
-              if(avgMastery!==null&&avgMastery>0) items.push([avgMastery+"%","Avg Mastery"]);
-              if(streak>0) items.push([streak.toString(),"Day Streak"]);
-              return (
-        <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 24px", display: "grid", gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
-          {items.map(([val, lbl], i) => (
-            <div key={lbl} style={{ padding: "20px 0", textAlign: "center", borderRight: i < items.length - 1 ? "1px solid #D8D5CE" : "none" }}>
-              <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 26, fontWeight: 800, color: "#1A1814" }}>{val}</div>
-              <div style={{ fontSize: 11, fontWeight: 500, color: "#6B675F", letterSpacing: 1, textTransform: "uppercase", marginTop: 3 }}>{lbl}</div>
+      {(()=>{
+        const now=Date.now();
+        const all=(()=>{try{return JSON.parse(localStorage.getItem("tp_fc_decks")||"[]");}catch{return[];}})();
+        const totalCards=all.reduce((a,d)=>a+(d.cards?.length||0),0);
+        const avgMastery=all.length?Math.round(all.reduce((a,x)=>a+(x.mastery||0),0)/all.length):null;
+        const streak=currentStreak();
+        const stats=[{value:all.length,label:"Study decks"},{value:totalCards,label:"Total cards"}];
+        if(avgMastery!==null&&avgMastery>0) stats.push({value:avgMastery+"%",label:"Avg mastery"});
+        if(streak>0) stats.push({value:streak,label:"Day streak"});
+        const due=all.reduce((a,d)=>a+(d.cards||[]).filter(c=>!c.dueDate||new Date(c.dueDate).getTime()<=now).length,0);
+        return (<>
+          <AppHero accent="#F5C842"
+            above={user?.name ? <>Welcome back, <span style={{ color:"#F5F5F7", fontWeight:600 }}>{user.name.split(" ")[0]}</span></> : null}
+            accentText="Ace It" accentFirst title="Flash Cards"
+            subtitle="Build flash card decks, flip through terms, and track your mastery. Built for students who are serious about passing."
+            actions={<>
+              <HeroButton accent="#F5C842" onClick={onGoLibrary}>Browse my decks</HeroButton>
+              <HeroButton accent="#F5C842" variant="secondary" onClick={onNewDeck}>Create a deck</HeroButton>
+              <HeroButton accent="#F5C842" variant="secondary" onClick={onQuickBuild}>Quick build</HeroButton>
+            </>}
+            stats={stats} />
+          {due>0 && (
+            <div style={{ maxWidth:1120, margin:"16px auto 0", padding:"0 24px" }}>
+              <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:14, flexWrap:"wrap", background:"#fff", border:"0.5px solid rgba(0,0,0,0.1)", borderRadius:16, padding:"14px 20px" }}>
+                <span style={{ fontSize:14, fontWeight:500, color:"#1D1D1F" }}>You have <span style={{ color:"#B8860B", fontWeight:600 }}>{due} card{due!==1?"s":""}</span> due for review today</span>
+                <button onClick={onGoLibrary} style={{ background:"#F5C842", border:"none", cursor:"pointer", borderRadius:980, padding:"7px 16px", fontSize:13, fontWeight:600, color:"#1D1D1F" }}>Study now</button>
+              </div>
             </div>
-          ))}
-        </div>
-              );
-            })()}
-      </div>
+          )}
+        </>);
+      })()}
 
       {/* Recent Decks */}
       <section style={{ maxWidth: 1100, margin: "0 auto", padding: "60px 24px" }}>

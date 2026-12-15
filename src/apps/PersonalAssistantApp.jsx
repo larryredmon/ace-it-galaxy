@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { createAvatar } from "@dicebear/core";
+import { AppTopBar, AppHero, HeroButton } from "../appChrome";
 import * as toonHead from "@dicebear/toon-head";
 import { useState, useRef, useEffect } from "react";
 import { AceHead, PA_COLOR, PA_DARK, PA_GLOW, aceRemember, aiFetch, tpSync } from "../shared.jsx";
@@ -272,20 +273,20 @@ function PASidebar({ isOpen, onClose, view, setView, onBack, user, openAuth, onL
 // ── Home view input bar for PA
 function HomeInputBar({ onSend, PA_GLOW, PA_COLOR }) {
   const [homeInput, setHomeInput] = useState("");
+  const ready = !!homeInput.trim();
   return (
-    <div style={{ display: "flex", gap: 10, marginTop: 20, maxWidth: 580 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 6, margin: "30px auto 0", maxWidth: 560, padding: 6, borderRadius: 980, background: "rgba(255,255,255,0.08)", border: "0.5px solid rgba(255,255,255,0.16)" }}>
       <input
+        aria-label="Ask Ace anything"
         value={homeInput}
         onChange={e => setHomeInput(e.target.value)}
-        onKeyDown={e => { if (e.key === " ") e.stopPropagation(); if (e.key === "Enter" && homeInput.trim()) { onSend(homeInput); setHomeInput(""); } }}
+        onKeyDown={e => { if (e.key === " ") e.stopPropagation(); if (e.key === "Enter" && ready) { onSend(homeInput); setHomeInput(""); } }}
         placeholder="Ask me anything…"
-        style={{ flex: 1, padding: "14px 18px", borderRadius: 12, border: "1.5px solid #D8ECFF", fontSize: 14, fontFamily: "'DM Sans', sans-serif", outline: "none", color: "#1A1814", background: "#F7F6F2", boxSizing: "border-box", transition: "border-color 0.18s" }}
-        onFocus={e => { e.target.style.borderColor = PA_GLOW; e.target.style.background = "#fff"; }}
-        onBlur={e => { e.target.style.borderColor = "#D8ECFF"; e.target.style.background = "#F7F6F2"; }}
+        style={{ flex: 1, minWidth: 0, padding: "10px 14px", border: "none", background: "transparent", fontSize: 15, fontFamily: "inherit", outline: "none", color: "#F5F5F7" }}
       />
-      <button onClick={() => { if (homeInput.trim()) { onSend(homeInput); setHomeInput(""); } }}
-        style={{ padding: "14px 22px", borderRadius: 12, border: "none", background: homeInput.trim() ? `linear-gradient(135deg, ${PA_GLOW}, ${PA_COLOR})` : "#ECEAE4", color: homeInput.trim() ? "#fff" : "#A8A59E", fontSize: 14, fontWeight: 700, cursor: homeInput.trim() ? "pointer" : "default", transition: "all 0.18s", flexShrink: 0, fontFamily: "'DM Sans', sans-serif" }}>
-        Send →
+      <button onClick={() => { if (ready) { onSend(homeInput); setHomeInput(""); } }} disabled={!ready}
+        style={{ height: 40, padding: "0 20px", borderRadius: 980, border: "none", background: ready ? PA_COLOR : "rgba(255,255,255,0.12)", color: ready ? "#1D1D1F" : "rgba(245,245,247,0.5)", fontSize: 14, fontWeight: 600, cursor: ready ? "pointer" : "default", transition: "all 0.18s", flexShrink: 0, fontFamily: "inherit" }}>
+        Send
       </button>
     </div>
   );
@@ -542,26 +543,13 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
   };
 
   // ── HOME VIEW ──
-  const HomeView = () => (
-    <div style={{ maxWidth: 860, margin: "0 auto", padding: "48px 28px" }}>
-      {/* Welcome header */}
-      <div style={{ marginBottom: 40 }}>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: `${PA_COLOR}18`, border: `1px solid ${PA_COLOR}44`, borderRadius: 20, padding: "4px 14px", marginBottom: 18 }}>
-          <AceHead size={18} />
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, color: PA_GLOW, textTransform: "uppercase" }}>Ace · Your study owl</span>
-        </div>
-        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(30px, 4vw, 44px)", fontWeight: 900, color: "#1A1814", lineHeight: 1.1, marginBottom: 12, letterSpacing: -1 }}>
-          Hey {user?.name?.split(" ")[0] || "there"}<br />
-          <span style={{ color: PA_GLOW }}>What are we</span> working on today?
-        </h1>
-        <p style={{ fontSize: 15, color: "#6F6B63", lineHeight: 1.7, maxWidth: 520, margin: "0 auto", textAlign: "center" }}>
-          Ask me anything — explain concepts, build study plans, quiz you, or just talk through what's on your mind.
-        </p>
-
-        {/* Inline chat bar — sends and opens chat view */}
-        <HomeInputBar onSend={(text) => { setView("chat"); setTimeout(() => sendMessage(text), 80); }} PA_GLOW={PA_GLOW} PA_COLOR={PA_COLOR} />
-      </div>
-
+  const HomeView = () => (<>
+    <AppHero accent={PA_COLOR} eyebrow={<span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><AceHead size={20} />Ace, your study owl</span>}
+      title={<>Hey {user?.name?.split(" ")[0] || "there"}<br /></>} accentText="What are we working on today?"
+      subtitle="Ask me anything: explain concepts, build study plans, quiz you, or just talk through what's on your mind.">
+      <HomeInputBar onSend={(text) => { setView("chat"); setTimeout(() => sendMessage(text), 80); }} PA_GLOW={PA_GLOW} PA_COLOR={PA_COLOR} />
+    </AppHero>
+    <div style={{ maxWidth: 860, margin: "0 auto", padding: "40px 28px 48px" }}>
       {/* Quick start — suggested prompts */}
       <div style={{ marginBottom: 44 }}>
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 14 }}>Quick Start</div>
@@ -594,7 +582,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
         ))}
       </div>
     </div>
-  );
+  </>);
 
   // ── CHAT VIEW ──
   const ChatView = () => {
@@ -1217,49 +1205,10 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
       <PASidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} view={view} setView={setView} onBack={onBack} user={user} openAuth={openAuth} onLogout={onLogout} avatar={avatar} />
 
       {/* Top nav */}
-      <nav className="pa-nav" style={{ background: "#fff", borderBottom: "1px solid #ECEAE4", position: "sticky", top: 0, zIndex: 100, height: 64, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 28px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <button aria-label="Open menu" onClick={()=>setSidebarOpen(true)} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 8, padding: "7px 12px", cursor: "pointer", color: "#6F6B63", fontSize: 16, transition: "all 0.15s", lineHeight: 1 }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = PA_GLOW; e.currentTarget.style.color = PA_GLOW; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = "#ECEAE4"; e.currentTarget.style.color = "#6F6B63"; }}><Icon e="☰" /></button>
-          <button aria-label="Back to Galaxy" onClick={onBack} style={{background:"none",border:"1px solid #D8ECFF",borderRadius:7,padding:"5px 12px",fontSize:12,fontWeight:600,cursor:"pointer",color:"#6B675F",whiteSpace:"nowrap"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=PA_GLOW;e.currentTarget.style.color=PA_GLOW;}} onMouseLeave={e=>{e.currentTarget.style.borderColor="#D8ECFF";e.currentTarget.style.color="#8C8880";}}>←<span className="aig-hide-sm"> Galaxy</span></button>
-          <div style={{ width: 1, height: 20, background: "#ECEAE4" }} />
-          <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-            <div style={{ width: 32, height: 32, borderRadius: 9, background: `linear-gradient(135deg, ${PA_GLOW}, ${PA_COLOR})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}><AceHead size={32} /></div>
-            <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 17, fontWeight: 800, color: "#1A1814" }}>
-              <span style={{ color: PA_GLOW }}>Ace</span><span className="aig-hide-sm"> · Personal Assistant</span>
-            </span>
-          </div>
-        </div>
-
-        {/* View tabs */}
-        <div className="pa-nav-tabs" style={{ display: "flex", background: "#F1EFEA", borderRadius: 9, padding: 3, gap: 2 }}>
-          {[[<Icon e="⌂" />,"home"],[<Icon e="💬" />,"chat"],[<Icon e="📅" />,"planner"],[<Icon e="🎯" />,"goals"],[<Icon e="📊" />,"progress"],[<Icon e="🧑" />,"avatar"],[<Icon e="⚙" />,"prefs"]].map(([icon, v]) => (
-            <button key={v} onClick={() => setView(v)} title={VIEW_TITLES[v]} aria-label={VIEW_TITLES[v]}
-              onKeyDown={e => { if (e.key === " ") e.preventDefault(); }}
-              style={{ padding: "7px 12px", borderRadius: 6, border: "none", fontSize: 14, cursor: "pointer", transition: "all 0.18s", background: view === v ? "#fff" : "transparent", color: view === v ? PA_GLOW : "#8C8880", boxShadow: view === v ? "0 1px 6px rgba(72,152,232,0.15)" : "none" }}>
-              {icon}
-            </button>
-          ))}
-        </div>
-
-        {/* User */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {user ? (
-            <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-              <span className="pa-nav-name" style={{ fontSize: 12, fontWeight: 700, color: "#3A4858" }}>{user.name}</span>
-              <div style={{ width: 34, height: 34, borderRadius: "50%", overflow:"hidden", background: avatar?.skinColor ? "#fff" : `linear-gradient(135deg, ${PA_DARK}, ${PA_GLOW})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 800, color: "#fff", border:`2px solid ${PA_COLOR}` }}>
-                {avatar?.skinColor ? <AvatarHead avatar={avatar} size={34}/> : user.avatar}
-              </div>
-            </div>
-          ) : (
-            <>
-              <button onClick={() => openAuth("login")}  style={{ background: "none", border: "1px solid #D8ECFF", borderRadius: 7, padding: "7px 14px", fontSize: 12, fontWeight: 500, cursor: "pointer", color: "#6F6B63" }}>Log In</button>
-              <button onClick={() => openAuth("signup")} style={{ background: PA_GLOW,  border: "none",             borderRadius: 7, padding: "7px 14px", fontSize: 12, fontWeight: 700, cursor: "pointer", color: "#fff"    }}>Sign Up</button>
-            </>
-          )}
-        </div>
-      </nav>
+      <AppTopBar name="Personal Assistant" accent={PA_COLOR} mark={<AceHead size={30} />}
+        onMenu={()=>setSidebarOpen(true)} onBack={onBack} onHome={() => setView("home")}
+        tabs={[[<Icon e="⌂" />,"home"],[<Icon e="💬" />,"chat"],[<Icon e="📅" />,"planner"],[<Icon e="🎯" />,"goals"],[<Icon e="📊" />,"progress"],[<Icon e="🧑" />,"avatar"],[<Icon e="⚙" />,"prefs"]].map(([icon, v]) => ({ label: VIEW_TITLES[v], icon, active: view === v, onClick: () => setView(v) }))}
+        user={user} openAuth={openAuth} onAvatar={() => setView("avatar")} />
 
       {/* Main content */}
       <main className="pa-main" style={{ overflowY: view === "chat" ? "hidden" : "auto" }}>

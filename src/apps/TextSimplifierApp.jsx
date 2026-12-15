@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
+import { AppTopBar, AppHero, HeroButton } from "../appChrome";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
@@ -7,7 +8,7 @@ import { Icon } from "../shared.jsx";
 const READING_LEVELS = [
   { id: "kid",      label: "Kid",       emoji: null, desc: "Age 8–10 · Simple words, short sentences" },
   { id: "teen",     label: "Teen",      emoji: null, desc: "Age 13–15 · Conversational and clear" },
-  { id: "adult",    label: "Adult",     emoji: "‍", desc: "Standard reading level · Plain language" },
+  { id: "adult",    label: "Adult",     emoji: null, desc: "Standard reading level · Plain language" },
   { id: "student",  label: "Student",   emoji: null, desc: "College-ready · Concise and precise" },
 ];
 
@@ -393,70 +394,14 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
       `}</style>
 
       {/* ── Nav ── */}
-      <nav style={{ background: "#fff", borderBottom: "1px solid #ECEAE4", position: "sticky", top: 0, zIndex: 100 }}>
-        <div style={{ padding: "0 20px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <button aria-label="Open menu" onClick={()=>setTsMenuOpen(o=>!o)} style={{background:"none",border:"1px solid #ECEAE4",borderRadius:7,width:34,height:34,cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:4,flexShrink:0}} onMouseEnter={e=>e.currentTarget.style.borderColor="#1A1814"} onMouseLeave={e=>e.currentTarget.style.borderColor="#ECEAE4"}>
-              <div style={{width:13,height:1.5,background:"#6B6860",borderRadius:1}}/><div style={{width:9,height:1.5,background:"#6B6860",borderRadius:1,alignSelf:"flex-start",marginLeft:2}}/><div style={{width:13,height:1.5,background:"#6B6860",borderRadius:1}}/>
-            </button>
-            <button aria-label="Back to Galaxy" onClick={onBack} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, padding: "6px 12px", fontSize: 12, fontWeight: 500, cursor: "pointer", color: "#6B675F", transition: "all 0.15s" }}
-              onMouseEnter={e => e.currentTarget.style.borderColor = "#1A1814"} onMouseLeave={e => e.currentTarget.style.borderColor = "#ECEAE4"}>←<span className="aig-hide-sm"> Galaxy</span></button>
-            <div style={{ width: 1, height: 20, background: "#ECEAE4" }} />
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <div style={{ width: 32, height: 32, borderRadius: 9, background: accentColor, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17 }}>≋</div>
-              <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, fontWeight: 800, color: "#1A1814" }}><span className="aig-hide-sm" style={{ color: "#2BAE7E" }}>Ace It</span> Text Simplifier</span>
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <button onClick={() => setHistoryOpen(o => !o)} style={{ background: "none", border: "1px solid #ECEAE4", borderRadius: 6, padding: "7px 14px", fontSize: 12, fontWeight: 500, cursor: "pointer", color: "#6B675F", transition: "all 0.15s" }}>
-              History {history.length > 0 && `(${history.length})`}
-            </button>
-            {user ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span className="ts-nav-name" style={{ fontSize: 12, fontWeight: 700, color: "#1A1814" }}>{user.name}</span>
-              </div>
-            ) : (
-              <>
-                <button onClick={() => openAuth("login")} style={{ background: "none", border: "1px solid #D8D5CE", borderRadius: 6, padding: "7px 14px", fontSize: 13, fontWeight: 500, cursor: "pointer", color: "#5A5752" }}>Log In</button>
-                <button onClick={() => openAuth("signup")} style={{ background: "#1A1814", border: "none", borderRadius: 6, padding: "7px 14px", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "#F7F6F2" }}>Sign Up Free</button>
-              </>
-            )}
-          </div>
-        </div>
-      </nav>
+      <AppTopBar name="Text Simplifier" accent={accentColor} mark="≋"
+        onMenu={()=>setTsMenuOpen(o=>!o)} onBack={onBack}
+        tabs={[{ id: "text", label: "Paste Text" }, { id: "youtube", label: "YouTube Video" }].map(m => ({ label: m.label, active: inputMode === m.id, onClick: () => { setInputMode(m.id); setOutputText(""); setError(""); setYtError(""); } }))}
+        right={<button onClick={() => setHistoryOpen(o => !o)} style={{ height: 32, padding: "0 14px", borderRadius: 980, border: "none", background: "rgba(0,0,0,0.05)", fontSize: 13, fontWeight: 500, cursor: "pointer", color: "#1D1D1F", whiteSpace: "nowrap" }}>History{history.length > 0 ? ` (${history.length})` : ""}</button>}
+        user={user} openAuth={openAuth} />
 
-      {/* ── Hero banner ── */}
-      <div style={{ background: "#1A1814", padding: "52px 24px 44px", textAlign: "center" }}>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(110,217,184,0.12)", border: "1px solid rgba(110,217,184,0.25)", borderRadius: 20, padding: "4px 14px", fontSize: 11, fontWeight: 600, letterSpacing: 2, textTransform: "uppercase", color: accentLight, marginBottom: 20 }}>
-          ≋ Your Complex Text Translator
-        </div>
-        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px, 5vw, 58px)", fontWeight: 900, color: "#F7F6F2", lineHeight: 1.1, marginBottom: 16, letterSpacing: -1 }}>
-          Hard text, made{" "}
-          <em style={{ color: accentLight, fontStyle: "italic" }}>human.</em>
-        </h1>
-        <p style={{ fontSize: 16, fontWeight: 300, color: "rgba(247,246,242,0.5)", lineHeight: 1.7, maxWidth: 520, margin: "0 auto 0" }}>
-          Paste complex text or drop a YouTube link — get a clear, organized version you can actually understand and use.
-        </p>
-      </div>
-
-      {/* ── Input Mode Toggle ── */}
-      <div style={{ background: "#1A1814", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", justifyContent: "center", paddingBottom: 0 }}>
-        <div style={{ display: "flex", background: "rgba(255,255,255,0.06)", borderRadius: "12px 12px 0 0", padding: "4px 4px 0", gap: 2 }}>
-          {[
-            { id: "text",    icon: null, label: "Paste Text" },
-            { id: "youtube", icon: "▶️", label: "YouTube Video" },
-          ].map(m => (
-            <button key={m.id} onClick={() => { setInputMode(m.id); setOutputText(""); setError(""); setYtError(""); }}
-              style={{ display: "flex", alignItems: "center", gap: 8, padding: "11px 28px", borderRadius: "8px 8px 0 0", border: "none", cursor: "pointer", fontSize: 13, fontWeight: 700, transition: "all 0.18s",
-                background: inputMode === m.id ? "#F7F6F2" : "transparent",
-                color: inputMode === m.id ? "#1A1814" : "rgba(247,246,242,0.45)",
-              }}>
-              <span style={{ fontSize: 15 }}>{m.icon}</span> {m.label}
-
-            </button>
-          ))}
-        </div>
-      </div>
+      <AppHero accent={accentLight} eyebrow="Ace It Text Simplifier" title="Hard text, made" accentText="human."
+        subtitle="Paste complex text or drop a YouTube link, and get a clear, organized version you can actually understand and use." />
 
       {/* ── Main workspace ── */}
       <div className="ts-main" style={{ maxWidth: 1100, margin: "0 auto", padding: "40px 24px" }}>
@@ -481,7 +426,7 @@ function TextSimplifierApp({ onBack, user, openAuth, aiContext, onLevelChange })
                 <div className="ts-levels-grid" style={{ display: "flex", gap: 8 }}>
                   {READING_LEVELS.map(l => (
                     <button key={l.id} onClick={() => { setLevel(l.id); setOutputText(""); }} title={l.desc} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "8px 14px", borderRadius: 9, border: `1.5px solid ${level === l.id ? "#1A1814" : "#ECEAE4"}`, background: level === l.id ? "#1A1814" : "#fff", cursor: "pointer", transition: "all 0.18s" }}>
-                      <span style={{ fontSize: 16 }}>{l.emoji}</span>
+                      {l.emoji && <span style={{ fontSize: 16 }}>{l.emoji}</span>}
                       <span style={{ fontSize: 11, fontWeight: 700, color: level === l.id ? "#F7F6F2" : "#5A5752" }}>{l.label}</span>
                     </button>
                   ))}
