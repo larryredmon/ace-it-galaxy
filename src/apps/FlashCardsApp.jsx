@@ -1,6 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
-import { AppTopBar, AppHero, HeroButton, PageHeader, PAGE_WRAP } from "../appChrome";
+import { AppTopBar, AppHero, HeroButton, PageHeader, PAGE_WRAP, accentText } from "../appChrome";
 import { FC_DECKS, aiFetch, tpSync } from "../shared.jsx";
 import { auth, appCheckHeader } from "../firebase";
 import { STANDARD_SUBJECTS, normalizeSubject, completeCards, MIN_PUBLIC_CARDS } from "../deckRules.js";
@@ -2155,7 +2155,7 @@ Rules:
               <div style={{ marginTop: 28, padding: "24px", background: "#fff", borderRadius: 10, border: "1.5px dashed #D8D5CE", textAlign: "center" }}>
                 <div style={{ fontSize: 28, marginBottom: 8 }}><Icon e="📂" /></div>
                 <div style={{ fontSize: 14, fontWeight: 600, color: "#6B675F", marginBottom: 4 }}>No folder selected</div>
-                <div style={{ fontSize: 12, color: "#7A766E" }}>This deck will appear under All Folders. You can move it any time.</div>
+                <div style={{ fontSize: 12, color: "#7A766E" }}>This deck will appear under All Decks. You can move it any time.</div>
               </div>
             )}
           </div>
@@ -2334,6 +2334,100 @@ function FCPublicLibrary({ user, openAuth, onBack, onSave, incoming, clearIncomi
   );
 }
 
+// ─── My Library: sidebar + folder pieces (Apple-style) ─────────────────────────
+const LIB_FONT = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'DM Sans', system-ui, sans-serif";
+const LIB_ACCENT = "#B8860B"; // darker gold so it reads on light backgrounds
+const LibIcon = ({ name, color = "currentColor", size = 16 }) => {
+  const p = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: color, strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true, style: { flexShrink: 0 } };
+  if (name === "stack") return <svg {...p}><rect x="4" y="8" width="16" height="12" rx="2.5"/><path d="M7 5h10M9 2.5h6"/></svg>;
+  if (name === "tray") return <svg {...p}><path d="M4 13l2.2-7.2A2 2 0 0 1 8.1 4.4h7.8a2 2 0 0 1 1.9 1.4L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5z"/><path d="M4 13h4.5l1.2 2.2h4.6l1.2-2.2H20"/></svg>;
+  if (name === "doc") return <svg {...p}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>;
+  if (name === "plus") return <svg {...p}><path d="M12 5v14M5 12h14"/></svg>;
+  if (name === "chev") return <svg {...p} strokeWidth={2.2}><path d="M9 6l6 6-6 6"/></svg>;
+  if (name === "x") return <svg {...p} strokeWidth={2}><path d="M6 6l12 12M18 6L6 18"/></svg>;
+  return <svg {...p}><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>; // folder
+};
+
+// One row in the sidebar. Active row gets a soft gray pill like Finder/Notes.
+function LibRow({ active, onClick, icon, label, count, depth = 0, chevron, onChevron, onDelete, deleteLabel }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <div role="button" tabIndex={0} aria-current={active ? "page" : undefined}
+      onClick={onClick} onKeyDown={e => { if (e.key === "Enter") onClick(); }}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+      style={{ display: "flex", alignItems: "center", gap: 8, height: 34, padding: `0 8px 0 ${6 + depth * 16}px`, borderRadius: 8, cursor: "pointer",
+        background: active ? "rgba(0,0,0,0.07)" : hover ? "rgba(0,0,0,0.035)" : "transparent", transition: "background 0.12s", marginBottom: 1,
+        fontFamily: LIB_FONT, WebkitFontSmoothing: "antialiased", outline: "none" }}>
+      <span onClick={e => { if (chevron && onChevron) { e.stopPropagation(); onChevron(); } }}
+        style={{ width: 14, display: "inline-flex", justifyContent: "center", color: "#A1A1A6", transform: chevron === "open" ? "rotate(90deg)" : "none", transition: "transform 0.15s" }}>
+        {chevron ? <LibIcon name="chev" size={11} /> : null}
+      </span>
+      <LibIcon name={icon} size={17} color={active ? LIB_ACCENT : "#86868B"} />
+      <span style={{ flex: 1, minWidth: 0, textAlign: "left", fontSize: 14, fontWeight: active ? 600 : 400, color: "#1D1D1F", letterSpacing: -0.15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
+      {onDelete && hover ? (
+        <button aria-label={deleteLabel || `Delete ${label}`} title={deleteLabel || "Delete folder"} onClick={e => { e.stopPropagation(); onDelete(); }}
+          style={{ background: "none", border: "none", padding: 2, cursor: "pointer", color: "#86868B", display: "inline-flex" }}><LibIcon name="x" size={13} /></button>
+      ) : (
+        count != null && <span style={{ fontSize: 13, color: "#86868B", fontVariantNumeric: "tabular-nums" }}>{count}</span>
+      )}
+    </div>
+  );
+}
+
+const LibSectionLabel = ({ children, action }) => (
+  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 8px 0 10px", margin: "18px 0 6px", fontFamily: LIB_FONT }}>
+    <span style={{ fontSize: 12, fontWeight: 600, color: "#86868B", letterSpacing: -0.05 }}>{children}</span>
+    {action}
+  </div>
+);
+
+// Heading for a group of cards in the main panel ("Folders", "Decks").
+const LibGroupHeading = ({ children, count }) => (
+  <div style={{ display: "flex", alignItems: "baseline", gap: 8, margin: "0 0 14px", fontFamily: LIB_FONT }}>
+    <h2 style={{ fontSize: 20, fontWeight: 600, letterSpacing: -0.4, color: "#1D1D1F", margin: 0 }}>{children}</h2>
+    {count != null && <span style={{ fontSize: 15, color: "#86868B" }}>{count}</span>}
+  </div>
+);
+
+// Folder tile in the main panel.
+function LibFolderCard({ name, sub, onClick, onDelete, muted, index = 0 }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <div className="fc-fade-up" role="button" tabIndex={0} onClick={onClick} onKeyDown={e => { if (e.key === "Enter") onClick(); }}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+      style={{ animationDelay: `${index * 0.04}s`, position: "relative", background: "#fff", borderRadius: 16, padding: "18px 18px 16px", cursor: "pointer",
+        border: "0.5px solid rgba(0,0,0,0.08)", boxShadow: hover ? "0 10px 28px -12px rgba(0,0,0,0.18)" : "0 1px 2px rgba(0,0,0,0.04)",
+        transform: hover ? "translateY(-2px)" : "none", transition: "all 0.18s", fontFamily: LIB_FONT, textAlign: "left" }}>
+      <div style={{ width: 40, height: 40, borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 14,
+        background: muted ? "rgba(0,0,0,0.05)" : "#F5C84233" }}>
+        <LibIcon name={muted ? "tray" : "folder"} size={21} color={muted ? "#86868B" : LIB_ACCENT} />
+      </div>
+      <div style={{ fontSize: 16, fontWeight: 600, color: "#1D1D1F", letterSpacing: -0.25, lineHeight: 1.3, marginBottom: 3, paddingRight: 18, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</div>
+      <div style={{ fontSize: 13, color: "#86868B" }}>{sub}</div>
+      {onDelete && (
+        <button aria-label={`Delete folder ${name}`} title="Delete folder" onClick={e => { e.stopPropagation(); onDelete(); }}
+          style={{ position: "absolute", top: 12, right: 12, width: 26, height: 26, borderRadius: 13, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+            background: hover ? "rgba(0,0,0,0.05)" : "transparent", color: "#86868B", opacity: hover ? 1 : 0.0001, transition: "opacity 0.15s" }}>
+          <LibIcon name="x" size={13} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+// One quiet summary strip instead of four boxed stats.
+const LibStats = ({ items }) => (
+  <div className="fc-lib-stats" style={{ display: "grid", gridTemplateColumns: `repeat(${items.length}, minmax(0,1fr))`, background: "#fff", borderRadius: 16, border: "0.5px solid rgba(0,0,0,0.08)", marginBottom: 36, fontFamily: LIB_FONT }}>
+    <style>{`@media (max-width:640px){.fc-lib-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fc-lib-stats>div:nth-child(3){border-left:none!important}.fc-lib-stats>div:nth-child(n+3){border-top:0.5px solid rgba(0,0,0,0.08)}}`}</style>
+    {items.map(({ label, value }, i) => (
+      <div key={label} style={{ padding: "16px 20px", borderLeft: i ? "0.5px solid rgba(0,0,0,0.08)" : "none" }}>
+        <div style={{ fontSize: 24, fontWeight: 600, color: "#1D1D1F", letterSpacing: -0.5, fontVariantNumeric: "tabular-nums lining-nums" }}>{value}</div>
+        <div style={{ fontSize: 13, color: "#86868B", marginTop: 2 }}>{label}</div>
+      </div>
+    ))}
+  </div>
+);
+
 function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts = [], onDeleteDeck, userFolders = [], setUserFolders }) {
   const [folderPath, setFolderPath]     = useState([]);
   const [searchQuery, setSearchQuery]   = useState("");
@@ -2413,29 +2507,17 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
     const hasKids = subFolders.length > 0;
     return (
       <div key={folder.id}>
-        <div style={{ position:"relative", marginBottom:1 }}
-          onMouseEnter={e => e.currentTarget.querySelector(".uf-del")?.style && (e.currentTarget.querySelector(".uf-del").style.opacity = "1")}
-          onMouseLeave={e => e.currentTarget.querySelector(".uf-del")?.style && (e.currentTarget.querySelector(".uf-del").style.opacity = "0")}>
-          <div onClick={() => { if (hasKids) setTreeExpanded(e => ({ ...e, [folder.id]: !e[folder.id] })); setFolderPath(["__uf__", folder.id]); }}
-            style={{ display:"flex", alignItems:"center", gap:7, padding:`7px 8px 7px ${8+depth*14}px`, borderRadius:7, cursor:"pointer", background:isActive?"#1A1814":"transparent", transition:"background 0.15s" }}
-            onMouseEnter={e => { if (!isActive) e.currentTarget.style.background="#F7F6F2"; }}
-            onMouseLeave={e => { if (!isActive) e.currentTarget.style.background="transparent"; }}>
-            <span style={{ fontSize:8, color:isActive?"rgba(247,246,242,0.4)":"#C8C5BE", width:10, flexShrink:0, display:"inline-block", transform:hasKids&&expanded?"rotate(90deg)":"rotate(0)", transition:"transform 0.2s" }}>{hasKids?"▶":" "}</span>
-            
-            <span style={{ fontSize:12, fontWeight:isActive?700:500, color:isActive?"#F7F6F2":"#3A3830", flex:1, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{folder.name}</span>
-            <span style={{ fontSize:10, color:isActive?"rgba(247,246,242,0.35)":"#C8C5BE", marginRight:16 }}>{deckCount}</span>
-          </div>
-          <button aria-label="Close" className="uf-del"
-            onClick={e => {
-              e.stopPropagation();
-              if (window.confirm(`Delete folder "${folder.name}"? Decks inside will move to All Folders.`)) {
-                setUserFolders && setUserFolders(fs => fs.filter(x => x.id !== folder.id && x.parentId !== folder.id));
-                if (isActive) setFolderPath([]);
-              }
-            }}
-            style={{ position:"absolute", right:6, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", fontSize:10, color:"#7A766E", cursor:"pointer", opacity:0, transition:"opacity 0.15s", padding:"2px 4px", lineHeight:1, zIndex:2 }}
-            title="Delete folder">✕</button>
-        </div>
+        <LibRow active={isActive} icon="folder" label={folder.name} count={deckCount} depth={depth}
+          chevron={hasKids ? (expanded ? "open" : "closed") : null}
+          onChevron={() => setTreeExpanded(e => ({ ...e, [folder.id]: !e[folder.id] }))}
+          onClick={() => { if (hasKids && !expanded) setTreeExpanded(e => ({ ...e, [folder.id]: true })); setFolderPath(["__uf__", folder.id]); }}
+          deleteLabel={`Delete folder ${folder.name}`}
+          onDelete={() => {
+            if (window.confirm(`Delete folder "${folder.name}"? Decks inside move to Uncategorized.`)) {
+              setUserFolders && setUserFolders(fs => fs.filter(x => x.id !== folder.id && x.parentId !== folder.id));
+              if (isActive) setFolderPath([]);
+            }
+          }} />
         {/* Subfolder creation input */}
         {addingSubFolder === folder.id && (
           <div style={{ padding:`4px 8px 8px ${8+(depth+1)*14}px` }}>
@@ -2461,15 +2543,9 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
     const deckCount  = fcGetAllDeckIds(node).length;
     return (
       <div key={node.id}>
-        <div onClick={() => { if (hasKids) toggleTree(node.id); enterFolder(node.id); }}
-          style={{ display:"flex", alignItems:"center", gap:7, padding:`7px 8px 7px ${8+depth*14}px`, borderRadius:7, cursor:"pointer", background:isActive?"#1A1814":"transparent", transition:"background 0.15s", marginBottom:1 }}
-          onMouseEnter={e => { if (!isActive) e.currentTarget.style.background="#F7F6F2"; }}
-          onMouseLeave={e => { if (!isActive) e.currentTarget.style.background="transparent"; }}>
-          <span style={{ fontSize:8, color:isActive?"rgba(247,246,242,0.4)":"#C8C5BE", width:10, flexShrink:0, display:"inline-block", transform:hasKids&&expanded?"rotate(90deg)":"rotate(0)", transition:"transform 0.2s" }}>{hasKids?"▶":" "}</span>
-          <span style={{ fontSize:11, flexShrink:0 }}>{meta.icon}</span>
-          <span style={{ fontSize:12, fontWeight:isActive?700:500, color:isActive?"#F7F6F2":"#3A3830", flex:1, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{node.label}</span>
-          <span style={{ fontSize:10, color:isActive?"rgba(247,246,242,0.35)":"#C8C5BE", flexShrink:0 }}>{deckCount}</span>
-        </div>
+        <LibRow active={isActive} icon="folder" label={node.label} count={deckCount} depth={depth}
+          chevron={hasKids ? (expanded ? "open" : "closed") : null} onChevron={() => toggleTree(node.id)}
+          onClick={() => { if (hasKids && !expanded) toggleTree(node.id); enterFolder(node.id); }} />
         {hasKids && expanded && node.children.map(c => renderTreeNode(c, depth+1))}
       </div>
     );
@@ -2480,86 +2556,46 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
       <style>{`@media (max-width:760px){.fc-lib{flex-direction:column}.fc-lib-tree{width:auto!important;position:static!important;height:auto!important;max-height:none!important;border-right:none!important;border-bottom:1px solid #ECEAE4}}`}</style>
 
       {/* ── LEFT TREE ─────────────────────────────────────────────────── */}
-      <div className="fc-lib-tree" style={{ width:232, flexShrink:0, background:"#fff", borderRight:"1px solid #ECEAE4", display:"flex", flexDirection:"column", position:"sticky", top:60, height:"calc(100vh - 60px)", overflowY:"auto" }}>
-        <div style={{ padding:"20px 10px 0", flex:1 }}>
-          <div style={{ fontSize:10, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:"#7A766E", padding:"0 8px", marginBottom:10 }}>My Library</div>
-
-          {/* All Folders root */}
-          <div onClick={goRoot}
-            style={{ display:"flex", alignItems:"center", gap:8, padding:"8px 10px", borderRadius:7, cursor:"pointer", background:folderPath.length===0?"#1A1814":"transparent", marginBottom:4, transition:"background 0.15s" }}
-            onMouseEnter={e => { if (folderPath.length>0) e.currentTarget.style.background="#F7F6F2"; }}
-            onMouseLeave={e => { if (folderPath.length>0) e.currentTarget.style.background="transparent"; }}>
-            
-            <span style={{ fontSize:13, fontWeight:700, color:folderPath.length===0?"#F7F6F2":"#1A1814" }}>All Folders</span>
-            <span style={{ marginLeft:"auto", fontSize:10, color:folderPath.length===0?"rgba(247,246,242,0.4)":"#C8C5BE" }}>{allDecks.length}</span>
-          </div>
-
-          {/* FC_TREE structured folders */}
-          {FC_TREE.map(n => renderTreeNode(n, 0))}
-
-          {/* ── User folders — recursive tree ── */}
-          {userFolders.filter(f => !f.parentId).map(f => renderUserFolder(f, 0))}
-
-          {/* Uncategorized — only shows when homeless decks exist */}
+      <nav className="fc-lib-tree" aria-label="Library folders" style={{ width:248, flexShrink:0, background:"rgba(250,250,248,0.85)", backdropFilter:"saturate(180%) blur(20px)", WebkitBackdropFilter:"saturate(180%) blur(20px)", borderRight:"0.5px solid rgba(0,0,0,0.1)", display:"flex", flexDirection:"column", position:"sticky", top:60, height:"calc(100vh - 60px)", overflowY:"auto" }}>
+        <div style={{ padding:"14px 10px 16px", flex:1 }}>
+          <LibSectionLabel>Library</LibSectionLabel>
+          <LibRow active={folderPath.length===0} icon="stack" label="All decks" count={allDecks.length} onClick={goRoot} />
           {(() => {
             const allFolderKeys = new Set([...userFolders.map(f=>f.id),...userFolders.map(f=>f.name)]);
             const count = allDecks.filter(d => !d.folderKey || (!allFolderKeys.has(d.folderKey) && !d.folderKey?.includes("›"))).length;
             if (count === 0) return null;
-            const isActive = isUncategorized;
-            return (
-              <div onClick={() => setFolderPath(["__uncategorized__"])}
-                style={{ display:"flex", alignItems:"center", gap:7, padding:"7px 10px", borderRadius:7, cursor:"pointer", background:isActive?"#1A1814":"transparent", transition:"background 0.15s", marginTop:2 }}
-                onMouseEnter={e => { if (!isActive) e.currentTarget.style.background="#F7F6F2"; }}
-                onMouseLeave={e => { if (!isActive) e.currentTarget.style.background="transparent"; }}>
-                
-                <span style={{ fontSize:12, fontWeight:isActive?700:400, color:isActive?"#F7F6F2":"#3A3830", flex:1 }}>Uncategorized</span>
-                <span style={{ fontSize:10, background:"#E8E5DF", color:"#6B675F", borderRadius:10, padding:"1px 6px", fontWeight:600 }}>{count}</span>
-              </div>
-            );
+            return <LibRow active={isUncategorized} icon="tray" label="Uncategorized" count={count} onClick={() => setFolderPath(["__uncategorized__"])} />;
           })()}
+          {drafts.length > 0 && <LibRow active={isDraftsFolder} icon="doc" label="Drafts" count={drafts.length} onClick={() => setFolderPath(["__drafts__"])} />}
 
-          {/* Inline new folder input — appears right in the tree */}
+          <LibSectionLabel action={
+            <button aria-label="New folder" title="New folder" onClick={() => { setAddingFolder(true); setAddingSubFolder(null); setNewFolderName(""); }}
+              style={{ width:24, height:24, borderRadius:12, border:"none", background:"transparent", cursor:"pointer", color:"#86868B", display:"flex", alignItems:"center", justifyContent:"center" }}
+              onMouseEnter={e=>e.currentTarget.style.background="rgba(0,0,0,0.06)"} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+              <LibIcon name="plus" size={15} />
+            </button>}>Folders</LibSectionLabel>
+
+          {FC_TREE.map(n => renderTreeNode(n, 0))}
+          {userFolders.filter(f => !f.parentId).map(f => renderUserFolder(f, 0))}
+
           {addingFolder && (
-            <div style={{ padding:"4px 8px 8px" }}>
+            <div style={{ padding:"4px 6px 8px 28px" }}>
               <input autoFocus value={newFolderName} onChange={e => setNewFolderName(e.target.value)}
                 onKeyDown={e => { if (e.key==="Enter") createUserFolder(null); if (e.key==="Escape") { setAddingFolder(false); setNewFolderName(""); } }}
-                placeholder="Folder name…"
-                style={{ width:"100%", padding:"6px 10px", borderRadius:7, border:"1.5px solid #4F6EF7", fontSize:12, outline:"none", fontFamily:"'DM Sans',sans-serif", boxSizing:"border-box" }} />
-              <div style={{ fontSize:10, color:"#7A766E", marginTop:3 }}>Enter to confirm · Esc to cancel</div>
+                onBlur={() => { if (!newFolderName.trim()) setAddingFolder(false); }}
+                placeholder="Folder name" aria-label="New folder name"
+                style={{ width:"100%", height:32, padding:"0 10px", borderRadius:8, border:"none", boxShadow:`0 0 0 2px ${LIB_ACCENT}66`, background:"#fff", fontSize:14, outline:"none", fontFamily:LIB_FONT, boxSizing:"border-box" }} />
+              <div style={{ fontSize:11, color:"#86868B", marginTop:4, fontFamily:LIB_FONT }}>Return to save, Esc to cancel</div>
             </div>
           )}
-
-          {/* Drafts */}
-          {drafts.length > 0 && (
-            <div style={{ marginTop:8, paddingTop:8, borderTop:"1px solid #ECEAE4" }}>
-              <div onClick={() => setFolderPath(["__drafts__"])}
-                style={{ display:"flex", alignItems:"center", gap:7, padding:"7px 10px", borderRadius:7, cursor:"pointer", background:isDraftsFolder?"#1A1814":"transparent", transition:"background 0.15s" }}
-                onMouseEnter={e => { if (!isDraftsFolder) e.currentTarget.style.background="#F7F6F2"; }}
-                onMouseLeave={e => { if (!isDraftsFolder) e.currentTarget.style.background="transparent"; }}>
-                
-                <span style={{ fontSize:12, fontWeight:isDraftsFolder?700:500, color:isDraftsFolder?"#F7F6F2":"#3A3830", flex:1 }}>Drafts</span>
-                <span style={{ fontSize:10, background:"#F5C842", color:"#1A1814", borderRadius:10, padding:"1px 6px", fontWeight:700 }}>{drafts.length}</span>
-              </div>
-            </div>
+          {!addingFolder && userFolders.length === 0 && FC_TREE.length === 0 && (
+            <button onClick={() => { setAddingFolder(true); setNewFolderName(""); }}
+              style={{ display:"flex", alignItems:"center", gap:8, width:"100%", height:34, padding:"0 8px 0 28px", borderRadius:8, border:"none", background:"transparent", cursor:"pointer", color:"#86868B", fontSize:14, fontFamily:LIB_FONT }}>
+              <LibIcon name="plus" size={15} /> New folder
+            </button>
           )}
         </div>
-
-        {/* Bottom actions */}
-        <div style={{ padding:"12px 10px", borderTop:"1px solid #ECEAE4", display:"flex", flexDirection:"column", gap:8 }}>
-          <button onClick={() => { setAddingFolder(true); setAddingSubFolder(null); setNewFolderName(""); setFolderPath([]); }}
-            style={{ width:"100%", background:"none", border:"1.5px dashed #D8D5CE", borderRadius:8, padding:"8px 12px", fontSize:11, fontWeight:600, color:"#6B675F", cursor:"pointer", transition:"all 0.15s", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor="#4F6EF7"; e.currentTarget.style.color="#4F6EF7"; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor="#D8D5CE"; e.currentTarget.style.color="#8C8880"; }}>
-            New Folder
-          </button>
-          <button onClick={onNewDeck}
-            style={{ width:"100%", background:"none", border:"1.5px dashed #D8D5CE", borderRadius:8, padding:"9px 12px", fontSize:11, fontWeight:600, color:"#6B675F", cursor:"pointer", transition:"all 0.15s" }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor="#1A1814"; e.currentTarget.style.color="#1A1814"; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor="#D8D5CE"; e.currentTarget.style.color="#8C8880"; }}>
-            + New Deck
-          </button>
-        </div>
-      </div>
+      </nav>
 
       {/* ── RIGHT CONTENT ─────────────────────────────────────────────── */}
       <div className="fc-lib-main" style={{ flex:1, minWidth:0, padding:"40px 48px 80px", overflowY:"auto" }}>
@@ -2604,7 +2640,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
           <div>
             {/* Breadcrumb */}
             {folderPath.length > 0 && <div style={{ display:"flex", alignItems:"center", gap:6, flexWrap:"wrap", marginBottom:20 }}>
-              <span onClick={goRoot} style={{ fontSize:13, color:folderPath.length===0?"#1A1814":"#8C8880", cursor:"pointer", fontWeight:folderPath.length===0?700:400 }}>All Folders</span>
+              <span onClick={goRoot} style={{ fontSize:13, color:folderPath.length===0?"#1A1814":"#8C8880", cursor:"pointer", fontWeight:folderPath.length===0?700:400 }}>All Decks</span>
               {isUserFolder && <><span style={{ color:"#D8D5CE" }}>›</span><span style={{ fontSize:13, color:"#1A1814", fontWeight:700 }}>{activeFolderName}</span></>}
               {!isUserFolder && folderPath.map((id, i) => {
                 const n = fcFindNode(FC_TREE, id);
@@ -2630,7 +2666,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
                   <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:38, fontWeight:800, lineHeight:1.08, letterSpacing:-0.9, color:"#1D1D1F", margin:"0 0 6px" }}>{currentNode.label}</h1>
                   <div style={{ fontSize:15, color:"#6E6E73" }}>{allHere.length} deck{allHere.length!==1?"s":""}</div></>
                 ) : (
-                  <><h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:38, fontWeight:800, lineHeight:1.08, letterSpacing:-0.9, color:"#1D1D1F", margin:"0 0 6px" }}>All Folders</h1>
+                  <><h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:38, fontWeight:800, lineHeight:1.08, letterSpacing:-0.9, color:"#1D1D1F", margin:"0 0 6px" }}>All Decks</h1>
                   <div style={{ fontSize:15, color:"#6E6E73" }}>{allDecks.length} total deck{allDecks.length!==1?"s":""}</div></>
                 )}
               </div>
@@ -2652,33 +2688,16 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
               const subFolders = userFolders.filter(f => f.parentId === activeFolderId);
               if (subFolders.length === 0) return null;
               return (
-                <div style={{ marginBottom:32 }}>
-                  <div style={{ fontSize:10, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:"#7A766E", marginBottom:12 }}>Subfolders</div>
-                  <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(200px, 1fr))", gap:12 }}>
+                <div style={{ marginBottom:40 }}>
+                  <LibGroupHeading>Subfolders</LibGroupHeading>
+                  <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(210px, 1fr))", gap:14 }}>
                     {subFolders.map((sub, i) => {
                       const subCount = allDecks.filter(d => d.folderKey === sub.id).length;
                       const subSubs = userFolders.filter(f => f.parentId === sub.id).length;
-                      return (
-                        <div key={sub.id} className="fc-fade-up"
-                          style={{ animationDelay:`${i*0.05}s`, background:"#fff", border:"1px solid #ECEAE4", borderLeft:"3px solid #4F6EF7", borderRadius:10, padding:"16px 18px", cursor:"pointer", transition:"all 0.18s", position:"relative" }}
-                          onClick={() => setFolderPath(["__uf__", sub.id])}
-                          onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-2px)";e.currentTarget.style.boxShadow="0 6px 20px rgba(0,0,0,0.08)";}}
-                          onMouseLeave={e=>{e.currentTarget.style.transform="none";e.currentTarget.style.boxShadow="none";}}>
-                          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
-                            
-                            <span style={{ fontSize:10, fontWeight:700, letterSpacing:1, textTransform:"uppercase", color:"#4F6EF7", background:"#EEF1FF", padding:"2px 8px", borderRadius:20 }}>Subfolder</span>
-                          </div>
-                          <div style={{ fontFamily:"'Playfair Display',serif", fontSize:14, fontWeight:800, color:"#1A1814", marginBottom:6 }}>{sub.name}</div>
-                          <div style={{ fontSize:11, color:"#7A766E" }}>
-                            {subCount} deck{subCount!==1?"s":""}
-                            {subSubs > 0 && ` · ${subSubs} subfolder${subSubs!==1?"s":""}`}
-                          </div>
-                          <button aria-label="Close" onClick={e=>{e.stopPropagation();if(window.confirm(`Delete "${sub.name}"?`)){setUserFolders&&setUserFolders(fs=>fs.filter(x=>x.id!==sub.id&&x.parentId!==sub.id));}}}
-                            style={{ position:"absolute", top:10, right:10, background:"none", border:"none", fontSize:11, color:"#D8D5CE", cursor:"pointer" }}
-                            onMouseEnter={e=>e.currentTarget.style.color="#E85D3F"}
-                            onMouseLeave={e=>e.currentTarget.style.color="#D8D5CE"}>✕</button>
-                        </div>
-                      );
+                      return <LibFolderCard key={sub.id} index={i} name={sub.name}
+                        sub={`${subCount} deck${subCount!==1?"s":""}${subSubs > 0 ? ` · ${subSubs} subfolder${subSubs!==1?"s":""}` : ""}`}
+                        onClick={() => setFolderPath(["__uf__", sub.id])}
+                        onDelete={() => { if (window.confirm(`Delete folder "${sub.name}"? Decks inside move to Uncategorized.`)) { setUserFolders && setUserFolders(fs => fs.filter(x => x.id !== sub.id && x.parentId !== sub.id)); } }} />;
                     })}
                   </div>
                 </div>
@@ -2687,26 +2706,19 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
 
             {/* Stats bar */}
             {allHere.length > 0 && (
-              <div style={{ display:"flex", gap:10, marginBottom:28 }}>
-                {[
-                  { label:"Decks",      value:allHere.length },
-                  { label:"Cards",      value:allHere.reduce((a,d)=>a+(d.cardCount||d.cards?.length||0),0) },
-                  { label:"Avg Mastery",value:`${Math.round(allHere.reduce((a,d)=>a+(d.mastery||0),0)/allHere.length)}%` },
-                  { label:"Mastered",   value:allHere.filter(d=>d.mastery===100).length },
-                ].map(({ label, value }) => (
-                  <div key={label} style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:10, padding:"12px 14px", flex:1, textAlign:"center" }}>
-                    <div style={{ fontFamily:"'Playfair Display',serif", fontSize:20, fontWeight:800, color:"#1A1814" }}>{value}</div>
-                    <div style={{ fontSize:10, color:"#6B675F", marginTop:2, textTransform:"uppercase", letterSpacing:0.8 }}>{label}</div>
-                  </div>
-                ))}
-              </div>
+              <LibStats items={[
+                { label:"Decks",       value:allHere.length },
+                { label:"Cards",       value:allHere.reduce((a,d)=>a+(d.cardCount||d.cards?.length||0),0) },
+                { label:"Avg. mastery", value:`${Math.round(allHere.reduce((a,d)=>a+(d.mastery||0),0)/allHere.length)}%` },
+                { label:"Mastered",    value:allHere.filter(d=>d.mastery===100).length },
+              ]} />
             )}
 
             {/* ── Subfolder grid — FC_TREE children PLUS user folders at root ── */}
             {!isUserFolder && (currentChildren.length > 0 || (folderPath.length === 0 && userFolders.length > 0)) && (
-              <div style={{ marginBottom:32 }}>
-                <div style={{ fontSize:10, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:"#7A766E", marginBottom:12 }}>Folders</div>
-                <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(200px, 1fr))", gap:12 }}>
+              <div style={{ marginBottom:40 }}>
+                <LibGroupHeading>Folders</LibGroupHeading>
+                <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(210px, 1fr))", gap:14 }}>
                   {/* Structured tree children */}
                   {currentChildren.map((child, i) => {
                     const childIds   = fcGetAllDeckIds(child);
@@ -2728,22 +2740,9 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
                   {/* User folders — shown inline at root, same grid */}
                   {folderPath.length === 0 && userFolders.filter(f=>!f.parentId).map((f, i) => {
                     const count = allDecks.filter(d => d.folderKey === f.id).length;
-                    return (
-                      <div key={f.id} className="fc-fade-up" style={{ animationDelay:`${(currentChildren.length+i)*0.05}s`, background:"#fff", border:"1px solid #ECEAE4", borderLeft:"3px solid #4F6EF7", borderRadius:10, padding:"16px 18px", cursor:"pointer", transition:"all 0.18s", position:"relative" }}
-                        onClick={() => setFolderPath(["__uf__", f.id])}
-                        onMouseEnter={e => { e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 6px 20px rgba(0,0,0,0.08)"; }}
-                        onMouseLeave={e => { e.currentTarget.style.transform="none"; e.currentTarget.style.boxShadow="none"; }}>
-                        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
-                          
-                          <span style={{ fontSize:10, fontWeight:700, letterSpacing:1, textTransform:"uppercase", color:"#4F6EF7", background:"#EEF1FF", padding:"2px 8px", borderRadius:20 }}>My Folder</span>
-                        </div>
-                        <div style={{ fontFamily:"'Playfair Display',serif", fontSize:14, fontWeight:800, color:"#1A1814", marginBottom:6 }}>{f.name}</div>
-                        <div style={{ fontSize:11, color:"#7A766E" }}>{count} deck{count!==1?"s":""}</div>
-                        <button aria-label="Close" onClick={e => { e.stopPropagation(); if (window.confirm(`Delete folder "${f.name}"? Decks inside will move to All Folders.`)) { setUserFolders && setUserFolders(fs => fs.filter(x => x.id !== f.id)); } }}
-                          style={{ position:"absolute", top:10, right:10, background:"none", border:"none", fontSize:11, color:"#D8D5CE", cursor:"pointer" }}
-                          onMouseEnter={e=>e.currentTarget.style.color="#E85D3F"} onMouseLeave={e=>e.currentTarget.style.color="#D8D5CE"}>✕</button>
-                      </div>
-                    );
+                    return <LibFolderCard key={f.id} index={currentChildren.length+i} name={f.name} sub={`${count} deck${count!==1?"s":""}`}
+                      onClick={() => setFolderPath(["__uf__", f.id])}
+                      onDelete={() => { if (window.confirm(`Delete folder "${f.name}"? Decks inside move to Uncategorized.`)) { setUserFolders && setUserFolders(fs => fs.filter(x => x.id !== f.id && x.parentId !== f.id)); } }} />;
                   })}
                   {/* Uncategorized auto-folder — only appears when decks exist without a folder */}
                   {folderPath.length === 0 && (() => {
@@ -2753,19 +2752,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
                     ]);
                     const uncategorized = allDecks.filter(d => !d.folderKey || (!allFolderKeys.has(d.folderKey) && !d.folderKey.includes("›")));
                     if (uncategorized.length === 0) return null;
-                    return (
-                      <div className="fc-fade-up" style={{ background:"#fff", border:"1px solid #ECEAE4", borderLeft:"3px solid #A8A59E", borderRadius:10, padding:"16px 18px", cursor:"pointer", transition:"all 0.18s" }}
-                        onClick={() => setFolderPath(["__uncategorized__"])}
-                        onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-2px)";e.currentTarget.style.boxShadow="0 6px 20px rgba(0,0,0,0.08)";}}
-                        onMouseLeave={e=>{e.currentTarget.style.transform="none";e.currentTarget.style.boxShadow="none";}}>
-                        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
-                          
-                          <span style={{ fontSize:10, fontWeight:700, letterSpacing:1, textTransform:"uppercase", color:"#6B675F", background:"#F0EDE8", padding:"2px 8px", borderRadius:20 }}>Unsorted</span>
-                        </div>
-                        <div style={{ fontFamily:"'Playfair Display',serif", fontSize:14, fontWeight:800, color:"#1A1814", marginBottom:6 }}>Uncategorized</div>
-                        <div style={{ fontSize:11, color:"#7A766E" }}>{uncategorized.length} deck{uncategorized.length!==1?"s":""} without a folder</div>
-                      </div>
-                    );
+                    return <LibFolderCard muted name="Uncategorized" sub={`${uncategorized.length} deck${uncategorized.length!==1?"s":""} not in a folder`} onClick={() => setFolderPath(["__uncategorized__"])} />;
                   })()}
                 </div>
               </div>
@@ -2775,7 +2762,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
             {currentDecks.length > 0 ? (
               <div>
                 {(currentChildren.length > 0 || (folderPath.length === 0 && userFolders.length > 0)) && !isUserFolder && (
-                  <div style={{ fontSize:10, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:"#7A766E", marginBottom:12 }}>Decks</div>
+                  <LibGroupHeading>Decks</LibGroupHeading>
                 )}
                 <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(260px, 1fr))", gap:14 }}>
                   {currentDecks.map((d, i) => <FCDeckCard key={d.id} deck={d} index={i} onOpen={onOpenDeck} onStudy={onStartStudy} onDelete={onDeleteDeck} />)}
@@ -2800,52 +2787,68 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
 }
 
 // ── Deck Card (shared) ────────────────────────────────────────────────────────
+// "Studied today", "Studied 3 days ago", … from the newest card study time.
+function fcLastStudied(deck) {
+  const ts = (deck.cards || []).map(c => Date.parse(c.lastStudied || "")).filter(n => !isNaN(n));
+  if (!ts.length) return "Not studied yet";
+  const last = new Date(Math.max(...ts)), now = new Date();
+  const day = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((day(now) - day(last)) / 86400000);
+  if (days <= 0) return "Studied today";
+  if (days === 1) return "Studied yesterday";
+  if (days < 7) return `Studied ${days} days ago`;
+  return `Studied ${last.toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
+}
+
 function FCDeckCard({ deck, index, onOpen, onStudy, onDelete }) {
   const [confirmDel, setConfirmDel] = useState(false);
+  const [hover, setHover] = useState(false);
   const dueCount = (() => {
     const now = Date.now();
     return (deck.cards||[]).filter(c => !c.dueDate || new Date(c.dueDate).getTime() <= now).length;
   })();
+  const cardCount = deck.cardCount || deck.cards?.length || 0;
+  const mastery = deck.mastery || 0;
+  const barColor = mastery === 100 ? "#2BAE7E" : deck.color;
   return (
-    <div className="fc-deck-card fc-fade-up" style={{ animationDelay: `${index * 0.06}s`, background: "#fff", border: "1px solid #ECEAE4", borderTop: `3px solid ${deck.color}`, borderRadius: 12, padding: "22px 22px 18px", boxShadow: "0 2px 8px rgba(0,0,0,0.04)", position:"relative" }}
+    <div className="fc-deck-card fc-fade-up" role="button" tabIndex={0}
+      onKeyDown={e => { if (e.key === "Enter" && !confirmDel) onOpen(deck); }}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+      style={{ animationDelay: `${index * 0.05}s`, position: "relative", textAlign: "left", cursor: "pointer", fontFamily: LIB_FONT, WebkitFontSmoothing: "antialiased",
+        background: "#fff", borderRadius: 18, padding: "18px 20px 18px", border: "0.5px solid rgba(0,0,0,0.08)",
+        boxShadow: hover ? "0 12px 30px -14px rgba(0,0,0,0.22)" : "0 1px 2px rgba(0,0,0,0.04)", transform: hover ? "translateY(-2px)" : "none", transition: "all 0.18s" }}
       onClick={() => !confirmDel && onOpen(deck)}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: deck.color, background: `${deck.color}18`, padding: "3px 10px", borderRadius: 20 }}>{deck.subject}</div>
-        <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-          {dueCount > 0 && <span style={{ fontSize:10, fontWeight:700, color:"#fff", background:"#F5C842", borderRadius:10, padding:"2px 7px" }}>{dueCount} due</span>}
-          <span style={{ fontSize: 11, color: "#7A766E" }}>{deck.cardCount || deck.cards?.length || 0} cards</span>
-          {onDelete && !confirmDel && (
-            <button aria-label="Close" onClick={e => { e.stopPropagation(); setConfirmDel(true); }}
-              style={{ background:"none", border:"none", fontSize:12, color:"#D8D5CE", cursor:"pointer", lineHeight:1, padding:"2px 3px", transition:"color 0.15s" }}
-              onMouseEnter={e => e.currentTarget.style.color="#E85D3F"}
-              onMouseLeave={e => e.currentTarget.style.color="#D8D5CE"}
-              title="Delete deck">✕</button>
-          )}
-        </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, minHeight: 24 }}>
+        <span style={{ width: 8, height: 8, borderRadius: 4, background: deck.color, flexShrink: 0 }} />
+        <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: accentText(deck.color), overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{deck.subject || "Deck"}</span>
+        {dueCount > 0 && <span style={{ fontSize: 12, fontWeight: 600, color: "#8A6100", background: "#F5C84240", borderRadius: 980, padding: "3px 9px", whiteSpace: "nowrap" }}>{dueCount} due</span>}
+        {onDelete && !confirmDel && (
+          <button aria-label={`Delete deck ${deck.title}`} title="Delete deck" onClick={e => { e.stopPropagation(); setConfirmDel(true); }}
+            style={{ width: 26, height: 26, borderRadius: 13, border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+              background: hover ? "rgba(0,0,0,0.05)" : "transparent", color: "#86868B", opacity: hover ? 1 : 0.0001, transition: "opacity 0.15s" }}>
+            <LibIcon name="x" size={13} />
+          </button>
+        )}
       </div>
-      <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 17, fontWeight: 800, color: "#1A1814", marginBottom: 16, lineHeight: 1.3 }}>{deck.title}</h3>
-      <div style={{ marginBottom: 16 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#7A766E", marginBottom: 6 }}>
-          <span>Mastery</span>
-          <span style={{ color: deck.mastery === 100 ? "#2BAE7E" : "#1A1814", fontWeight: 600 }}>{deck.mastery || 0}%</span>
-        </div>
-        <div style={{ height: 4, background: "#ECEAE4", borderRadius: 2, overflow: "hidden" }}>
-          <div style={{ height: "100%", width: `${deck.mastery || 0}%`, background: deck.mastery === 100 ? "#2BAE7E" : deck.color, borderRadius: 2 }} />
-        </div>
+      <h3 style={{ fontSize: 18, fontWeight: 600, color: "#1D1D1F", letterSpacing: -0.35, lineHeight: 1.25, margin: "0 0 4px", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{deck.title}</h3>
+      <div style={{ fontSize: 13, color: "#86868B", marginBottom: 16 }}>{cardCount} card{cardCount !== 1 ? "s" : ""} · {fcLastStudied(deck)}</div>
+      <div style={{ height: 6, background: "rgba(0,0,0,0.06)", borderRadius: 3, overflow: "hidden", marginBottom: 14 }} role="progressbar" aria-valuenow={mastery} aria-valuemin={0} aria-valuemax={100} aria-label="Mastery">
+        <div style={{ height: "100%", width: `${mastery}%`, background: barColor, borderRadius: 3 }} />
       </div>
       {confirmDel ? (
-        <div onClick={e => e.stopPropagation()} style={{ display:"flex", gap:8, alignItems:"center", padding:"8px 0" }}>
-          <span style={{ fontSize:12, color:"#E85D3F", fontWeight:600, flex:1 }}>Delete this deck?</span>
+        <div onClick={e => e.stopPropagation()} style={{ display:"flex", gap:8, alignItems:"center", minHeight: 34 }}>
+          <span style={{ fontSize:13, color:"#C2412A", fontWeight:600, flex:1 }}>Delete this deck?</span>
           <button onClick={e => { e.stopPropagation(); onDelete(deck.id); }}
-            style={{ padding:"5px 12px", borderRadius:6, border:"none", background:"#E85D3F", color:"#fff", fontSize:11, fontWeight:700, cursor:"pointer" }}>Delete</button>
+            style={{ padding:"7px 14px", borderRadius:980, border:"none", background:"#E85D3F", color:"#fff", fontSize:13, fontWeight:600, cursor:"pointer" }}>Delete</button>
           <button onClick={e => { e.stopPropagation(); setConfirmDel(false); }}
-            style={{ padding:"5px 10px", borderRadius:6, border:"1px solid #ECEAE4", background:"#fff", color:"#6B675F", fontSize:11, cursor:"pointer" }}>Cancel</button>
+            style={{ padding:"7px 14px", borderRadius:980, border:"none", background:"rgba(0,0,0,0.05)", color:"#1D1D1F", fontSize:13, fontWeight:600, cursor:"pointer" }}>Cancel</button>
         </div>
       ) : (
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontSize: 11, color: "#7A766E" }}>Last: {deck.lastStudied || "Never"}</span>
-          <button onClick={e => { e.stopPropagation(); onStudy(deck); }} style={{ background: "#1A1814", border: "none", borderRadius: 6, padding: "6px 14px", fontSize: 11, fontWeight: 700, cursor: "pointer", color: "#F7F6F2", transition: "all 0.15s" }}
-            onMouseEnter={e => e.target.style.opacity = "0.8"} onMouseLeave={e => e.target.style.opacity = "1"}>Study</button>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 34 }}>
+          <span style={{ fontSize: 13, color: "#86868B" }}><strong style={{ color: mastery === 100 ? "#1E8A62" : "#1D1D1F", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{mastery}%</strong> mastered</span>
+          <button onClick={e => { e.stopPropagation(); onStudy(deck); }}
+            style={{ background: "#1D1D1F", border: "none", borderRadius: 980, padding: "8px 18px", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "#fff", transition: "opacity 0.15s" }}
+            onMouseEnter={e => e.currentTarget.style.opacity = "0.85"} onMouseLeave={e => e.currentTarget.style.opacity = "1"}>Study</button>
         </div>
       )}
     </div>
