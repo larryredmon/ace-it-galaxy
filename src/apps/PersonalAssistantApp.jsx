@@ -1,6 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { createAvatar } from "@dicebear/core";
-import { AppTopBar, AppHero, HeroButton } from "../appChrome";
+import { AppTopBar, AppHero, HeroButton, PageHeader, PAGE_WRAP } from "../appChrome";
 import { Markdown, stripMarkdown } from "../markdown.jsx";
 import * as toonHead from "@dicebear/toon-head";
 import { useState, useRef, useEffect } from "react";
@@ -813,12 +813,8 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
   };
 
   const PlannerView = () => (
-    <div style={{ maxWidth: 860, margin: "0 auto", padding: "40px 28px" }}>
-      <div style={{ marginBottom: 32 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 8 }}>This Week</div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 900, color: "#1A1814", marginBottom: 6 }}>Study Planner</h2>
-        <p style={{ fontSize: 14, color: "#6F6B63" }}>Check off tasks, add new ones, and build your weekly rhythm.</p>
-      </div>
+    <div className="aig-page" style={{ ...PAGE_WRAP, maxWidth: 860, textAlign: "left" }}>
+      <PageHeader accent={PA_COLOR} eyebrow="This week" title="Study Planner" subtitle="Check off tasks, add new ones, and build your weekly rhythm." />
       <div className="pa-planner-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 12 }}>
         {planDays.map((day, di) => {
           const allDone  = day.done.every(Boolean);
@@ -888,12 +884,8 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
       setNewGoal("");
     };
     return (
-      <div style={{ maxWidth: 680, margin: "0 auto", padding: "40px 28px" }}>
-        <div style={{ marginBottom: 32 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 8 }}>Tracking</div>
-          <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 900, color: "#1A1814", marginBottom: 6 }}>My Goals</h2>
-          <p style={{ fontSize: 14, color: "#6F6B63" }}>{goals.filter(g => !g.done).length} active · {goals.filter(g => g.done).length} completed</p>
-        </div>
+      <div className="aig-page" style={{ ...PAGE_WRAP, maxWidth: 860, textAlign: "left" }}>
+        <PageHeader accent={PA_COLOR} eyebrow="Tracking" title="My Goals" subtitle={`${goals.filter(g => !g.done).length} active · ${goals.filter(g => g.done).length} completed`} />
         {/* Add goal */}
         <div style={{ background: "#fff", border: "1.5px solid #ECEAE4", borderRadius: 14, padding: "18px 18px", marginBottom: 28 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: "#1A1814", marginBottom: 12 }}>Add a New Goal</div>
@@ -945,11 +937,8 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
 
   // ── PROGRESS VIEW ──
   const ProgressView = () => (
-    <div style={{ maxWidth: 860, margin: "0 auto", padding: "40px 28px" }}>
-      <div style={{ marginBottom: 32 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 8 }}>Overview</div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 900, color: "#1A1814" }}>My Progress</h2>
-      </div>
+    <div className="aig-page" style={{ ...PAGE_WRAP, maxWidth: 860, textAlign: "left" }}>
+      <PageHeader accent={PA_COLOR} eyebrow="Overview" title="My Progress" subtitle="Your chats, goals and tasks at a glance." />
       {/* Stats */}
       <div className="pa-progress-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 32 }}>
         {[
@@ -1013,12 +1002,8 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
     );
 
     return (
-      <div style={{ maxWidth:820, margin:"0 auto", padding:"40px 28px" }}>
-        <div style={{ marginBottom:28 }}>
-          <div style={{ fontSize:11, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:"#7A766E", marginBottom:8 }}>Personalization</div>
-          <h2 style={{ fontFamily:"'Playfair Display', serif", fontSize:28, fontWeight:900, color:"#1A1814", marginBottom:6 }}>My Avatar</h2>
-          <p style={{ fontSize:14, color:"#6F6B63" }}>Build your look. Appears on your AI assistant button across the entire platform.</p>
-        </div>
+      <div className="aig-page" style={{ ...PAGE_WRAP, maxWidth: 860, textAlign: "left" }}>
+        <PageHeader accent={PA_COLOR} eyebrow="Personalization" title="My Avatar" subtitle="Build your look. Appears on your AI assistant button across the entire platform." />
 
         <div style={{ display:"grid", gridTemplateColumns:"220px 1fr", gap:28, alignItems:"start" }}>
           {/* Left: Preview + Save */}
@@ -1110,12 +1095,8 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
 
   // ── PREFERENCES VIEW ──
   const PrefsView = () => (
-    <div style={{ maxWidth: 620, margin: "0 auto", padding: "40px 28px" }}>
-      <div style={{ marginBottom: 32 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 8 }}>Configuration</div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 900, color: "#1A1814", marginBottom: 6 }}>Preferences</h2>
-        <p style={{ fontSize: 14, color: "#6F6B63" }}>Control how the assistant behaves and appears across Ace It.</p>
-      </div>
+    <div className="aig-page" style={{ ...PAGE_WRAP, maxWidth: 860, textAlign: "left" }}>
+      <PageHeader accent={PA_COLOR} eyebrow="Configuration" title="Preferences" subtitle="Control how the assistant behaves and appears across Ace It." />
 
       {/* Floating assistant toggle */}
       <div style={{ background:"#fff", border:"1.5px solid #ECEAE4", borderRadius:14, overflow:"hidden", marginBottom:16 }}>

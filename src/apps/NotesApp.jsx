@@ -1,6 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
-import { AppTopBar, AppHero, HeroButton } from "../appChrome";
+import { AppTopBar, AppHero, HeroButton, PageHeader, PageAction, PAGE_WRAP } from "../appChrome";
 import { Markdown } from "../markdown.jsx";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
@@ -650,12 +650,9 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
 
       {/* ── UPLOAD VIEW ── */}
       {view==="upload" && (
-        <div className="notes-main" style={{ maxWidth:760,margin:"0 auto",padding:"40px 24px",animation:"notes-fade 0.4s ease both" }}>
-          <button onClick={()=>setView("home")} style={{ background:"none",border:`1px solid ${NL}`,borderRadius:7,padding:"6px 14px",fontSize:12,fontWeight:600,cursor:"pointer",color:"#8C7A4A",marginBottom:24,transition:"all 0.15s" }}
-            onMouseEnter={e=>{e.currentTarget.style.borderColor=NC;e.currentTarget.style.color=NC;}}
-            onMouseLeave={e=>{e.currentTarget.style.borderColor=NL;e.currentTarget.style.color="#8C7A4A";}}>← Back</button>
-          <h2 style={{ fontFamily:"'Playfair Display',serif",fontSize:28,fontWeight:900,color:"#1A1814",marginBottom:6 }}>AI Note Builder</h2>
-          <p style={{ fontSize:14,color:"#8C7A4A",lineHeight:1.7,marginBottom:24,maxWidth:520 }}>Give AI your content in any format — file, text, YouTube, or website. It reads everything and builds comprehensive study notes instantly.</p>
+        <div className="notes-main aig-page" style={{ ...PAGE_WRAP, maxWidth:760, animation:"notes-fade 0.4s ease both" }}>
+          <PageHeader accent={NC} eyebrow="AI upload" title="AI Note Builder"
+            subtitle="Give it a file, pasted text, a YouTube transcript or a website. It reads everything and builds study notes for you." />
           <div style={{ display:"flex",gap:4,marginBottom:20,background:"#F5F3EC",borderRadius:10,padding:4 }}>
             {[["file","File"],["paste","Paste"],["youtube","▶ YouTube"],["website","Website"]].map(([t,label])=>(
               <button key={t} onClick={()=>setUploadTab(t)}
@@ -1227,11 +1224,10 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
 
       {/* ── FOLDERS ── */}
       {view==="folders" && (
-        <div className="notes-main" style={{ maxWidth:800,margin:"0 auto",padding:"40px 24px",animation:"notes-fade 0.4s ease both" }}>
-          <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:28 }}>
-            <h2 style={{ fontFamily:"'Playfair Display',serif",fontSize:28,fontWeight:900,color:"#1A1814" }}>Folders</h2>
-            <button onClick={()=>setAddingFolder(true)} style={{ background:NC,border:"none",borderRadius:9,padding:"9px 20px",fontSize:13,fontWeight:700,cursor:"pointer",color:"#fff" }}>+ New Folder</button>
-          </div>
+        <div className="notes-main aig-page" style={{ ...PAGE_WRAP, animation:"notes-fade 0.4s ease both" }}>
+          <PageHeader accent={NC} eyebrow="Organize" title="Folders"
+            subtitle={`${folders.length} folder${folders.length!==1?"s":""}. Group notes by class, unit or project.`}
+            actions={<PageAction accent={NC} onClick={()=>setAddingFolder(true)}>+ New folder</PageAction>} />
           {addingFolder && (
             <div style={{ background:"#fff",border:`1.5px solid ${NC}`,borderRadius:12,padding:"18px 20px",marginBottom:16,animation:"notes-fade 0.3s ease both" }}>
               <input autoFocus value={newFolder} onChange={e=>setNewFolder(e.target.value)} placeholder="Folder name…"

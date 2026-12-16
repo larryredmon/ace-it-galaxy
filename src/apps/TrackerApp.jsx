@@ -1,6 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
-import { AppTopBar } from "../appChrome";
+import { AppTopBar, PageHeader, PageAction, PAGE_WRAP } from "../appChrome";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
@@ -35,7 +35,7 @@ function TrackerApp({ onBack, user, openAuth }) {
   const handleAIImport=async()=>{if(!aiImportImg)return;setAIImporting(true);setAIImportResult(null);try{const res=await aiFetch("/api/claude",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1500,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:aiImportImg.type,data:aiImportImg.data}},{type:"text",text:'Extract ALL tasks, assignments and deadlines. Respond ONLY with JSON: {"tasks":[{"title":"...","date":"YYYY-MM-DD or empty","priority":"high|medium|low","course":"or empty","notes":"extra details"}]}'}]}]})});const data=await res.json();const txt=data.content?.find(b=>b.type==="text")?.text||"";const parsed=JSON.parse(txt.replace(/```json|```/g,"").trim());setAIImportResult(parsed.tasks||[]);}catch(e){console.error(e);setAIImportResult([]);}setAIImporting(false);};
   const importAITasks=ts=>{ts.forEach(t=>addTask({title:t.title,date:t.date||"",course:t.course||"",priority:t.priority||"medium",notes:t.notes||""}));setShowAIImport(false);setAIImportImg(null);setAIImportResult(null);};
   const sortTasks=arr=>{const s=[...arr],p={high:0,medium:1,low:2};if(sortBy==="priority")s.sort((a,b)=>(p[a.priority]||1)-(p[b.priority]||1));else if(sortBy==="date")s.sort((a,b)=>!a.date&&!b.date?0:!a.date?1:!b.date?-1:new Date(a.date)-new Date(b.date));else if(sortBy==="course")s.sort((a,b)=>(a.course||"").localeCompare(b.course||""));else s.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));return s;};
-  const todayStr=new Date().toISOString().split("T")[0];
+  const todayStr=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;})(); // local date, not UTC
   const getF=ex=>{let a=tasks;if(!showDone)a=a.filter(t=>!t.done);if(filter==="active")a=a.filter(t=>!t.done);else if(filter==="done")a=a.filter(t=>t.done);else if(filter!=="all")a=a.filter(t=>t.course===filter);if(ex)a=ex(a);return sortTasks(a);};
   const todayTasks=getF(a=>a.filter(t=>t.date===todayStr));
   const overdueTasks=getF(a=>a.filter(t=>!t.done&&t.date&&t.date<todayStr));
@@ -62,8 +62,8 @@ function TrackerApp({ onBack, user, openAuth }) {
     return(<div style={{background:"#fff",border:`1px solid ${isOD?"#FECACA":TRL}66`,borderRadius:12,borderLeft:`4px solid ${isOD?"#E85D3F":t.courseColor||TR}`,marginBottom:8,overflow:"hidden"}}>
       <div className="tr-task" style={{display:"flex",alignItems:"center",gap:10,padding:"12px 14px"}}>
         <div onClick={()=>toggleTask(t.id)} style={{width:22,height:22,borderRadius:7,border:`2px solid ${t.done?TR:TRL}`,background:t.done?TR:"#fff",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>{t.done&&<span style={{color:"#fff",fontSize:11,fontWeight:900}}>✓</span>}</div>
-        <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:14,fontWeight:600,color:t.done?"#A8A59E":"#1A1814",textDecoration:t.done?"line-through":"none"}}>{t.title}</div>
+        <div style={{flex:1,minWidth:0,textAlign:"left"}}>
+          <div style={{fontSize:15,fontWeight:600,color:t.done?"#A8A59E":"#1A1814",textDecoration:t.done?"line-through":"none"}}>{t.title}</div>
           <div style={{display:"flex",gap:5,marginTop:3,flexWrap:"wrap",alignItems:"center"}}>
             {t.course&&<span style={{fontSize:10,color:"#fff",background:t.courseColor||TR,borderRadius:10,padding:"1px 7px",fontWeight:700}}>{t.course}</span>}
             {t.date&&<span style={{fontSize:11,fontWeight:600,color:isOD?"#E85D3F":TR}}>{new Date(t.date+"T12:00:00").toLocaleDateString([],{month:"short",day:"numeric"})}{isOD?null:""}</span>}
@@ -163,7 +163,7 @@ function TrackerApp({ onBack, user, openAuth }) {
       </div>
     )}
 
-    <div className="tr-main" style={{maxWidth:880,margin:"0 auto",padding:"24px 20px 80px",animation:"tr-fade 0.4s ease both"}}>
+    <div className="tr-main aig-page" style={{...PAGE_WRAP,maxWidth:880,animation:"tr-fade 0.4s ease both"}}>
       {showAddForm&&(<div style={{background:"#fff",border:`1.5px solid ${TRL}`,borderRadius:14,padding:"16px 18px",marginBottom:18}}>
         <div style={{fontSize:12,fontWeight:700,color:TRD,marginBottom:8}}>+ New Task</div>
         <input value={newTask} onChange={e=>setNewTask(e.target.value)} placeholder="Task or assignment…" onKeyDown={e=>{if(e.key==="Enter")addTask();if(e.key===" ")e.stopPropagation();}} style={{width:"100%",padding:"9px 11px",borderRadius:9,border:`1.5px solid ${TRL}`,background:"#F7F6F2",fontSize:14,color:"#1A1814",outline:"none",marginBottom:8,boxSizing:"border-box",fontFamily:"'DM Sans',sans-serif"}} autoFocus onFocus={e=>e.target.style.borderColor=TR} onBlur={e=>e.target.style.borderColor=TRL}/>
@@ -177,10 +177,8 @@ function TrackerApp({ onBack, user, openAuth }) {
       </div>)}
 
       {tab==="today"&&(<div>
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20,flexWrap:"wrap",gap:10}}>
-          <div><h2 style={{fontFamily:"'Playfair Display',serif",fontSize:26,fontWeight:900,color:"#1A1814",marginBottom:3}}>Today</h2><div style={{fontSize:12,color:"#5A5752"}}>{new Date().toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})}</div></div>
-          <div style={{display:"flex",gap:7}}>{overdueTasks.length>0&&<div style={{background:"#FEF2F2",border:"1px solid #FECACA",borderRadius:9,padding:"6px 11px",fontSize:12,fontWeight:700,color:"#E85D3F"}}>{overdueTasks.length} overdue</div>}<div style={{background:`${TR}15`,border:`1px solid ${TRL}`,borderRadius:9,padding:"6px 11px",fontSize:12,fontWeight:700,color:TRD}}>{todayTasks.filter(t=>t.done).length}/{todayTasks.length} done today</div></div>
-        </div>
+        <PageHeader accent={TR} eyebrow={new Date().toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})} title="Today"
+          actions={<>{overdueTasks.length>0&&<span style={{background:"#FEF2F2",borderRadius:980,padding:"7px 14px",fontSize:13,fontWeight:600,color:"#C2412A"}}>{overdueTasks.length} overdue</span>}<span style={{background:`${TR}18`,borderRadius:980,padding:"7px 14px",fontSize:13,fontWeight:600,color:TRD}}>{todayTasks.filter(t=>t.done).length} of {todayTasks.length} done</span></>} />
         {overdueTasks.length>0&&(<div style={{marginBottom:18}}><div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:"uppercase",color:"#E85D3F",marginBottom:7}}>Overdue</div>{overdueTasks.map(t=><TaskCard key={t.id} t={t}/>)}</div>)}
         <div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:"uppercase",color:TR,marginBottom:7}}>Due Today</div>
         {todayTasks.length===0?(<div style={{textAlign:"center",padding:"32px 0",color:TRL}}><div style={{fontSize:36,marginBottom:8}}><Icon e="✅" /></div><div style={{fontFamily:"'Playfair Display',serif",fontSize:17,fontWeight:800,color:TRD,marginBottom:4}}>Nothing due today!</div><p style={{fontSize:13,color:"#5A5752"}}>Get ahead on upcoming tasks below.</p></div>):todayTasks.map(t=><TaskCard key={t.id} t={t}/>)}
@@ -188,21 +186,18 @@ function TrackerApp({ onBack, user, openAuth }) {
       </div>)}
 
       {tab==="todo"&&(<div>
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18,flexWrap:"wrap",gap:8}}>
-          <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:26,fontWeight:900,color:"#1A1814"}}>All Tasks</h2>
-          <div style={{fontSize:12,color:"#5A5752",fontWeight:600}}>{allFiltered.filter(t=>!t.done).length} active · by {sortBy}</div>
-        </div>
+        <PageHeader accent={TR} eyebrow="Everything on your list" title="All Tasks"
+          subtitle={`${allFiltered.filter(t=>!t.done).length} active, sorted by ${sortBy}.`}
+          actions={<PageAction accent={TR} onClick={()=>setShowAddForm(true)}>+ Task</PageAction>} />
         {allFiltered.length===0?(<div style={{textAlign:"center",padding:"50px 0",color:TRL}}><div style={{fontSize:44,marginBottom:12}}><Icon e="📋" /></div><div style={{fontFamily:"'Playfair Display',serif",fontSize:19,fontWeight:800,color:TRD,marginBottom:6}}>No tasks yet</div><p style={{fontSize:13,lineHeight:1.7,color:"#5A5752"}}>Add a task or use AI Import to scan your syllabus.</p></div>):allFiltered.map(t=><TaskCard key={t.id} t={t}/>)}
       </div>)}
 
       {tab==="calendar"&&(<div>
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:18}}>
-          <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:26,fontWeight:900,color:"#1A1814"}}>{calMonth.toLocaleDateString([],{month:"long",year:"numeric"})}</h2>
-          <div style={{display:"flex",gap:7}}><button onClick={()=>setCalMonth(new Date(calMonth.getFullYear(),calMonth.getMonth()-1))} style={{padding:"7px 13px",borderRadius:8,border:`1px solid ${TRL}`,background:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",color:TR}}>←</button><button onClick={()=>setCalMonth(new Date())} style={{padding:"7px 13px",borderRadius:8,border:`1px solid ${TRL}`,background:TR,fontSize:13,fontWeight:700,cursor:"pointer",color:"#fff"}}>Today</button><button onClick={()=>setCalMonth(new Date(calMonth.getFullYear(),calMonth.getMonth()+1))} style={{padding:"7px 13px",borderRadius:8,border:`1px solid ${TRL}`,background:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",color:TR}}>→</button></div>
-        </div>
+        <PageHeader accent={TR} eyebrow="Calendar" title={calMonth.toLocaleDateString([],{month:"long",year:"numeric"})}
+          actions={<div style={{display:"flex",gap:7}}><button onClick={()=>setCalMonth(new Date(calMonth.getFullYear(),calMonth.getMonth()-1))} style={{padding:"8px 16px",borderRadius:980,border:"none",background:"rgba(0,0,0,0.05)",fontSize:14,fontWeight:600,cursor:"pointer",color:"#1D1D1F"}} aria-label="Previous month">←</button><button onClick={()=>setCalMonth(new Date())} style={{padding:"8px 16px",borderRadius:980,border:"none",background:TR,fontSize:14,fontWeight:600,cursor:"pointer",color:"#fff"}}>Today</button><button onClick={()=>setCalMonth(new Date(calMonth.getFullYear(),calMonth.getMonth()+1))} style={{padding:"8px 16px",borderRadius:980,border:"none",background:"rgba(0,0,0,0.05)",fontSize:14,fontWeight:600,cursor:"pointer",color:"#1D1D1F"}} aria-label="Next month">→</button></div>} />
         <div style={{background:"#fff",border:`1px solid ${TRL}`,borderRadius:14,overflow:"hidden"}}>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",background:`${TR}18`,borderBottom:`1px solid ${TRL}`}}>{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=><div key={d} style={{padding:"9px 0",textAlign:"center",fontSize:10,fontWeight:700,color:TR,letterSpacing:1,textTransform:"uppercase"}}>{d}</div>)}</div>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)"}}>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))",background:`${TR}18`,borderBottom:`1px solid ${TRL}`}}>{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=><div key={d} style={{padding:"9px 0",textAlign:"center",fontSize:10,fontWeight:700,color:TR,letterSpacing:1,textTransform:"uppercase"}}>{d}</div>)}</div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))"}}>
             {Array.from({length:getFD(calMonth)}).map((_,i)=><div key={`e${i}`} style={{minHeight:84,padding:"7px",borderRight:`1px solid ${TRL}33`,borderBottom:`1px solid ${TRL}33`,background:"#FAFAFA"}}/>)}
             {Array.from({length:getDIM(calMonth)}).map((_,i)=>{
               const day=i+1,ds=`${calMonth.getFullYear()}-${String(calMonth.getMonth()+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`,dt=tasksForDay(day),isT=new Date().getDate()===day&&new Date().getMonth()===calMonth.getMonth()&&new Date().getFullYear()===calMonth.getFullYear();
@@ -217,7 +212,7 @@ function TrackerApp({ onBack, user, openAuth }) {
       </div>)}
 
       {tab==="progress"&&(<div>
-        <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:26,fontWeight:900,color:"#1A1814",marginBottom:20}}>Progress</h2>
+        <PageHeader accent={TR} eyebrow="How you're doing" title="Progress" subtitle="Tasks finished, courses on track, and anything overdue." />
         <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginBottom:24}}>
           {[{icon:null,label:"Done",value:`${tasks.filter(t=>t.done).length}/${tasks.length}`,color:TR},{icon:null,label:"On Track",value:`${cp.filter(c=>c.pct>=50).length}/${courses.length}`,color:"#D4A830"},{icon:null,label:"Overdue",value:overdueTasks.length,color:"#E85D3F"}].map(s=>(
             <div key={s.label} style={{background:"#fff",border:`1px solid ${TRL}`,borderRadius:13,padding:"18px",textAlign:"center"}}><div style={{fontSize:26,marginBottom:8}}>{s.icon}</div><div style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:900,color:s.color,marginBottom:3}}>{s.value}</div><div style={{fontSize:10,fontWeight:700,color:"#5A5752",textTransform:"uppercase",letterSpacing:1}}>{s.label}</div></div>

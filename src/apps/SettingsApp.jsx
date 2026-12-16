@@ -1,6 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { auth, googleProvider, appleProvider, db } from "../firebase";
-import { AppTopBar } from "../appChrome";
+import { AppTopBar, PageHeader, PAGE_WRAP } from "../appChrome";
 import { useState, useEffect } from "react";
 import { sendEmailVerification, linkWithPopup, reauthenticateWithCredential, EmailAuthProvider, reauthenticateWithPopup, updateProfile, verifyBeforeUpdateEmail, updatePassword, linkWithCredential } from "firebase/auth";
 import { cloudSync } from "../cloudSync";
@@ -223,7 +223,8 @@ function SettingsApp({ user, onBack, openAuth, onLogout, onDeleted, onNameChange
       <AppTopBar name="Settings" accent="#8E8E93" mark={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>}
         onBack={onBack} user={user} openAuth={openAuth} />
 
-      <main style={{ maxWidth: 760, margin: "0 auto", padding: "32px 20px 80px" }}>
+      <main className="aig-page" style={{ ...PAGE_WRAP, maxWidth: 760 }}>
+        <PageHeader accent="#6E6E73" eyebrow="Your account" title="Settings" subtitle="Profile, sign-in, Ace's memory and help, all in one place." />
         {msg && <div role="status" style={{ display: "flex", gap: 10, alignItems: "flex-start", background: msg.type === "ok" ? "#E9F7EF" : "#FDECEA", border: `1px solid ${msg.type === "ok" ? "#B7E4C7" : "#F3C9C4"}`, color: msg.type === "ok" ? "#1E7A46" : "#B42318", borderRadius: 10, padding: "12px 14px", marginBottom: 24, fontSize: 13, fontWeight: 500, lineHeight: 1.5 }}>
           <span aria-hidden="true">{msg.type === "ok" ? "✓" : "!"}</span><span style={{ flex: 1 }}>{msg.text}</span>
           <button onClick={() => setMsg(null)} aria-label="Dismiss" style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 14, lineHeight: 1, opacity: 0.6 }}>✕</button>

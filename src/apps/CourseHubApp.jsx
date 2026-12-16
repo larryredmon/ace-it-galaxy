@@ -1,6 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
-import { AppTopBar, AppHero, HeroButton } from "../appChrome";
+import { AppTopBar, AppHero, HeroButton, PageHeader, PageAction } from "../appChrome";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
@@ -710,16 +710,15 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
           </div>
         </div>
 
-        <div style={{flex:1,overflowY:'auto',padding:'28px 28px 80px',minWidth:0}}>
-          <div style={{marginBottom:24,textAlign:'center'}}>
-            <div style={{fontSize:10,fontWeight:700,letterSpacing:2,textTransform:'uppercase',color:active.color,marginBottom:8}}>{active.subject||'Course'}</div>
-            <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:26,fontWeight:900,color:'#1A1814',margin:'0 0 16px'}}>{active.name}</h2>
-            <div style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap'}}>
-              <button onClick={()=>{setEditCourseForm({name:active.name,subject:active.subject||'',color:active.color});setShowEditCourse(true);}} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:9,padding:'9px 16px',fontSize:13,fontWeight:600,cursor:'pointer',color:'#6B6860'}} onMouseEnter={e=>e.currentTarget.style.borderColor='#1A1814'} onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>Edit</button>
-              <button onClick={()=>{setFolderForm({name:'',parentId:activeFolderId||null});setShowFolderModal(true);}} style={{background:'#fff',border:'1px solid #ECEAE4',borderRadius:9,padding:'9px 20px',fontSize:13,fontWeight:600,cursor:'pointer',color:'#1A1814',whiteSpace:'nowrap'}} onMouseEnter={e=>{e.currentTarget.style.borderColor='#1A1814';}} onMouseLeave={e=>{e.currentTarget.style.borderColor='#ECEAE4';}}>+ New Folder</button>
-              <button onClick={()=>setShowAddDoc(true)} style={{background:'#1A1814',border:'none',borderRadius:9,padding:'9px 20px',fontSize:13,fontWeight:700,cursor:'pointer',color:'#F7F6F2',whiteSpace:'nowrap'}}>+ Add Document</button>
-            </div>
-          </div>
+        <div className="ch-course-main" style={{flex:1,overflowY:'auto',padding:'40px 48px 80px',minWidth:0,textAlign:'left'}}>
+          <style>{`@media (max-width:760px){.ch-course-main{padding:24px 16px 64px!important}}`}</style>
+          <div style={{maxWidth:1040,margin:'0 auto'}}>
+          <PageHeader accent={active.color} eyebrow={active.subject||'Course'} title={active.name}
+            actions={<>
+              <PageAction variant="secondary" onClick={()=>{setEditCourseForm({name:active.name,subject:active.subject||'',color:active.color});setShowEditCourse(true);}}>Edit</PageAction>
+              <PageAction variant="secondary" onClick={()=>{setFolderForm({name:'',parentId:activeFolderId||null});setShowFolderModal(true);}}>+ New folder</PageAction>
+              <PageAction accent="#1D1D1F" onClick={()=>setShowAddDoc(true)}>+ Add document</PageAction>
+            </>} />
 
           {activeFolderId===null&&(
             <div style={{animation:'ch-fade 0.2s ease'}}>
@@ -915,6 +914,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
               </button>
             </div>
           </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1009,10 +1009,10 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
           </div>
         ):(
           <>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20}}>
-              <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:900,color:'#1A1814'}}>My Courses</h2>
-              <button onClick={()=>setShowCreate(true)} style={{background:CH,border:'none',borderRadius:8,padding:'8px 18px',fontSize:12,fontWeight:700,cursor:'pointer',color:'#1A1814'}}>+ New Course</button>
-            </div>
+            <PageHeader accent={CH} eyebrow="Your classes" title="My Courses"
+              subtitle={`${courses.length} course${courses.length!==1?'s':''}. Open one to see its documents, decks and maps.`}
+              actions={<PageAction accent={CH} onClick={()=>setShowCreate(true)}>+ New course</PageAction>}
+              style={{marginTop:12}} />
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:16}}>
               {courses.map(course=>(
                 <div key={course.id} onClick={()=>{setActive(course);setView('course');}}
