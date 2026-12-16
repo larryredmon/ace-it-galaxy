@@ -1,6 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
-import { AppTopBar, AppHero, HeroButton } from "../appChrome";
+import { AppTopBar, AppHero, HeroButton, PageHeader, PAGE_WRAP } from "../appChrome";
 import { FC_DECKS, aiFetch, tpSync } from "../shared.jsx";
 import { auth, appCheckHeader } from "../firebase";
 import { STANDARD_SUBJECTS, normalizeSubject, completeCards, MIN_PUBLIC_CARDS } from "../deckRules.js";
@@ -504,8 +504,18 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
       {view === "edit"    && activeDeck && <FCCreateDeck onBack={() => fcNavigate("deck")} onSave={(deckData) => { updateDeck(deckData.id, { title:deckData.title, subject:deckData.subject, description:deckData.description, color:deckData.color, cards:deckData.cards, cardCount:deckData.cards.length, folderKey:deckData.folderKey, isPublic:deckData.isPublic }); setActiveDeck(d => d ? { ...d, ...deckData, cardCount:deckData.cards.length } : d); fcNavigate("deck"); const cur = decks.find(d => d.id === deckData.id); if (cur) maybeAskToShare({ ...cur, ...deckData }); }} onSaveDraft={saveDraft} userFolders={userFolders} setUserFolders={setUserFolders} initialTab="cards" initialDeck={activeDeck} />}
       {view === "public"  && <FCPublicLibrary user={user} openAuth={openAuth} onBack={() => fcNavigate("home")} onSave={savePublicDeck} incoming={incoming} clearIncoming={() => setIncoming(null)} />}
       {view === "setup"   && activeDeck && <FCStudySetup deck={activeDeck} onBack={() => fcNavigate("deck")} onStart={(cfg) => { setStudyConfig(cfg); fcNavigate("study"); }} />}
-      {view === "study"   && activeDeck && studyConfig && <FCStudyView deck={activeDeck} config={studyConfig} onBack={() => fcNavigate("setup")} onBackToLibrary={() => fcNavigate("library")} onUpdateCards={(deckId, newCards) => { const mastered = newCards.filter(c=>(c.timesCorrect||0)>0&&(c.timesCorrect||0)/((c.timesCorrect||0)+(c.timesWrong||0))>=0.8).length;
-const mastery = newCards.length > 0 ? Math.round(mastered/newCards.length*100) : 0; updateDeck(deckId, { cards: newCards, mastery }); if (activeDeck.id===deckId) setActiveDeck(d=>d?{...d,cards:newCards,mastery}:d); }} />}
+      {view === "study"   && activeDeck && studyConfig && <FCStudyView deck={activeDeck} config={studyConfig} onBack={() => fcNavigate("setup")} onBackToLibrary={() => fcNavigate("library")} onUpdateCards={(deckId, sessionCards) => {
+        // A session may hold only some of the deck (due cards, Pick Cards, Set Count). Merge its results
+        // into the full deck by card id so no other cards are lost.
+        const cur = decks.find(d => d.id === deckId) || activeDeck;
+        const full = cur?.cards || [];
+        const byId = new Map(sessionCards.filter(c => c.id != null).map(c => [c.id, c]));
+        const newCards = byId.size === sessionCards.length ? full.map(c => byId.get(c.id) || c) : (sessionCards.length === full.length ? sessionCards : full);
+        const mastered = newCards.filter(c=>(c.timesCorrect||0)>0&&(c.timesCorrect||0)/((c.timesCorrect||0)+(c.timesWrong||0))>=0.8).length;
+        const mastery = newCards.length > 0 ? Math.round(mastered/newCards.length*100) : 0;
+        updateDeck(deckId, { cards: newCards, mastery });
+        if (activeDeck.id===deckId) setActiveDeck(d=>d?{...d,cards:newCards,mastery}:d);
+      }} />}
     </div>
   );
 }
@@ -1363,16 +1373,12 @@ Rules:
                     <input ref={qbImageInputRef} type="file" accept="image/*" multiple style={{ display:"none" }}
                       onChange={e => {
                         const files = Array.from(e.target.files || []);
-                        files.forEach(file => {
-                          const reader = new FileReader();
-                          reader.onload = (ev) => {
-                            const dataUrl = ev.target.result;
-                            const base64 = dataUrl.split(",")[1];
-                            const mediaType = file.type || "image/jpeg";
-                            const preview = dataUrl;
-                            setQbImages(prev => [...prev, { base64, mediaType, preview, name: file.name, id: Date.now() + Math.random() }]);
-                          };
-                          reader.readAsDataURL(file);
+                        import("../imageShrink.js").then(({ shrinkImage }) => {
+                          files.forEach(file => {
+                            shrinkImage(file).then(im => {
+                              setQbImages(prev => [...prev, { base64: im.base64, mediaType: im.mediaType, preview: im.dataUrl, name: file.name, id: Date.now() + Math.random() }]);
+                            }).catch(err => setQbError(err.message));
+                          });
                         });
                         e.target.value = "";
                       }} />
@@ -1874,9 +1880,8 @@ Rules:
                         onMouseLeave={e=>{e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#8C8880";}}>
                         <input type="file" accept="image/*" style={{ display:"none" }} onChange={e=>{
                           const file=e.target.files?.[0]; if(!file) return;
-                          const reader=new FileReader();
-                          reader.onload=ev=>updateCard(c.id,"image",ev.target.result);
-                          reader.readAsDataURL(file); e.target.value="";
+                          e.target.value="";
+                          import("../imageShrink.js").then(({ shrinkImage }) => shrinkImage(file, { maxDim: 900, quality: 0.8 })).then(im => updateCard(c.id,"image",im.dataUrl)).catch(err => alert(err.message));
                         }} />
                         Add Image
                       </label>
@@ -2263,12 +2268,9 @@ function FCPublicLibrary({ user, openAuth, onBack, onSave, incoming, clearIncomi
   };
 
   return (
-    <div style={{ maxWidth:1000, margin:"0 auto", padding:"40px 24px" }}>
-      <div style={{ marginBottom:28 }}>
-        <button onClick={onBack} style={{ background:"none", border:"1px solid #ECEAE4", borderRadius:7, padding:"6px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#6B675F", marginBottom:20 }}>← Back</button>
-        <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:32, fontWeight:900, letterSpacing:-0.8, marginBottom:8, color:"#1A1814" }}>Public Library</h1>
-        <p style={{ fontSize:14, color:"#6F6B63", lineHeight:1.7 }}>Decks shared by students. Save one to your library to study it — your copy is private. To share your own, open a deck and click Private → Public.</p>
-      </div>
+    <div className="aig-page" style={PAGE_WRAP}>
+      <PageHeader accent="#F5C842" eyebrow="Community" title="Public Library"
+        subtitle="Decks shared by students. Save one to study it; your copy stays private. To share your own, open a deck and switch it from Private to Public." />
 
       {incoming && (
         <div style={{ display:"flex", alignItems:"center", gap:16, flexWrap:"wrap", background:"#fff", border:"1px solid #2BAE7E55", borderLeft:"4px solid #2BAE7E", borderRadius:12, padding:"16px 18px", marginBottom:24 }}>
@@ -2474,10 +2476,11 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
   };
 
   return (
-    <div style={{ display:"flex", minHeight:"calc(100vh - 60px)" }}>
+    <div className="fc-lib" style={{ display:"flex", minHeight:"calc(100vh - 60px)" }}>
+      <style>{`@media (max-width:760px){.fc-lib{flex-direction:column}.fc-lib-tree{width:auto!important;position:static!important;height:auto!important;max-height:none!important;border-right:none!important;border-bottom:1px solid #ECEAE4}}`}</style>
 
       {/* ── LEFT TREE ─────────────────────────────────────────────────── */}
-      <div style={{ width:232, flexShrink:0, background:"#fff", borderRight:"1px solid #ECEAE4", display:"flex", flexDirection:"column", position:"sticky", top:60, height:"calc(100vh - 60px)", overflowY:"auto" }}>
+      <div className="fc-lib-tree" style={{ width:232, flexShrink:0, background:"#fff", borderRight:"1px solid #ECEAE4", display:"flex", flexDirection:"column", position:"sticky", top:60, height:"calc(100vh - 60px)", overflowY:"auto" }}>
         <div style={{ padding:"20px 10px 0", flex:1 }}>
           <div style={{ fontSize:10, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:"#7A766E", padding:"0 8px", marginBottom:10 }}>My Library</div>
 
@@ -2559,13 +2562,15 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
       </div>
 
       {/* ── RIGHT CONTENT ─────────────────────────────────────────────── */}
-      <div style={{ flex:1, padding:"28px 32px", overflowY:"auto" }}>
+      <div className="fc-lib-main" style={{ flex:1, minWidth:0, padding:"40px 48px 80px", overflowY:"auto" }}>
+        <style>{`@media (max-width:760px){.fc-lib-main{padding:24px 16px 64px!important}}`}</style>
+        <div style={{ maxWidth:1040, margin:"0 auto" }}>
 
         {/* Search */}
         <div style={{ position:"relative", marginBottom:28 }}>
           
           <input type="text" placeholder="Search all decks…" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-            style={{ width:"100%", padding:"11px 16px 11px 38px", border:"1px solid #D8D5CE", borderRadius:10, fontSize:14, background:"#fff", color:"#1A1814", outline:"none", fontFamily:"'DM Sans',sans-serif", boxShadow:"0 1px 4px rgba(0,0,0,0.04)" }} />
+            style={{ width:"100%", padding:"11px 18px", border:"none", borderRadius:980, fontSize:15, background:"rgba(0,0,0,0.05)", boxSizing:"border-box", color:"#1A1814", outline:"none", fontFamily:"'DM Sans',sans-serif" }} aria-label="Search all decks" />
           {searchQuery && <span onClick={() => setSearchQuery("")} style={{ position:"absolute", right:14, top:"50%", transform:"translateY(-50%)", cursor:"pointer", fontSize:13, color:"#7A766E" }}>✕</span>}
         </div>
 
@@ -2581,7 +2586,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
 
         ) : isDraftsFolder ? (
           <div>
-            <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:24, fontWeight:900, color:"#1A1814", marginBottom:20 }}>Drafts</h1>
+            <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:38, fontWeight:800, letterSpacing:-0.9, color:"#1D1D1F", marginBottom:20 }}>Drafts</h1>
             <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
               {drafts.map(d => (
                 <div key={d.id} style={{ background:"#fff", border:"1.5px solid #ECEAE4", borderLeft:`3px solid ${d.color||"#F5C842"}`, borderRadius:10, padding:"16px 20px", display:"flex", alignItems:"center", gap:16 }}>
@@ -2598,7 +2603,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
         ) : (
           <div>
             {/* Breadcrumb */}
-            <div style={{ display:"flex", alignItems:"center", gap:6, flexWrap:"wrap", marginBottom:20 }}>
+            {folderPath.length > 0 && <div style={{ display:"flex", alignItems:"center", gap:6, flexWrap:"wrap", marginBottom:20 }}>
               <span onClick={goRoot} style={{ fontSize:13, color:folderPath.length===0?"#1A1814":"#8C8880", cursor:"pointer", fontWeight:folderPath.length===0?700:400 }}>All Folders</span>
               {isUserFolder && <><span style={{ color:"#D8D5CE" }}>›</span><span style={{ fontSize:13, color:"#1A1814", fontWeight:700 }}>{activeFolderName}</span></>}
               {!isUserFolder && folderPath.map((id, i) => {
@@ -2607,38 +2612,38 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
                 const isLast = i === folderPath.length - 1;
                 return <span key={id} style={{ display:"flex", alignItems:"center", gap:6 }}><span style={{ color:"#D8D5CE" }}>›</span><span onClick={() => navToIndex(i)} style={{ fontSize:13, color:isLast?"#1A1814":"#8C8880", fontWeight:isLast?700:400, cursor:"pointer" }}>{n.label}</span></span>;
               })}
-            </div>
+            </div>}
 
             {/* Header */}
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:20, flexWrap:"wrap", gap:12 }}>
-              <div>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:28, paddingBottom:22, borderBottom:"0.5px solid rgba(0,0,0,0.1)", flexWrap:"wrap", gap:12 }}>
+              <div style={{ textAlign:"left" }}>
                 {isUserFolder ? (
-                  <><div style={{ display:"inline-block", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:"#4F6EF7", background:"#EEF1FF", padding:"2px 10px", borderRadius:20, marginBottom:6 }}>Your Folder</div>
-                  <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:24, fontWeight:900, letterSpacing:-0.5, color:"#1A1814", marginBottom:4 }}>{activeFolderName}</h1>
-                  <div style={{ fontSize:12, color:"#6B675F" }}>{currentDecks.length} deck{currentDecks.length!==1?"s":""}</div></>
+                  <><div style={{ fontSize:13, fontWeight:600, color:"#4F6EF7", marginBottom:6 }}>Your Folder</div>
+                  <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:38, fontWeight:800, lineHeight:1.08, letterSpacing:-0.9, color:"#1D1D1F", margin:"0 0 6px" }}>{activeFolderName}</h1>
+                  <div style={{ fontSize:15, color:"#6E6E73" }}>{currentDecks.length} deck{currentDecks.length!==1?"s":""}</div></>
                 ) : isUncategorized ? (
-                  <><div style={{ display:"inline-block", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:"#6B675F", background:"#F0EDE8", padding:"2px 10px", borderRadius:20, marginBottom:6 }}>Unsorted</div>
-                  <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:24, fontWeight:900, letterSpacing:-0.5, color:"#1A1814", marginBottom:4 }}>Uncategorized</h1>
-                  <div style={{ fontSize:12, color:"#6B675F" }}>{currentDecks.length} deck{currentDecks.length!==1?"s":""} without a folder</div></>
+                  <><div style={{ fontSize:13, fontWeight:600, color:"#6B675F", marginBottom:6 }}>Unsorted</div>
+                  <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:38, fontWeight:800, lineHeight:1.08, letterSpacing:-0.9, color:"#1D1D1F", margin:"0 0 6px" }}>Uncategorized</h1>
+                  <div style={{ fontSize:15, color:"#6E6E73" }}>{currentDecks.length} deck{currentDecks.length!==1?"s":""} without a folder</div></>
                 ) : currentNode ? (
-                  <><div style={{ display:"inline-block", fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:currentNode.color, background:`${currentNode.color}18`, padding:"2px 10px", borderRadius:20, marginBottom:6 }}>{FC_TYPE_META[currentNode.type]?.label}</div>
-                  <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:24, fontWeight:900, letterSpacing:-0.5, color:"#1A1814", marginBottom:4 }}>{currentNode.label}</h1>
-                  <div style={{ fontSize:12, color:"#6B675F" }}>{allHere.length} deck{allHere.length!==1?"s":""}</div></>
+                  <><div style={{ fontSize:13, fontWeight:600, color:currentNode.color, marginBottom:6 }}>{FC_TYPE_META[currentNode.type]?.label}</div>
+                  <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:38, fontWeight:800, lineHeight:1.08, letterSpacing:-0.9, color:"#1D1D1F", margin:"0 0 6px" }}>{currentNode.label}</h1>
+                  <div style={{ fontSize:15, color:"#6E6E73" }}>{allHere.length} deck{allHere.length!==1?"s":""}</div></>
                 ) : (
-                  <><h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:24, fontWeight:900, letterSpacing:-0.5, color:"#1A1814", marginBottom:4 }}>All Folders</h1>
-                  <div style={{ fontSize:12, color:"#6B675F" }}>{allDecks.length} total deck{allDecks.length!==1?"s":""}</div></>
+                  <><h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:38, fontWeight:800, lineHeight:1.08, letterSpacing:-0.9, color:"#1D1D1F", margin:"0 0 6px" }}>All Folders</h1>
+                  <div style={{ fontSize:15, color:"#6E6E73" }}>{allDecks.length} total deck{allDecks.length!==1?"s":""}</div></>
                 )}
               </div>
               <div style={{ display:"flex", gap:8 }}>
                 {isUserFolder && activeFolderId && (
                   <button onClick={() => { setAddingSubFolder(activeFolderId); setAddingFolder(false); setNewFolderName(""); }}
-                    style={{ background:"none", border:"1.5px solid #D8D5CE", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, color:"#6B675F", cursor:"pointer", transition:"all 0.15s" }}
+                    style={{ background:"none", border:"1.5px solid #D8D5CE", borderRadius:980, padding:"8px 16px", fontSize:14, fontWeight:600, color:"#6B675F", cursor:"pointer", transition:"all 0.15s" }}
                     onMouseEnter={e=>{e.currentTarget.style.borderColor="#4F6EF7";e.currentTarget.style.color="#4F6EF7";}}
                     onMouseLeave={e=>{e.currentTarget.style.borderColor="#D8D5CE";e.currentTarget.style.color="#8C8880";}}>
                     New Subfolder
                   </button>
                 )}
-                <button onClick={onNewDeck} className="fc-btn" style={{ background:"#1A1814", border:"none", borderRadius:8, padding:"9px 16px", fontSize:13, fontWeight:700, cursor:"pointer", color:"#F7F6F2", transition:"all 0.2s" }}>+ New Deck</button>
+                <button onClick={onNewDeck} className="fc-btn" style={{ background:"#1D1D1F", border:"none", borderRadius:980, padding:"9px 18px", fontSize:14, fontWeight:600, cursor:"pointer", color:"#fff", transition:"all 0.2s" }}>+ New deck</button>
               </div>
             </div>
 
@@ -2788,6 +2793,7 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
             )}
           </div>
         )}
+        </div>
       </div>
     </div>
   );
@@ -2940,7 +2946,7 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
   };
 
   return (
-    <div style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px" }}>
+    <div className="aig-page" style={{ ...PAGE_WRAP, maxWidth: 960, textAlign: "left" }}>
       {/* Breadcrumb */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 28 }}>
         <span onClick={onBack} className="fc-nav-link" style={{ fontSize: 13, color: "#6B675F", cursor: "pointer" }}>← My Library</span>
@@ -2949,41 +2955,41 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
       </div>
 
       {/* ── HERO ── */}
-      <div style={{ background:"#1A1814", borderRadius:16, padding:"36px 32px 28px", marginBottom:24, position:"relative", overflow:"hidden" }}>
-        <div style={{ position:"absolute", inset:0, opacity:0.06, backgroundImage:`radial-gradient(circle at 80% 20%, ${deck.color} 0%, transparent 50%)` }}/>
-        <div style={{ position:"relative", zIndex:1 }}>
-          <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:20, flexWrap:"wrap" }}>
-            <div style={{ flex:1, minWidth:0 }}>
-              {deck.subject && <div style={{ fontSize:11, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:deck.color, marginBottom:10 }}>{deck.subject}</div>}
-              <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:"clamp(22px,3vw,34px)", fontWeight:900, color:"#F7F6F2", lineHeight:1.2, marginBottom:16, letterSpacing:-0.5 }}>{deck.title}</h1>
-              <div style={{ display:"flex", gap:20, flexWrap:"wrap", marginBottom:16 }}>
-                {[
-                  [`${deck.cardCount||deck.cards?.length||0}`, "Cards"],
-                  [`${deck.mastery||0}%`, "Mastered"],
-                  [""+ (()=>{const now=Date.now();return (deck.cards||[]).filter(c=>!c.dueDate||new Date(c.dueDate).getTime()<=now).length;})(), "Due Today"],
-                ].map(([val,label])=>(
-                  <div key={label} style={{ textAlign:"center" }}>
-                    <div style={{ fontFamily:"'Playfair Display',serif", fontSize:22, fontWeight:900, color: label==="Due Today" && (()=>{const now=Date.now();return (deck.cards||[]).filter(c=>!c.dueDate||new Date(c.dueDate).getTime()<=now).length;})()>0 ? "#F5C842" : "#F7F6F2" }}>{val}</div>
-                    <div style={{ fontSize:10, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:"rgba(255,255,255,0.35)", marginTop:2 }}>{label}</div>
-                  </div>
-                ))}
+      {(() => {
+        const due = (deck.cards||[]).filter(c=>!c.dueDate||new Date(c.dueDate).getTime()<=Date.now()).length;
+        const stats = [[`${deck.cardCount||deck.cards?.length||0}`, "Cards"], [`${deck.mastery||0}%`, "Mastered"], [`${due}`, "Due today"]];
+        return (
+          <section className="fc-deck-hero" style={{ position:"relative", overflow:"hidden", borderRadius:28, marginBottom:24, color:"#F5F5F7",
+            background:`radial-gradient(700px 300px at 85% -20%, ${deck.color}38, transparent 65%), linear-gradient(180deg, #19191D 0%, #111113 100%)`,
+            border:"0.5px solid rgba(255,255,255,0.08)", boxShadow:"0 30px 60px -30px rgba(0,0,0,0.35)" }}>
+            <style>{`@media (max-width:640px){.fc-deck-hero{border-radius:22px!important}.fc-deck-hero-top{padding:28px 22px 24px!important}}`}</style>
+            <div className="fc-deck-hero-top" style={{ display:"flex", alignItems:"flex-end", justifyContent:"space-between", gap:24, flexWrap:"wrap", padding:"40px 40px 32px" }}>
+              <div style={{ flex:"1 1 320px", minWidth:0 }}>
+                {deck.subject && <div style={{ fontSize:14, fontWeight:600, color:deck.color, marginBottom:10 }}>{deck.subject}</div>}
+                <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:"clamp(30px,4.4vw,48px)", fontWeight:800, color:"#F5F5F7", lineHeight:1.06, margin:0, letterSpacing:-1 }}>{deck.title}</h1>
               </div>
-              
+              <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
+                <HeroButton accent={deck.color} onClick={onStudy}>Study now</HeroButton>
+                <HeroButton accent={deck.color} variant="secondary" onClick={()=>onEdit&&onEdit(deck)}>Edit deck</HeroButton>
+              </div>
             </div>
-            <div style={{ display:"flex", flexDirection:"column", gap:8, flexShrink:0 }}>
-              <button onClick={onStudy} style={{ background:deck.color, border:"none", borderRadius:10, padding:"13px 28px", fontSize:14, fontWeight:800, cursor:"pointer", color:"#1A1814", whiteSpace:"nowrap", boxShadow:`0 4px 20px ${deck.color}50` }}>Study Now →</button>
-              <button onClick={()=>onEdit&&onEdit(deck)} style={{ background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.15)", borderRadius:10, padding:"10px 20px", fontSize:13, fontWeight:600, cursor:"pointer", color:"rgba(255,255,255,0.7)" }}
-                onMouseEnter={e=>e.currentTarget.style.background="rgba(255,255,255,0.14)"} onMouseLeave={e=>e.currentTarget.style.background="rgba(255,255,255,0.08)"}>Edit Deck</button>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(3,minmax(0,1fr))", borderTop:"0.5px solid rgba(255,255,255,0.1)" }}>
+              {stats.map(([val,label],i)=>(
+                <div key={label} style={{ padding:"18px 12px 20px", textAlign:"center", borderLeft:i?"0.5px solid rgba(255,255,255,0.1)":"none" }}>
+                  <div style={{ fontSize:26, fontWeight:600, letterSpacing:-0.5, fontVariantNumeric:"tabular-nums lining-nums", color: label==="Due today" && due>0 ? "#F5C842" : "#F5F5F7" }}>{val}</div>
+                  <div style={{ fontSize:12, color:"rgba(245,245,247,0.5)", marginTop:4 }}>{label}</div>
+                </div>
+              ))}
             </div>
-          </div>
-        </div>
-      </div>
+          </section>
+        );
+      })()}
 
       {/* ── ACTION ROW ── */}
       <div style={{ display:"flex", gap:8, marginBottom:20, flexWrap:"wrap", alignItems:"center" }}>
         <div style={{ position:"relative" }}>
           <button onClick={()=>setShowFolderPicker(f=>!f)}
-            style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#5A5752", display:"flex", alignItems:"center", gap:6, transition:"all 0.15s" }}
+            style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:980, padding:"8px 16px", fontSize:13, fontWeight:600, cursor:"pointer", color:"#5A5752", display:"flex", alignItems:"center", gap:6, transition:"all 0.15s" }}
             onMouseEnter={e=>{e.currentTarget.style.borderColor="#4F6EF7";e.currentTarget.style.color="#4F6EF7";}}
             onMouseLeave={e=>{e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#5A5752";}}>
             {(userFolders.find(f=>f.id===deck.folderKey)?.name||null)||"Add to Folder"}
@@ -3004,47 +3010,47 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
           )}
         </div>
         <button onClick={()=>onTogglePublic&&onTogglePublic(deck.id)}
-          style={{ background:deck.isPublic?"#2BAE7E":"#fff", border:`1px solid ${deck.isPublic?"#2BAE7E":"#ECEAE4"}`, borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:deck.isPublic?"#fff":"#5A5752", transition:"all 0.2s", display:"flex", alignItems:"center", gap:6 }}
+          style={{ background:deck.isPublic?"#2BAE7E":"#fff", border:`1px solid ${deck.isPublic?"#2BAE7E":"#ECEAE4"}`, borderRadius:980, padding:"8px 16px", fontSize:13, fontWeight:600, cursor:"pointer", color:deck.isPublic?"#fff":"#5A5752", transition:"all 0.2s", display:"flex", alignItems:"center", gap:6 }}
           title={deck.isPublic?"Click to make private":"Click to make public"}>
           {deck.isPublic?"Public":"Private"}
         </button>
         {deck.isPublic && deck.publicUrl && <>
           <button onClick={()=>{ try { navigator.clipboard.writeText(window.location.origin + deck.publicUrl); } catch { /* ignore */ } setLinkCopied(true); setTimeout(()=>setLinkCopied(false),1600); }}
-            style={{ background:"#fff", border:"1px solid #2BAE7E", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#1A6B4A" }}>{linkCopied?"✓ Link copied":"Copy link"}</button>
+            style={{ background:"#fff", border:"1px solid #2BAE7E", borderRadius:980, padding:"8px 16px", fontSize:13, fontWeight:600, cursor:"pointer", color:"#1A6B4A" }}>{linkCopied?"✓ Link copied":"Copy link"}</button>
           <a href={deck.publicUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize:12, fontWeight:600, color:"#1A6B4A", padding:"8px 4px" }}>View page ↗</a>
         </>}
         {deck.isPublic && !deck.publicUrl && <span style={{ fontSize:12, color:"#6B675F", padding:"8px 4px" }}>{user ? "Sharing…" : "Log in to share"}</span>}
         {deck.publishError && <span role="alert" style={{ fontSize:12, color:"#B42318", padding:"8px 4px" }}>{deck.publishError}</span>}
         <div style={{ height:20, width:1, background:"#ECEAE4", margin:"0 4px" }}/>
         <button onClick={handleImprove} disabled={improving}
-          style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:improving?"default":"pointer", color:improving?"#A8A59E":"#5A5752", display:"flex", alignItems:"center", gap:6, transition:"all 0.15s" }}
+          style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:980, padding:"8px 16px", fontSize:13, fontWeight:600, cursor:improving?"default":"pointer", color:improving?"#A8A59E":"#5A5752", display:"flex", alignItems:"center", gap:6, transition:"all 0.15s" }}
           onMouseEnter={e=>{if(!improving){e.currentTarget.style.borderColor="#9B59B6";e.currentTarget.style.color="#9B59B6";}}}
           onMouseLeave={e=>{if(!improving){e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#5A5752";}}}>
           {improving?<><span style={{ width:10,height:10,borderRadius:"50%",border:"2px solid #9B59B6",borderTopColor:"transparent",animation:"qbSpin 0.6s linear infinite",display:"inline-block" }}/>Improving…</>:"Improve with AI"}
         </button>
         <button onClick={()=>{const txt=deck.cards.map((c,i)=>`${i+1},${JSON.stringify(c.term)},${JSON.stringify(c.definition)}`).join("\n");const blob=new Blob([`Term,Definition\n${txt}`],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`${deck.title}.csv`;a.click();}}
-          style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#5A5752", transition:"all 0.15s" }}
+          style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:980, padding:"8px 16px", fontSize:13, fontWeight:600, cursor:"pointer", color:"#5A5752", transition:"all 0.15s" }}
           onMouseEnter={e=>{e.currentTarget.style.borderColor="#2BAE7E";e.currentTarget.style.color="#2BAE7E";}}
           onMouseLeave={e=>{e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#5A5752";}}>
           ↓ Export CSV
         </button>
-        <button onClick={handlePrint} style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#5A5752", transition:"all 0.15s" }}
+        <button onClick={handlePrint} style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:980, padding:"8px 16px", fontSize:13, fontWeight:600, cursor:"pointer", color:"#5A5752", transition:"all 0.15s" }}
           onMouseEnter={e=>{e.currentTarget.style.borderColor="#5A5752";e.currentTarget.style.color="#1A1814";}}
           onMouseLeave={e=>{e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#5A5752";}}>
           Print
         </button>
-        {!deck.isPublic && <button onClick={handleShare} title="Make this deck public and get a link" style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#5A5752", transition:"all 0.15s" }}
+        {!deck.isPublic && <button onClick={handleShare} title="Make this deck public and get a link" style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:980, padding:"8px 16px", fontSize:13, fontWeight:600, cursor:"pointer", color:"#5A5752", transition:"all 0.15s" }}
           onMouseEnter={e=>{e.currentTarget.style.borderColor="#4F6EF7";e.currentTarget.style.color="#4F6EF7";}}
           onMouseLeave={e=>{e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#5A5752";}}>
           Share
         </button>}
-        {launchApp&&<button onClick={sendToBrainMap} style={{ background:"#fff", border:"1px solid #F0A8C0", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#9B1446", transition:"all 0.15s" }}
+        {launchApp&&<button onClick={sendToBrainMap} style={{ background:"#fff", border:"1px solid #F0A8C0", borderRadius:980, padding:"8px 16px", fontSize:13, fontWeight:600, cursor:"pointer", color:"#9B1446", transition:"all 0.15s" }}
           onMouseEnter={e=>e.currentTarget.style.background="#FFF5F8"} onMouseLeave={e=>e.currentTarget.style.background="#fff"}>
           Brain Map
         </button>}
         <div style={{ marginLeft:"auto", display:"flex", gap:8 }}>
           {!confirmDelete?(
-            <button onClick={()=>setConfirmDelete(true)} style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:8, padding:"8px 14px", fontSize:12, fontWeight:600, cursor:"pointer", color:"#C8C5BE", transition:"all 0.15s" }}
+            <button onClick={()=>setConfirmDelete(true)} style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:980, padding:"8px 16px", fontSize:13, fontWeight:600, cursor:"pointer", color:"#C8C5BE", transition:"all 0.15s" }}
               onMouseEnter={e=>{e.currentTarget.style.borderColor="#E85D3F";e.currentTarget.style.color="#E85D3F";}}
               onMouseLeave={e=>{e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.color="#C8C5BE";}}>Delete</button>
           ):(
@@ -3469,6 +3475,15 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
     } else { setIndex(next);setFlipped(false);setWrittenInput("");setWrittenResult(null);setTfAnswer(null); }
   };
 
+  // Save a right/wrong result on cards (all study modes), so mastery and streaks update.
+  const recordResult = (ids, correct) => {
+    recordStudyDay();
+    const set = new Set(ids);
+    const newCards = cards.map(c => set.has(c.id) ? { ...c, timesCorrect:(c.timesCorrect||0)+(correct?1:0), timesWrong:(c.timesWrong||0)+(correct?0:1), lastStudied:new Date().toISOString() } : c);
+    setCards(newCards);
+    if (onUpdateCards) onUpdateCards(deck.id, newCards);
+  };
+
   const rateCard = (quality) => {
     recordStudyDay();
     const updated = sm2Update(card, quality);
@@ -3491,8 +3506,8 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
       const txt = data.content?.find(b=>b.type==="text")?.text||"";
       const r = JSON.parse(txt.replace(/```json|```/g,"").trim());
       setWrittenResult(r);
-      if (r.grade==="correct") setKnown(p=>{const n=new Set(p);n.add(card.id);return n;});
-      else if (r.grade==="wrong") setWrong(p=>{const n=new Set(p);n.add(card.id);return n;});
+      if (r.grade==="correct") { setKnown(p=>{const n=new Set(p);n.add(card.id);return n;}); recordResult([card.id], true); }
+      else if (r.grade==="wrong") { setWrong(p=>{const n=new Set(p);n.add(card.id);return n;}); recordResult([card.id], false); }
     } catch { setWrittenResult({grade:"close",feedback:"Could not auto-grade."}); }
     setWrittenLoading(false);
   };
@@ -3505,6 +3520,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
       if (np.size===matchCards.length) {
         setMatchComplete(true);
         setKnown(p=>{const n=new Set(p);matchCards.forEach(c=>n.add(c.id));return n;});
+        recordResult(matchCards.map(c=>c.id), true);
       }
     } else { setMatchError(matchSelected); setTimeout(()=>setMatchError(null),800); setMatchSelected(null); }
   };
@@ -3512,6 +3528,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
   const answerTF = (answer) => {
     const stmt = tfStatements[index]; if (!stmt) return;
     setTfAnswer(answer);
+    recordStudyDay();
     if (answer===stmt.isTrue) setKnown(p=>{const n=new Set(p);n.add(index);return n;});
     else setWrong(p=>{const n=new Set(p);n.add(index);return n;});
   };
@@ -3794,11 +3811,11 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
               </div>
             ) : (
               <div className="fc-fade-in" style={{ display:"flex", gap:10, justifyContent:"center" }}>
-                <button onClick={()=>{setWrong(p=>{const n=new Set(p);n.add(card.id);return n;});advance();}}
+                <button onClick={()=>{setWrong(p=>{const n=new Set(p);n.add(card.id);return n;});recordResult([card.id], false);advance();}}
                   style={{ padding:"13px 32px",borderRadius:10,border:"2px solid #E85D3F",background:"#FEF2F2",fontSize:14,fontWeight:700,cursor:"pointer",color:"#E85D3F",transition:"all 0.18s" }}
                   onMouseEnter={e=>{e.currentTarget.style.background="#E85D3F";e.currentTarget.style.color="#fff";}}
                   onMouseLeave={e=>{e.currentTarget.style.background="#FEF2F2";e.currentTarget.style.color="#E85D3F";}}>✗ Still Learning</button>
-                <button onClick={()=>{setKnown(p=>{const n=new Set(p);n.add(card.id);return n;});advance();}}
+                <button onClick={()=>{setKnown(p=>{const n=new Set(p);n.add(card.id);return n;});recordResult([card.id], true);advance();}}
                   style={{ padding:"13px 32px",borderRadius:10,border:"none",background:"#2BAE7E",fontSize:14,fontWeight:700,cursor:"pointer",color:"#fff",transition:"all 0.18s",boxShadow:"0 4px 16px rgba(43,174,126,0.3)" }}
                   onMouseEnter={e=>e.currentTarget.style.opacity="0.88"} onMouseLeave={e=>e.currentTarget.style.opacity="1"}>Got It ✓</button>
               </div>

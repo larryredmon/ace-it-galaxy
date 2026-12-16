@@ -1,6 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
-import { AppTopBar, AppHero, HeroButton } from "../appChrome";
+import { AppTopBar, AppHero, HeroButton, PageHeader, PageAction } from "../appChrome";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
@@ -23,6 +23,8 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
   const [audioTranscribing, setAudioTranscribing] = useState(false);
   const mediaRecorderRef = useRef(null);
   const audioChunksRef   = useRef([]);
+  const recordingRef     = useRef(false);
+  const [ytTranscript, setYtTranscript] = useState('');
   const [fileUploading, setFileUploading] = useState(false);
   const [fileUploaded, setFileUploaded] = useState(false);
   const [generating, setGenerating] = useState(null);
@@ -174,27 +176,34 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
     setCourses(cs=>[...cs,c]);setActive(c);setView('course');setShowCreate(false);setCreateForm({name:'',subject:'',color:CH,description:''});
   };
 
-  const startRecording=async()=>{
-    try{
-      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-      const mr=new MediaRecorder(stream);
-      mediaRecorderRef.current=mr;
-      audioChunksRef.current=[];
-      mr.ondataavailable=e=>audioChunksRef.current.push(e.data);
-      mr.onstop=async()=>{
-        stream.getTracks().forEach(t=>t.stop());
-        const blob=new Blob(audioChunksRef.current,{type:'audio/webm'});
-        setAudioBlob(blob);
-        setIsRecording(false);
-        // Transcribe using Web Speech API simulation — store as placeholder
-        setDocText('[Audio recorded — transcription coming soon. Save to add the audio note.]');
-        setDocName(docName||`Audio Note ${new Date().toLocaleTimeString()}`);
-      };
-      mr.start();
-      setIsRecording(true);
-    }catch(e){setErrMsg('Microphone access denied. Please allow microphone access and try again.');}
+  // Live transcription with the browser's speech recognition (Chrome, Edge, Safari).
+  const startRecording=()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){setErrMsg('Live transcription works in Chrome, Edge and Safari. Open this page in one of those, or paste your notes with "Paste text".');return;}
+    setErrMsg('');
+    const rec=new SR();
+    rec.continuous=true; rec.interimResults=true; rec.lang=navigator.language||'en-US';
+    let finalText=docText.trim()?docText.trim()+' ':'';
+    rec.onresult=e=>{
+      let interim='';
+      for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalText+=r[0].transcript.trim()+' ';else interim+=r[0].transcript;}
+      setDocText((finalText+interim).trim());
+    };
+    rec.onerror=e=>{
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){recordingRef.current=false;setIsRecording(false);setErrMsg('Microphone access denied. Please allow microphone access and try again.');}
+    };
+    // Browsers stop listening after a pause; keep going until the student presses Stop.
+    rec.onend=()=>{ if(recordingRef.current){ try{rec.start();}catch{ /* already restarting */ } } else setIsRecording(false); };
+    mediaRecorderRef.current=rec; recordingRef.current=true;
+    try{ rec.start(); setIsRecording(true); }catch{ recordingRef.current=false; setErrMsg('Could not start the microphone. Please try again.'); }
   };
-  const stopRecording=()=>{mediaRecorderRef.current?.stop();};
+  const stopRecording=()=>{
+    recordingRef.current=false;
+    try{mediaRecorderRef.current?.stop();}catch{ /* not running */ }
+    setIsRecording(false);
+    setAudioBlob(true);
+    if(!docName) setDocName(`Lecture ${new Date().toLocaleDateString()}`);
+  };
 
   const fetchLinkContent=async()=>{
     if(!linkUrl.trim())return;
@@ -202,13 +211,11 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
     try{
       const isYT=linkUrl.includes('youtube.com')||linkUrl.includes('youtu.be');
       if(isYT){
-        const res=await aiFetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,
-            messages:[{role:'user',content:`This YouTube URL was added to a course: ${linkUrl}\nWrite a brief description of what this video likely covers based on the URL. Keep it to 2-3 sentences.`}]})});
-        const data=await res.json();
-        const desc=data.content?.find(b=>b.type==='text')?.text||'';
-        setDocText(`[YouTube Video]\nURL: ${linkUrl}\n\n${desc}`);
-        setDocName(linkTitle||'YouTube Video');
+        let title=linkTitle;
+        try{const r=await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(linkUrl)}&format=json`);if(r.ok){const m=await r.json();title=title||m.title;}}catch{ /* title is optional */ }
+        const t=ytTranscript.trim();
+        setDocText(t?`[YouTube Video] ${title||''}\nURL: ${linkUrl}\n\nTranscript:\n${t}`:`[YouTube Video] ${title||''}\nURL: ${linkUrl}`);
+        setDocName(linkTitle||title||'YouTube Video');
       } else {
         setDocText(`[Web Link]\nURL: ${linkUrl}\nTitle: ${linkTitle||linkUrl}`);
         setDocName(linkTitle||linkUrl.replace(/https?:\/\//,'').split('/')[0]);
@@ -221,7 +228,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
   const resetAddModal=()=>{
     setShowAddDoc(false);setAddContentType(null);setDocName('');setDocText('');
     setLinkUrl('');setLinkTitle('');setFileUploading(false);setFileUploaded(false);
-    setAudioBlob(null);setIsRecording(false);setAudioTranscribing(false);
+    setAudioBlob(null);setIsRecording(false);setAudioTranscribing(false);setYtTranscript('');recordingRef.current=false;try{mediaRecorderRef.current?.stop();}catch{ /* not running */ }
   };
 
   const addDocument=(overrideName=null,overrideContent=null)=>{
@@ -270,15 +277,12 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
 
       if(isImage){
         // Images still go through the API (they're smaller)
-        const arrayBuffer=await file.arrayBuffer();
-        const uint8=new Uint8Array(arrayBuffer);
-        let binary='';
-        for(let i=0;i<uint8.length;i++){binary+=String.fromCharCode(uint8[i]);}
-        const base64=btoa(binary);
+        const { shrinkImage } = await import('../imageShrink.js');
+        const im=await shrinkImage(file);
         const res=await aiFetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:4000,
             messages:[{role:'user',content:[
-              {type:'image',source:{type:'base64',media_type:file.type||'image/jpeg',data:base64}},
+              {type:'image',source:{type:'base64',media_type:im.mediaType,data:im.base64}},
               {type:'text',text:'Extract ALL text from this image. Return everything you can read.'}
             ]}]})});
         const data=await res.json();
@@ -345,8 +349,13 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
 
       const allDecks=[],allFolders=[];
       const deckList=blueprint.hasHierarchy
-        ?( blueprint.folders?.flatMap(f=>f.decks.map(d=>({...d,folderName:f.name,folderId:f.id})))||[] )
+        ?( blueprint.folders?.flatMap(f=>(f.decks||[]).map(d=>({...d,folderName:f.name,folderId:f.id})))||[] )
         :(blueprint.flatDecks||[]);
+      if(!deckList.length){
+        // The outline came back without any decks: fall back to a simple 3-part split so students still get cards.
+        blueprint.hasHierarchy=false;
+        ['key concepts','core topics','important terms'].forEach((t,k)=>deckList.push({id:'d'+(k+1),name:active.name+' — Part '+(k+1),topics:[t]}));
+      }
       const totalDecks=deckList.length;
 
       if(blueprint.hasHierarchy&&blueprint.folders?.length){
@@ -400,6 +409,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
         setGenProgress('');
       }else{setErrMsg('Could not generate cards. Try adding more content to your documents.');}
     }catch(e){console.error(e);setErrMsg('Generation failed: '+e.message);}
+    setGenProgress('');
     setGenerating(null);
   };
 
@@ -575,6 +585,12 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
               <>
                 <input value={linkUrl} onChange={e=>setLinkUrl(e.target.value)} placeholder="Paste URL (YouTube, article, website…)" style={{width:'100%',padding:'9px 12px',borderRadius:9,border:'1.5px solid #ECEAE4',background:'#fff',fontSize:13,color:'#1A1814',outline:'none',marginBottom:10,boxSizing:'border-box',fontFamily:"'DM Sans',sans-serif"}} onFocus={e=>e.target.style.borderColor=active.color} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/>
                 <input value={linkTitle} onChange={e=>setLinkTitle(e.target.value)} placeholder="Title (optional)" style={{width:'100%',padding:'9px 12px',borderRadius:9,border:'1.5px solid #ECEAE4',background:'#fff',fontSize:13,color:'#1A1814',outline:'none',marginBottom:12,boxSizing:'border-box',fontFamily:"'DM Sans',sans-serif"}} onFocus={e=>e.target.style.borderColor=active.color} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/>
+                {(linkUrl.includes('youtube.com')||linkUrl.includes('youtu.be'))&&!fileUploaded&&(
+                  <div style={{marginBottom:12}}>
+                    <div style={{fontSize:12,color:'#6B675F',lineHeight:1.5,marginBottom:6}}>To study from this video, paste its transcript (on YouTube: open the description, click <b>Show transcript</b>, then copy it). Without it, only the link and title are saved.</div>
+                    <textarea value={ytTranscript} onChange={e=>setYtTranscript(e.target.value)} onKeyDown={e=>e.stopPropagation()} placeholder="Paste the transcript here (optional)" aria-label="Video transcript" style={{width:'100%',minHeight:90,padding:'9px 12px',borderRadius:9,border:'1.5px solid #ECEAE4',background:'#fff',fontSize:13,color:'#1A1814',outline:'none',boxSizing:'border-box',fontFamily:"'DM Sans',sans-serif",resize:'vertical'}}/>
+                  </div>
+                )}
                 {!fileUploaded&&<button onClick={fetchLinkContent} disabled={!linkUrl.trim()||fileUploading} style={{width:'100%',padding:'10px',borderRadius:9,border:'none',background:linkUrl.trim()?active.color:'#ECEAE4',fontSize:13,fontWeight:700,cursor:linkUrl.trim()?'pointer':'default',color:linkUrl.trim()?'#1A1814':'#A8A59E',marginBottom:16}}>
                   {fileUploading?'Fetching…':'Preview Link'}
                 </button>}
@@ -588,30 +604,21 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                 <div style={{textAlign:'center',padding:'24px 20px',background:'#F7F6F2',borderRadius:14,marginBottom:12}}>
                   {isRecording
                     ?<><div style={{width:56,height:56,borderRadius:'50%',background:'#E85D3F',display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 12px',fontSize:24}}><Icon e="🎙️" /></div>
-                      <div style={{fontSize:14,fontWeight:700,color:'#E85D3F',marginBottom:12}}>Recording…</div>
-                      <button onClick={stopRecording} style={{padding:'10px 24px',borderRadius:10,border:'none',background:'#E85D3F',fontSize:13,fontWeight:700,cursor:'pointer',color:'#fff'}}>Stop Recording</button></>
+                      <div style={{fontSize:14,fontWeight:700,color:'#E85D3F',marginBottom:12}}>Listening… words appear below as you speak</div>
+                      <button onClick={stopRecording} style={{padding:'10px 24px',borderRadius:10,border:'none',background:'#E85D3F',fontSize:13,fontWeight:700,cursor:'pointer',color:'#fff'}}>Stop</button></>
                     :audioBlob
-                      ?<><div style={{fontSize:36,marginBottom:8}}><Icon e="✅" /></div><div style={{fontSize:13,fontWeight:700,color:'#166534',marginBottom:4}}>Recording complete</div><div style={{fontSize:11,color:'#6B675F'}}>Name it below and save</div></>
+                      ?<><div style={{fontSize:13,fontWeight:700,color:'#166534',marginBottom:4}}>✓ Transcript ready</div><div style={{fontSize:11,color:'#6B675F',marginBottom:10}}>Fix any words below, then save. You can also keep recording.</div>
+                        <button onClick={startRecording} style={{padding:'8px 18px',borderRadius:10,border:'1.5px solid #ECEAE4',background:'#fff',fontSize:12,fontWeight:700,cursor:'pointer',color:'#1A1814'}}>Keep recording</button></>
                       :<><div style={{fontSize:40,marginBottom:10}}><Icon e="🎙️" /></div>
                         <div style={{fontSize:13,fontWeight:600,color:'#1A1814',marginBottom:4}}>Record a lecture or voice note</div>
-                        <div style={{fontSize:11,color:'#6B675F',marginBottom:14}}>Requires microphone access</div>
+                        <div style={{fontSize:11,color:'#6B675F',marginBottom:14,lineHeight:1.5}}>Your words are turned into text as you speak. Works in Chrome, Edge and Safari. Keep this tab open while recording.</div>
                         <button onClick={startRecording} style={{padding:'10px 24px',borderRadius:10,border:'none',background:active.color,fontSize:13,fontWeight:700,cursor:'pointer',color:'#1A1814'}}>Start Recording</button></>
                   }
                 </div>
-                <div style={{textAlign:'center',fontSize:12,color:'#7A766E',margin:'4px 0 10px'}}>— or upload an audio file —</div>
-                <label style={{display:'block',border:'1.5px dashed #ECEAE4',borderRadius:10,padding:'12px',textAlign:'center',cursor:'pointer',marginBottom:12,transition:'all 0.15s'}}
-                  onMouseEnter={e=>e.currentTarget.style.borderColor=active.color}
-                  onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>
-                  <input type="file" accept="audio/*" style={{display:'none'}} onChange={e=>{
-                    const file=e.target.files?.[0];
-                    if(!file)return;
-                    setDocName(docName||file.name.replace(/\.[^.]+$/,''));
-                    setDocText(`[Audio File: ${file.name}]`);
-                    setAudioBlob(file);
-                    e.target.value='';
-                  }}/>
-                  <span style={{fontSize:12,fontWeight:600,color:'#6B6860'}}>Upload audio file (MP3, M4A, WAV…)</span>
-                </label>
+                {(isRecording||audioBlob||docText)&&(
+                  <textarea value={docText} onChange={e=>setDocText(e.target.value)} onKeyDown={e=>e.stopPropagation()} readOnly={isRecording} aria-label="Transcript" placeholder="Start talking…"
+                    style={{width:'100%',minHeight:140,padding:'10px 12px',borderRadius:9,border:'1.5px solid #ECEAE4',background:isRecording?'#FAFAF8':'#fff',fontSize:13,lineHeight:1.6,color:'#1A1814',outline:'none',marginBottom:12,boxSizing:'border-box',fontFamily:"'DM Sans',sans-serif",resize:'vertical'}}/>
+                )}
                 <input value={docName} onChange={e=>setDocName(e.target.value)} placeholder="Recording name (optional)" style={{width:'100%',padding:'9px 12px',borderRadius:9,border:'1.5px solid #ECEAE4',background:'#fff',fontSize:13,color:'#1A1814',outline:'none',marginBottom:16,boxSizing:'border-box',fontFamily:"'DM Sans',sans-serif"}} onFocus={e=>e.target.style.borderColor=active.color} onBlur={e=>e.target.style.borderColor='#ECEAE4'}/>
               </>
             )}
@@ -623,16 +630,16 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
                 <button
                   onClick={()=>{
                     const name=(docName).trim()||`Document ${(active.documents?.length||0)+1}`;
-                    const content=docText.trim()||(addContentType==='link'?`[Link] ${linkUrl}`:addContentType==='audio'?'[Audio Note]':'');
+                    const content=docText.trim()||(addContentType==='link'?`[Link] ${linkUrl}`:'');
                     if(!content&&!fileUploaded&&!audioBlob)return;
                     const d={id:`doc_${Date.now()}`,name,content,type:addContentType,url:addContentType==='link'?linkUrl:null,folderId:activeFolderId||null,addedAt:new Date().toISOString()};
                     updateCourse(active.id,{documents:[...(active.documents||[]),d]});
                     resetAddModal();
                   }}
-                  disabled={fileUploading||isRecording||(addContentType==='text'&&!docText.trim())||(addContentType==='file'&&!fileUploaded)||(addContentType==='link'&&!fileUploaded&&!linkUrl.trim())||(addContentType==='audio'&&!audioBlob)}
+                  disabled={fileUploading||isRecording||(addContentType==='text'&&!docText.trim())||(addContentType==='file'&&!fileUploaded)||(addContentType==='link'&&!fileUploaded&&!linkUrl.trim())||(addContentType==='audio'&&!docText.trim())}
                   style={{flex:2,padding:'11px',borderRadius:10,border:'none',fontSize:13,fontWeight:700,cursor:'pointer',
-                    background:((addContentType==='text'&&docText.trim())||(addContentType==='file'&&fileUploaded)||(addContentType==='link'&&(fileUploaded||linkUrl.trim()))||(addContentType==='audio'&&audioBlob))?active.color:'#ECEAE4',
-                    color:((addContentType==='text'&&docText.trim())||(addContentType==='file'&&fileUploaded)||(addContentType==='link'&&(fileUploaded||linkUrl.trim()))||(addContentType==='audio'&&audioBlob))?'#1A1814':'#A8A59E'}}>
+                    background:((addContentType==='text'&&docText.trim())||(addContentType==='file'&&fileUploaded)||(addContentType==='link'&&(fileUploaded||linkUrl.trim()))||(addContentType==='audio'&&docText.trim()))?active.color:'#ECEAE4',
+                    color:((addContentType==='text'&&docText.trim())||(addContentType==='file'&&fileUploaded)||(addContentType==='link'&&(fileUploaded||linkUrl.trim()))||(addContentType==='audio'&&docText.trim()))?'#1A1814':'#A8A59E'}}>
                   Save Content
                 </button>
               </div>
@@ -703,16 +710,15 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
           </div>
         </div>
 
-        <div style={{flex:1,overflowY:'auto',padding:'28px 28px 80px',minWidth:0}}>
-          <div style={{marginBottom:24,textAlign:'center'}}>
-            <div style={{fontSize:10,fontWeight:700,letterSpacing:2,textTransform:'uppercase',color:active.color,marginBottom:8}}>{active.subject||'Course'}</div>
-            <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:26,fontWeight:900,color:'#1A1814',margin:'0 0 16px'}}>{active.name}</h2>
-            <div style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap'}}>
-              <button onClick={()=>{setEditCourseForm({name:active.name,subject:active.subject||'',color:active.color});setShowEditCourse(true);}} style={{background:'none',border:'1px solid #ECEAE4',borderRadius:9,padding:'9px 16px',fontSize:13,fontWeight:600,cursor:'pointer',color:'#6B6860'}} onMouseEnter={e=>e.currentTarget.style.borderColor='#1A1814'} onMouseLeave={e=>e.currentTarget.style.borderColor='#ECEAE4'}>Edit</button>
-              <button onClick={()=>{setFolderForm({name:'',parentId:activeFolderId||null});setShowFolderModal(true);}} style={{background:'#fff',border:'1px solid #ECEAE4',borderRadius:9,padding:'9px 20px',fontSize:13,fontWeight:600,cursor:'pointer',color:'#1A1814',whiteSpace:'nowrap'}} onMouseEnter={e=>{e.currentTarget.style.borderColor='#1A1814';}} onMouseLeave={e=>{e.currentTarget.style.borderColor='#ECEAE4';}}>+ New Folder</button>
-              <button onClick={()=>setShowAddDoc(true)} style={{background:'#1A1814',border:'none',borderRadius:9,padding:'9px 20px',fontSize:13,fontWeight:700,cursor:'pointer',color:'#F7F6F2',whiteSpace:'nowrap'}}>+ Add Document</button>
-            </div>
-          </div>
+        <div className="ch-course-main" style={{flex:1,overflowY:'auto',padding:'40px 48px 80px',minWidth:0,textAlign:'left'}}>
+          <style>{`@media (max-width:760px){.ch-course-main{padding:24px 16px 64px!important}}`}</style>
+          <div style={{maxWidth:1040,margin:'0 auto'}}>
+          <PageHeader accent={active.color} eyebrow={active.subject||'Course'} title={active.name}
+            actions={<>
+              <PageAction variant="secondary" onClick={()=>{setEditCourseForm({name:active.name,subject:active.subject||'',color:active.color});setShowEditCourse(true);}}>Edit</PageAction>
+              <PageAction variant="secondary" onClick={()=>{setFolderForm({name:'',parentId:activeFolderId||null});setShowFolderModal(true);}}>+ New folder</PageAction>
+              <PageAction accent="#1D1D1F" onClick={()=>setShowAddDoc(true)}>+ Add document</PageAction>
+            </>} />
 
           {activeFolderId===null&&(
             <div style={{animation:'ch-fade 0.2s ease'}}>
@@ -908,6 +914,7 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
               </button>
             </div>
           </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1002,10 +1009,10 @@ function CourseHubApp({ onBack, user, openAuth, launchApp }) {
           </div>
         ):(
           <>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20}}>
-              <h2 style={{fontFamily:"'Playfair Display',serif",fontSize:22,fontWeight:900,color:'#1A1814'}}>My Courses</h2>
-              <button onClick={()=>setShowCreate(true)} style={{background:CH,border:'none',borderRadius:8,padding:'8px 18px',fontSize:12,fontWeight:700,cursor:'pointer',color:'#1A1814'}}>+ New Course</button>
-            </div>
+            <PageHeader accent={CH} eyebrow="Your classes" title="My Courses"
+              subtitle={`${courses.length} course${courses.length!==1?'s':''}. Open one to see its documents, decks and maps.`}
+              actions={<PageAction accent={CH} onClick={()=>setShowCreate(true)}>+ New course</PageAction>}
+              style={{marginTop:12}} />
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:16}}>
               {courses.map(course=>(
                 <div key={course.id} onClick={()=>{setActive(course);setView('course');}}

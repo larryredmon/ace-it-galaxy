@@ -1,6 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
-import { AppTopBar, AppHero, HeroButton } from "../appChrome";
+import { AppTopBar, AppHero, HeroButton, PageHeader, PageAction, PAGE_WRAP } from "../appChrome";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
@@ -404,7 +404,10 @@ ${user?.name ? `The user's name is ${user.name}.` : ""}`,
 
       {/* ── WRITE VIEW ── */}
       {view === "write" && (
-        <div className="j-main" style={{ maxWidth:800, margin:"0 auto", padding:"40px 28px", animation:"j-fade 0.4s ease both" }}>
+        <div className="j-main aig-page" style={{ ...PAGE_WRAP, maxWidth:800, animation:"j-fade 0.4s ease both" }}>
+          <PageHeader accent={J_COLOR} eyebrow="New entry"
+            title={new Date().toLocaleDateString(undefined, { weekday:"long", month:"long", day:"numeric" })}
+            subtitle="No rules here. Write whatever is on your mind." />
 
           {/* Writing prompt tooltip */}
           {showPrompt && (
@@ -532,8 +535,10 @@ ${user?.name ? `The user's name is ${user.name}.` : ""}`,
 
       {/* ── BROWSE VIEW ── */}
       {view === "browse" && (
-        <div className="j-main" style={{ maxWidth:900, margin:"0 auto", padding:"40px 28px", animation:"j-fade 0.4s ease both" }}>
-          <h2 style={{ fontFamily:"'Playfair Display',serif", fontSize:28, fontWeight:900, color:"#1A1814", marginBottom:20 }}>All Entries</h2>
+        <div className="j-main aig-page" style={{ ...PAGE_WRAP, animation:"j-fade 0.4s ease both" }}>
+          <PageHeader accent={J_COLOR} eyebrow="Your journal" title="All Entries"
+            subtitle={`${entries.length} entr${entries.length===1?"y":"ies"}. Only you can see these.`}
+            actions={<PageAction accent={J_COLOR} onClick={() => setView("write")}>+ New entry</PageAction>} />
 
           {/* Search + filter */}
           <div style={{ display:"flex", gap:12, marginBottom:24, flexWrap:"wrap" }}>

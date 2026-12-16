@@ -1,6 +1,7 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { createAvatar } from "@dicebear/core";
-import { AppTopBar, AppHero, HeroButton } from "../appChrome";
+import { AppTopBar, AppHero, HeroButton, PageHeader, PAGE_WRAP } from "../appChrome";
+import { Markdown, stripMarkdown } from "../markdown.jsx";
 import * as toonHead from "@dicebear/toon-head";
 import { useState, useRef, useEffect } from "react";
 import { AceHead, PA_COLOR, PA_DARK, PA_GLOW, aceRemember, aiFetch, tpSync } from "../shared.jsx";
@@ -353,10 +354,12 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
 
   const activeConvo = conversations.find(c => c.id === activeConvoId) || conversations[0];
   const messages    = activeConvo?.messages || [];
+  // The chat on screen. New users have no saved chat id yet, so fall back to the one shown.
+  const currentConvoId = activeConvo?.id;
 
   const setMessages = (updater) => {
     setConversations(cs => cs.map(c =>
-      c.id === activeConvoId
+      c.id === currentConvoId
         ? { ...c, messages: typeof updater === "function" ? updater(c.messages) : updater }
         : c
     ));
@@ -486,7 +489,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
     if (!userText || loading) return;
 
     if (messages.length === 0) {
-      setConversations(cs => cs.map(c => c.id === activeConvoId ? { ...c, title: autoTitle(userText) } : c));
+      setConversations(cs => cs.map(c => c.id === currentConvoId ? { ...c, title: autoTitle(userText) } : c));
     }
 
     const userMsg = { role: "user", content: userText, ts: new Date() };
@@ -640,7 +643,7 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
                 <div key={label}>
                   <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5, textTransform: "uppercase", color: "#7A766E", padding: "12px 6px 6px" }}>{label}</div>
                   {items.map(c => {
-                    const isActive   = c.id === activeConvoId;
+                    const isActive   = c.id === currentConvoId;
                     const isRenaming = renamingId === c.id;
                     const preview    = c.messages.filter(m => m.role === "user").slice(-1)[0]?.content;
                     return (
@@ -765,14 +768,14 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
                         <div style={{ padding: "13px 16px", borderRadius: m.role === "user" ? "18px 4px 18px 18px" : "4px 18px 18px 18px", background: m.role === "user" ? `linear-gradient(135deg, ${PA_GLOW}, #2A70C8)` : "#F7F6F2", border: m.role === "user" ? "none" : "1.5px solid #ECEAE4", boxShadow: m.role === "user" ? `0 4px 20px ${PA_GLOW}33` : "0 2px 8px rgba(0,0,0,0.04)", display: "inline-block", maxWidth: m.role === "user" ? "100%" : "100%" }}>
                           {m.role === "user"
                             ? <p style={{ fontSize: 14, color: "#fff", lineHeight: 1.65, margin: 0 }}>{m.content}</p>
-                            : <div style={{ lineHeight: 1.8 }}>{renderMarkdown(m.content)}</div>
+                            : <div style={{ lineHeight: 1.8 }}><Markdown text={m.content} accent={PA_GLOW} size={14} lineHeight={1.75} /></div>
                           }
                         </div>
 
                         {/* Copy button for assistant messages */}
                         {m.role === "assistant" && (
                           <div style={{ marginTop: 5, display: "flex", gap: 6 }}>
-                            <button onClick={() => { navigator.clipboard.writeText(m.content); }}
+                            <button onClick={() => { navigator.clipboard.writeText(stripMarkdown(m.content)); }}
                               style={{ padding: "3px 10px", borderRadius: 6, border: "1px solid #ECEAE4", background: "transparent", fontSize: 10, color: "#7A766E", cursor: "pointer", fontFamily: "'DM Sans',sans-serif", transition: "all 0.15s" }}
                               onMouseEnter={e => { e.currentTarget.style.color = PA_GLOW; e.currentTarget.style.borderColor = PA_GLOW; }}
                               onMouseLeave={e => { e.currentTarget.style.color = "#A8A59E"; e.currentTarget.style.borderColor = "#ECEAE4"; }}>
@@ -810,12 +813,8 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
   };
 
   const PlannerView = () => (
-    <div style={{ maxWidth: 860, margin: "0 auto", padding: "40px 28px" }}>
-      <div style={{ marginBottom: 32 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 8 }}>This Week</div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 900, color: "#1A1814", marginBottom: 6 }}>Study Planner</h2>
-        <p style={{ fontSize: 14, color: "#6F6B63" }}>Check off tasks, add new ones, and build your weekly rhythm.</p>
-      </div>
+    <div className="aig-page" style={{ ...PAGE_WRAP, maxWidth: 860, textAlign: "left" }}>
+      <PageHeader accent={PA_COLOR} eyebrow="This week" title="Study Planner" subtitle="Check off tasks, add new ones, and build your weekly rhythm." />
       <div className="pa-planner-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 12 }}>
         {planDays.map((day, di) => {
           const allDone  = day.done.every(Boolean);
@@ -885,12 +884,8 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
       setNewGoal("");
     };
     return (
-      <div style={{ maxWidth: 680, margin: "0 auto", padding: "40px 28px" }}>
-        <div style={{ marginBottom: 32 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 8 }}>Tracking</div>
-          <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 900, color: "#1A1814", marginBottom: 6 }}>My Goals</h2>
-          <p style={{ fontSize: 14, color: "#6F6B63" }}>{goals.filter(g => !g.done).length} active · {goals.filter(g => g.done).length} completed</p>
-        </div>
+      <div className="aig-page" style={{ ...PAGE_WRAP, maxWidth: 860, textAlign: "left" }}>
+        <PageHeader accent={PA_COLOR} eyebrow="Tracking" title="My Goals" subtitle={`${goals.filter(g => !g.done).length} active · ${goals.filter(g => g.done).length} completed`} />
         {/* Add goal */}
         <div style={{ background: "#fff", border: "1.5px solid #ECEAE4", borderRadius: 14, padding: "18px 18px", marginBottom: 28 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: "#1A1814", marginBottom: 12 }}>Add a New Goal</div>
@@ -942,11 +937,8 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
 
   // ── PROGRESS VIEW ──
   const ProgressView = () => (
-    <div style={{ maxWidth: 860, margin: "0 auto", padding: "40px 28px" }}>
-      <div style={{ marginBottom: 32 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 8 }}>Overview</div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 900, color: "#1A1814" }}>My Progress</h2>
-      </div>
+    <div className="aig-page" style={{ ...PAGE_WRAP, maxWidth: 860, textAlign: "left" }}>
+      <PageHeader accent={PA_COLOR} eyebrow="Overview" title="My Progress" subtitle="Your chats, goals and tasks at a glance." />
       {/* Stats */}
       <div className="pa-progress-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 32 }}>
         {[
@@ -1010,12 +1002,8 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
     );
 
     return (
-      <div style={{ maxWidth:820, margin:"0 auto", padding:"40px 28px" }}>
-        <div style={{ marginBottom:28 }}>
-          <div style={{ fontSize:11, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:"#7A766E", marginBottom:8 }}>Personalization</div>
-          <h2 style={{ fontFamily:"'Playfair Display', serif", fontSize:28, fontWeight:900, color:"#1A1814", marginBottom:6 }}>My Avatar</h2>
-          <p style={{ fontSize:14, color:"#6F6B63" }}>Build your look. Appears on your AI assistant button across the entire platform.</p>
-        </div>
+      <div className="aig-page" style={{ ...PAGE_WRAP, maxWidth: 860, textAlign: "left" }}>
+        <PageHeader accent={PA_COLOR} eyebrow="Personalization" title="My Avatar" subtitle="Build your look. Appears on your AI assistant button across the entire platform." />
 
         <div style={{ display:"grid", gridTemplateColumns:"220px 1fr", gap:28, alignItems:"start" }}>
           {/* Left: Preview + Save */}
@@ -1107,12 +1095,8 @@ function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAva
 
   // ── PREFERENCES VIEW ──
   const PrefsView = () => (
-    <div style={{ maxWidth: 620, margin: "0 auto", padding: "40px 28px" }}>
-      <div style={{ marginBottom: 32 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 8 }}>Configuration</div>
-        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 900, color: "#1A1814", marginBottom: 6 }}>Preferences</h2>
-        <p style={{ fontSize: 14, color: "#6F6B63" }}>Control how the assistant behaves and appears across Ace It.</p>
-      </div>
+    <div className="aig-page" style={{ ...PAGE_WRAP, maxWidth: 860, textAlign: "left" }}>
+      <PageHeader accent={PA_COLOR} eyebrow="Configuration" title="Preferences" subtitle="Control how the assistant behaves and appears across Ace It." />
 
       {/* Floating assistant toggle */}
       <div style={{ background:"#fff", border:"1.5px solid #ECEAE4", borderRadius:14, overflow:"hidden", marginBottom:16 }}>

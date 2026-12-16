@@ -198,3 +198,54 @@ export function AppHero({ accent, eyebrow, title, accentText, accentFirst = fals
     </div>
   );
 }
+
+// ─── Inner pages ────────────────────────────────────────────────────────────
+// Shared look for pages behind the tabs (My Library, All Maps, Goals, …).
+// PAGE_WRAP is the page container (same width as the AppHero card on home
+// pages). PageHeader is a left-aligned large title with a small accent
+// eyebrow, optional subtitle, and actions on the right.
+export const PAGE_MAX = 1120;
+export const PAGE_WRAP = { maxWidth: PAGE_MAX, margin: "0 auto", padding: "44px 24px 80px", boxSizing: "content-box", width: "auto" };
+export const PAGE_CSS = `@media (max-width:640px){.aig-page{padding:28px 16px 64px!important}.aig-ph-row{flex-direction:column;align-items:flex-start!important;gap:14px!important}.aig-ph-row>div{flex:0 0 auto!important;width:100%}.aig-ph-row>div:last-child{width:auto}.aig-ph h1{font-size:32px!important}}`;
+export function PageHeader({ accent = "#1A1814", eyebrow, title, subtitle, actions, center = false, below, style }) {
+  return (
+    <header className="aig-ph" style={{ fontFamily: UI_FONT, WebkitFontSmoothing: "antialiased", marginBottom: 28, ...style }}>
+      <style>{PAGE_CSS}</style>
+      <div className="aig-ph-row" style={{ display: "flex", alignItems: "flex-end", justifyContent: center ? "center" : "space-between", gap: 20, flexWrap: "wrap", textAlign: center ? "center" : "left", paddingBottom: 22, borderBottom: "0.5px solid rgba(0,0,0,0.1)" }}>
+        <div style={{ minWidth: 0, flex: center ? "0 1 auto" : "1 1 320px" }}>
+          {eyebrow && <div style={{ fontSize: 13, fontWeight: 600, color: accentText(accent), marginBottom: 6, letterSpacing: -0.05 }}>{eyebrow}</div>}
+          <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 40, fontWeight: 800, lineHeight: 1.08, letterSpacing: -0.9, margin: 0, color: "#1D1D1F" }}>{title}</h1>
+          {subtitle && <p style={{ fontSize: 16, lineHeight: 1.5, color: "#6E6E73", margin: center ? "8px auto 0" : "8px 0 0", maxWidth: 640, letterSpacing: -0.1 }}>{subtitle}</p>}
+        </div>
+        {actions && <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>{actions}</div>}
+      </div>
+      {below}
+    </header>
+  );
+}
+
+// Light accents (yellow, mint) are too pale for small text on the cream
+// background, so darken them for eyebrow text.
+export function accentText(hex) {
+  const h = (hex || "").replace("#", "");
+  if (h.length !== 6) return hex;
+  const n = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const L = n.map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  const lum = 0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2];
+  if (lum < 0.3) return hex;
+  const k = lum > 0.55 ? 0.55 : 0.7;
+  return "#" + [0, 2, 4].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+}
+
+// Pill button for header actions, in the app's accent.
+export function PageAction({ children, onClick, accent = "#1A1814", variant = "primary", ariaLabel, disabled }) {
+  const primary = variant === "primary";
+  return (
+    <button onClick={onClick} aria-label={ariaLabel} disabled={disabled} style={{
+      fontFamily: UI_FONT, fontSize: 14, fontWeight: 600, letterSpacing: -0.1, cursor: disabled ? "default" : "pointer",
+      padding: "9px 18px", borderRadius: 980, opacity: disabled ? 0.5 : 1,
+      background: primary ? accent : "rgba(0,0,0,0.05)", color: primary ? onAccent(accent) : "#1D1D1F",
+      border: "none", whiteSpace: "nowrap",
+    }}>{children}</button>
+  );
+}

@@ -1,6 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
-import { AppTopBar, AppHero, HeroButton } from "../appChrome";
+import { AppTopBar, AppHero, HeroButton, PageHeader, PageAction, PAGE_WRAP } from "../appChrome";
 import { FC_DECKS, aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
@@ -963,14 +963,10 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
 
       {/* ── MAPS view ── */}
       {view === "maps" && (
-        <div style={{ maxWidth: 1000, margin: "0 auto", padding: "50px 24px 60px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 32 }}>
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 2, textTransform: "uppercase", color: "#6F6B63", marginBottom: 8 }}>Your Workspace</div>
-              <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 30, fontWeight: 800, color: "#1A1814", margin: 0 }}>All Maps</h2>
-            </div>
-            <button onClick={() => setShowNewMap(true)} style={{ background: "#F0A8C0", border: "none", borderRadius: 9, padding: "10px 22px", fontSize: 13, fontWeight: 700, cursor: "pointer", color: "#1A1814" }}>+ New Map</button>
-          </div>
+        <div className="aig-page" style={PAGE_WRAP}>
+          <PageHeader accent="#E0709A" eyebrow="Your workspace" title="All Maps"
+            subtitle={`${maps.length} map${maps.length !== 1 ? "s" : ""}. Open one to keep building, or start a new one.`}
+            actions={<PageAction accent="#F0A8C0" onClick={() => setShowNewMap(true)}>+ New map</PageAction>} />
           <div className="bm-cards-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16 }}>
             {maps.map(m => (
               <div key={m.id} className="bm-card"
@@ -1013,12 +1009,9 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
 
       {/* ── EXPLORE view ── */}
       {view === "explore" && (
-        <div style={{ maxWidth: 1000, margin: "0 auto", padding: "50px 24px 60px" }}>
-          <div style={{ marginBottom: 32 }}>
-            <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 2, textTransform: "uppercase", color: "#6F6B63", marginBottom: 8 }}>Community</div>
-            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 30, fontWeight: 800, color: "#1A1814", marginBottom: 8 }}>Public Brain Maps</h2>
-            <p style={{ fontSize: 14, color: "#6F6B63", lineHeight: 1.7 }}>Browse mind maps shared by the community. Rate maps to help others find the best ones.</p>
-          </div>
+        <div className="aig-page" style={PAGE_WRAP}>
+          <PageHeader accent="#E0709A" eyebrow="Community" title="Public Brain Maps"
+            subtitle="Browse mind maps shared by the community. Rate maps to help others find the best ones." />
           {maps.filter(m => m.isPublic).length === 0 ? (
             <div style={{ textAlign:"center", padding:"60px 0", color:"#6F6B63" }}>
               <div style={{ fontSize:40, marginBottom:12 }}><Icon e="🗺️" /></div>
