@@ -1400,6 +1400,78 @@ function AppSEOLanding({ appId, onEnter, openAuth, onLegal, onHome }) {
   );
 }
 
+// A small looping preview of Quick Build for the landing page: notes in, flashcards out.
+// Pure animation (no AI call). With reduced motion it shows the finished state.
+const QB_DEMO_NOTES = "Photosynthesis happens in the chloroplast. The light reactions make ATP and NADPH in the thylakoid membrane. The Calvin cycle uses them in the stroma to turn CO\u2082 into glucose.";
+const QB_DEMO_CARDS = [
+  { q: "Where does photosynthesis happen?", a: "In the chloroplast" },
+  { q: "What do the light reactions make?", a: "ATP and NADPH" },
+  { q: "Where does the Calvin cycle happen?", a: "In the stroma" },
+];
+function QuickBuildDemo() {
+  const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  // 0 typing notes · 1 building · 2-4 cards appear · 5 first card flips · then loop
+  const [step, setStep] = useState(reduce ? 5 : 0);
+  const [typed, setTyped] = useState(reduce ? QB_DEMO_NOTES.length : 0);
+  useEffect(() => {
+    if (reduce) return;
+    let t;
+    if (step === 0) {
+      if (typed < QB_DEMO_NOTES.length) t = setTimeout(() => setTyped(n => Math.min(QB_DEMO_NOTES.length, n + 3)), 28);
+      else t = setTimeout(() => setStep(1), 500);
+    } else if (step < 5) t = setTimeout(() => setStep(s => s + 1), step === 1 ? 1100 : 450);
+    else t = setTimeout(() => { setStep(0); setTyped(0); }, 3800);
+    return () => clearTimeout(t);
+  }, [step, typed, reduce]);
+
+  const shown = Math.max(0, Math.min(3, step - 1));
+  return (
+    <div aria-label="Example: notes about photosynthesis turned into three flashcards" role="img"
+      style={{ textAlign:"left", background:"linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.025))", border:"1px solid rgba(255,255,255,0.1)", borderRadius:24, padding:22, boxShadow:"0 30px 80px rgba(0,0,0,0.45), 0 0 0 1px rgba(245,200,66,0.04)", backdropFilter:"blur(8px)" }}>
+      {/* window bar */}
+      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:16 }}>
+        <span style={{ width:9, height:9, borderRadius:"50%", background:"rgba(255,255,255,0.14)" }} />
+        <span style={{ width:9, height:9, borderRadius:"50%", background:"rgba(255,255,255,0.14)" }} />
+        <span style={{ width:9, height:9, borderRadius:"50%", background:"rgba(255,255,255,0.14)" }} />
+        <span style={{ marginLeft:8, fontSize:11, fontWeight:700, letterSpacing:1.6, textTransform:"uppercase", color:"#D4A830" }}>Flash Cards · Quick Build</span>
+      </div>
+
+      {/* notes box */}
+      <div style={{ fontSize:11, fontWeight:600, color:"rgba(247,246,242,0.45)", marginBottom:6 }}>Your notes</div>
+      <div style={{ background:"rgba(0,0,0,0.28)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:14, padding:"13px 15px", fontSize:13.5, lineHeight:1.6, color:"rgba(247,246,242,0.82)", minHeight:94 }}>
+        {QB_DEMO_NOTES.slice(0, typed)}
+        {step === 0 && <span style={{ display:"inline-block", width:2, height:15, background:"#F5C842", marginLeft:1, verticalAlign:"-2px", animation:"pulse-glow 0.9s ease-in-out infinite" }} />}
+      </div>
+
+      {/* build bar */}
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", margin:"14px 0", gap:12 }}>
+        <span style={{ fontSize:12.5, color: step >= 1 ? "#F5D96A" : "rgba(247,246,242,0.4)", transition:"color 0.3s" }}>
+          {step === 0 ? "Paste notes, a PDF or a photo" : step === 1 ? "Ace is building your deck…" : `${shown} card${shown === 1 ? "" : "s"} ready`}
+        </span>
+        <span style={{ background: step === 1 ? "rgba(245,200,66,0.25)" : "linear-gradient(135deg,#F5C842,#E8A82A)", color:"#1A1814", borderRadius:999, padding:"7px 16px", fontSize:12, fontWeight:800, fontFamily:"'Montserrat',sans-serif", transition:"background 0.3s" }}>
+          {step === 1 ? "Building…" : "Build deck"}
+        </span>
+      </div>
+
+      {/* cards */}
+      <div style={{ display:"grid", gap:9 }}>
+        {QB_DEMO_CARDS.map((c, i) => {
+          const visible = i < shown;
+          const flipped = i === 0 && step >= 5;
+          return (
+            <div key={c.q} style={{ opacity: visible ? 1 : 0, transform: visible ? "translateY(0)" : "translateY(8px)", transition:"opacity 0.35s ease, transform 0.35s ease",
+              background: flipped ? "rgba(110,217,184,0.1)" : "#F7F6F2", border: flipped ? "1px solid rgba(110,217,184,0.4)" : "1px solid transparent",
+              borderRadius:14, padding:"11px 14px", display:"flex", alignItems:"center", gap:12 }}>
+              <span style={{ fontSize:10, fontWeight:800, letterSpacing:1.2, color: flipped ? "#6ED9B8" : "#9B7FFF", minWidth:16 }}>{flipped ? "A" : "Q"}</span>
+              <span style={{ fontSize:13.5, fontWeight:600, color: flipped ? "#E9FBF4" : "#1A1814" }}>{flipped ? c.a : c.q}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function LandingPage({ onEnter, openAuth, onLegal }) {
   const [scrolled, setScrolled] = useState(false);
   const [showSticky, setShowSticky] = useState(false);
@@ -1412,6 +1484,12 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // "Make my first deck": sign up, then land straight in Flash Cards → Quick Build.
+  const startQuickBuild = () => {
+    try { sessionStorage.setItem("aig_intent", "quickbuild"); } catch { /* private mode */ }
+    openAuth("signup");
+  };
 
   const APPS = [
     { appId:"flashcards",  name:"Flash Cards",        color:"#C8B8FF", desc:"AI generates a full flashcard deck from any text, notes, or textbook in seconds. Study with spaced repetition until you master it." },
@@ -1464,12 +1542,16 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
         .lp-nav-link:hover { opacity:1; }
         @media (max-width:768px) {
           .lp-nav-links { display:none !important; }
-          .lp-hero-title { font-size: 36px !important; }
-          .lp-mascots img:first-child { width: 110px !important; }
-          .lp-mascots img:last-child { width: 80px !important; }
+          .lp-hero { padding: 96px 20px 64px !important; min-height: 0 !important; }
+          .lp-hero-grid { grid-template-columns: 1fr !important; gap: 44px !important; }
+          .lp-hero-title { font-size: 40px !important; letter-spacing: -1.2px !important; }
+          .lp-mascots { right: 10px !important; top: -62px !important; }
+          .lp-mascots img:first-child { width: 64px !important; }
+          .lp-mascots img:last-child { width: 46px !important; }
           .lp-hero-sub { font-size: 16px !important; }
           .lp-cta-row { flex-direction:column !important; }
           .lp-cta-row button { width:100% !important; }
+          .lp-trust { gap: 14px !important; }
           .lp-section { padding: 64px 24px !important; }
           .lp-steps-grid { grid-template-columns: 1fr !important; }
           .lp-apps-grid { grid-template-columns: 1fr !important; }
@@ -1496,54 +1578,54 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
       </nav>
 
       {/* ── HERO ── */}
-      <section id="what" style={{ minHeight:"100vh", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", textAlign:"center", padding:"120px 40px 80px", position:"relative", overflow:"hidden" }}>
+      <section id="what" className="lp-hero" style={{ minHeight:"100vh", display:"flex", alignItems:"center", padding:"110px 40px 72px", position:"relative", overflow:"hidden" }}>
         {/* Background glow */}
-        <div style={{ position:"absolute", width:700, height:700, borderRadius:"50%", background:"radial-gradient(circle, rgba(155,127,255,0.08) 0%, transparent 70%)", top:"-10%", left:"-5%", pointerEvents:"none" }} />
-        <div style={{ position:"absolute", width:500, height:500, borderRadius:"50%", background:"radial-gradient(circle, rgba(245,200,66,0.06) 0%, transparent 70%)", bottom:"5%", right:"-5%", pointerEvents:"none" }} />
+        <div style={{ position:"absolute", width:700, height:700, borderRadius:"50%", background:"radial-gradient(circle, rgba(155,127,255,0.09) 0%, transparent 70%)", top:"-10%", left:"-5%", pointerEvents:"none" }} />
+        <div style={{ position:"absolute", width:600, height:600, borderRadius:"50%", background:"radial-gradient(circle, rgba(245,200,66,0.07) 0%, transparent 70%)", bottom:"0%", right:"-5%", pointerEvents:"none" }} />
 
-        {/* Mascots */}
-        <div className="fade-up lp-mascots" style={{ animationDelay:"0s", display:"flex", alignItems:"flex-end", justifyContent:"center", gap:4, marginBottom:20, position:"relative" }}>
-          <img src="/mascots/ace-owl.webp" alt="Ace the owl, Ace It Galaxy's study companion" width={150} height={220} style={{ width:150, height:"auto", animation:"float 5s ease-in-out infinite", filter:"drop-shadow(0 12px 32px rgba(245,200,66,0.18))" }} />
-          <img src="/mascots/biscuit-pup.webp" alt="Biscuit the golden retriever pup" width={108} height={133} style={{ width:108, height:"auto", animation:"float 5s ease-in-out 0.8s infinite", filter:"drop-shadow(0 12px 32px rgba(245,200,66,0.12))" }} />
-        </div>
-        <div className="fade-up" style={{ animationDelay:"0.04s", fontSize:14, color:"rgba(247,246,242,0.6)", marginBottom:24 }}>
-          Meet <strong style={{ color:"#F5D96A" }}>Ace</strong> and <strong style={{ color:"#F5D96A" }}>Biscuit</strong>, your study crew.
-        </div>
+        <div className="lp-hero-grid" style={{ position:"relative", width:"100%", maxWidth:1160, margin:"0 auto", display:"grid", gridTemplateColumns:"minmax(0,1.05fr) minmax(0,0.95fr)", gap:56, alignItems:"center" }}>
+          {/* Left: the pitch */}
+          <div className="lp-hero-copy" style={{ textAlign:"left" }}>
+            <div className="fade-up" style={{ display:"inline-flex", alignItems:"center", gap:8, background:"rgba(245,200,66,0.08)", border:"1px solid rgba(245,200,66,0.2)", borderRadius:20, padding:"6px 16px", marginBottom:26 }}>
+              <span style={{ fontSize:11, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:"#F5C842" }}>Free for students · No credit card</span>
+            </div>
 
-        {/* Label */}
-        <div className="fade-up" style={{ animationDelay:"0s", display:"inline-flex", alignItems:"center", gap:8, background:"rgba(245,200,66,0.08)", border:"1px solid rgba(245,200,66,0.2)", borderRadius:20, padding:"6px 18px", marginBottom:28 }}>
-          <span style={{ fontSize:11, fontWeight:700, letterSpacing:2, textTransform:"uppercase", color:"#F5C842" }}>Free for students · 9 study tools</span>
-        </div>
+            <h1 className="fade-up lp-hero-title" style={{ animationDelay:"0.06s", fontFamily:"'Playfair Display',serif", fontSize:"clamp(40px,5.4vw,72px)", fontWeight:900, lineHeight:1.04, letterSpacing:-2, marginBottom:24, color:"#F7F6F2" }}>
+              Turn your notes into flashcards <em style={{ color:"#F5C842", fontStyle:"italic" }}>in seconds.</em>
+            </h1>
 
-        {/* Headline */}
-        <h1 className="fade-up lp-hero-title" style={{ animationDelay:"0.08s", fontFamily:"'Playfair Display',serif", fontSize:"clamp(40px,6vw,80px)", fontWeight:900, lineHeight:1.05, letterSpacing:-2, marginBottom:24, maxWidth:820, color:"#F7F6F2" }}>
-          Everything you need to<br/>ace any class —<br/><em style={{ color:"#F5C842", fontStyle:"italic" }}>in one place.</em>
-        </h1>
+            <p className="fade-up lp-hero-sub" style={{ animationDelay:"0.12s", fontSize:"clamp(16px,1.6vw,19px)", fontWeight:300, color:"rgba(247,246,242,0.62)", lineHeight:1.75, maxWidth:520, marginBottom:36 }}>
+              Paste your notes, upload a PDF or snap a photo of your textbook. Ace builds the deck, then quizzes you until it sticks. Plus 8 more free study tools when you need them.
+            </p>
 
-        {/* Subheadline */}
-        <p className="fade-up lp-hero-sub" style={{ animationDelay:"0.15s", fontSize:"clamp(16px,2vw,20px)", fontWeight:300, color:"rgba(247,246,242,0.55)", lineHeight:1.8, maxWidth:560, marginBottom:48 }}>
-          Stop juggling five different apps, expensive tutors, and scattered notes. Ace It Galaxy puts AI flashcards, mind maps, a personal assistant, live study rooms, and more — all in one free platform built for students.
-        </p>
+            <div className="fade-up lp-cta-row" style={{ animationDelay:"0.18s", display:"flex", gap:12, flexWrap:"wrap", marginBottom:28 }}>
+              <button onClick={startQuickBuild} className="lp-btn-primary" style={{ background:"linear-gradient(135deg,#F5C842,#E8A82A)", border:"none", borderRadius:12, padding:"16px 32px", fontSize:16, fontWeight:800, cursor:"pointer", color:"#1A1814", boxShadow:"0 8px 36px rgba(245,200,66,0.4)", fontFamily:"'Montserrat',sans-serif" }}>
+                Make my first deck →
+              </button>
+              <button onClick={onEnter} style={{ background:"transparent", border:"1px solid rgba(255,255,255,0.15)", borderRadius:12, padding:"16px 28px", fontSize:15, fontWeight:600, cursor:"pointer", color:"rgba(255,255,255,0.72)", transition:"all 0.2s" }}
+                onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,0.4)";e.currentTarget.style.color="#fff";}}
+                onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,0.15)";e.currentTarget.style.color="rgba(255,255,255,0.72)";}}>
+                Explore the galaxy
+              </button>
+            </div>
 
-        {/* CTAs */}
-        <div className="fade-up lp-cta-row" style={{ animationDelay:"0.2s", display:"flex", gap:14, justifyContent:"center", flexWrap:"wrap", marginBottom:48 }}>
-          <button onClick={() => openAuth("signup")} className="lp-btn-primary" style={{ background:"linear-gradient(135deg,#F5C842,#E8A82A)", border:"none", borderRadius:12, padding:"16px 40px", fontSize:17, fontWeight:800, cursor:"pointer", color:"#1A1814", boxShadow:"0 8px 36px rgba(245,200,66,0.4)", fontFamily:"'Montserrat',sans-serif" }}>
-            Get started free →
-          </button>
-          <button onClick={onEnter} style={{ background:"transparent", border:"1px solid rgba(255,255,255,0.15)", borderRadius:12, padding:"16px 36px", fontSize:16, fontWeight:600, cursor:"pointer", color:"rgba(255,255,255,0.7)", transition:"all 0.2s" }}
-            onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,0.4)";e.currentTarget.style.color="#fff";}}
-            onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,0.15)";e.currentTarget.style.color="rgba(255,255,255,0.7)";}}>
-            Explore the platform
-          </button>
-        </div>
+            <div className="fade-up lp-trust" style={{ animationDelay:"0.24s", fontSize:13, color:"rgba(255,255,255,0.5)", display:"flex", gap:20, flexWrap:"wrap" }}>
+              {["Free to use","Works on your phone","Start in 30 seconds"].map(t => (
+                <span key={t} style={{ display:"flex", alignItems:"center", gap:6 }}>
+                  <span style={{ color:"#6ED9B8" }}>✓</span> {t}
+                </span>
+              ))}
+            </div>
+          </div>
 
-        {/* Trust line */}
-        <div className="fade-up" style={{ animationDelay:"0.25s", fontSize:13, color:"rgba(255,255,255,0.5)", display:"flex", gap:24, justifyContent:"center", flexWrap:"wrap" }}>
-          {["No credit card required","Free to use","9 tools included"].map(t => (
-            <span key={t} style={{ display:"flex", alignItems:"center", gap:6 }}>
-              <span style={{ color:"#6ED9B8" }}>✓</span> {t}
-            </span>
-          ))}
+          {/* Right: a live look at Quick Build */}
+          <div className="fade-up lp-hero-demo" style={{ animationDelay:"0.15s", position:"relative" }}>
+            <QuickBuildDemo />
+            <div className="lp-mascots" style={{ position:"absolute", right:18, top:-86, display:"flex", alignItems:"flex-end", gap:0, pointerEvents:"none" }}>
+              <img src="/mascots/ace-owl.webp" alt="Ace the owl, Ace It Galaxy's study companion" width={92} height={135} style={{ width:92, height:"auto", animation:"float 5s ease-in-out infinite", filter:"drop-shadow(0 10px 24px rgba(0,0,0,0.5))" }} />
+              <img src="/mascots/biscuit-pup.webp" alt="Biscuit the golden retriever pup" width={66} height={81} style={{ width:66, height:"auto", marginLeft:-6, animation:"float 5s ease-in-out 0.8s infinite", filter:"drop-shadow(0 10px 24px rgba(0,0,0,0.5))" }} />
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1650,8 +1732,8 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
             9 study tools, free to start. No credit card, no excuses. Just you, your goals, and everything you need to reach them.
           </p>
           <div style={{ display:"flex", gap:14, justifyContent:"center", flexWrap:"wrap", marginBottom:20 }}>
-            <button onClick={() => openAuth("signup")} className="lp-btn-primary" style={{ background:"linear-gradient(135deg,#F5C842,#E8A82A)", border:"none", borderRadius:12, padding:"18px 48px", fontSize:18, fontWeight:800, cursor:"pointer", color:"#1A1814", boxShadow:"0 8px 40px rgba(245,200,66,0.4)", fontFamily:"'Montserrat',sans-serif" }}>
-              Get started free →
+            <button onClick={startQuickBuild} className="lp-btn-primary" style={{ background:"linear-gradient(135deg,#F5C842,#E8A82A)", border:"none", borderRadius:12, padding:"18px 48px", fontSize:18, fontWeight:800, cursor:"pointer", color:"#1A1814", boxShadow:"0 8px 40px rgba(245,200,66,0.4)", fontFamily:"'Montserrat',sans-serif" }}>
+              Make my first deck →
             </button>
           </div>
           <div style={{ fontSize:13, color:"rgba(255,255,255,0.45)" }}>No credit card required · Free to use · Start in 30 seconds</div>
@@ -1677,7 +1759,7 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
         <div style={{ position:"fixed", bottom:0, left:0, right:0, zIndex:490, background:"rgba(6,4,14,0.97)", backdropFilter:"blur(20px)", borderTop:"1px solid rgba(245,200,66,0.15)", padding:"14px 40px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:16, flexWrap:"wrap", animation:"fade-up 0.3s ease both" }}>
           <div>
             <div style={{ fontFamily:"'Playfair Display',serif", fontSize:15, fontWeight:800, color:"#F7F6F2" }}>Ready to study smarter?</div>
-            <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginTop:2 }}>9 study tools, free to start. No credit card needed.</div>
+            <div style={{ fontSize:12, color:"rgba(255,255,255,0.45)", marginTop:2 }}>Paste your notes, get a deck. Free, no credit card.</div>
           </div>
           <div style={{ display:"flex", gap:10 }}>
             <button onClick={onEnter} style={{ background:"transparent", border:"1px solid rgba(255,255,255,0.15)", borderRadius:8, padding:"10px 20px", fontSize:13, fontWeight:600, cursor:"pointer", color:"rgba(255,255,255,0.6)", transition:"all 0.15s" }}
@@ -1685,8 +1767,8 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
               onMouseLeave={e=>{e.currentTarget.style.color="rgba(255,255,255,0.6)";e.currentTarget.style.borderColor="rgba(255,255,255,0.15)";}}>
               Explore first
             </button>
-            <button onClick={() => openAuth("signup")} className="lp-btn-primary" style={{ background:"linear-gradient(135deg,#F5C842,#E8A82A)", border:"none", borderRadius:8, padding:"10px 24px", fontSize:13, fontWeight:800, cursor:"pointer", color:"#1A1814", fontFamily:"'Montserrat',sans-serif", boxShadow:"0 4px 16px rgba(245,200,66,0.35)" }}>
-              Get started free →
+            <button onClick={startQuickBuild} className="lp-btn-primary" style={{ background:"linear-gradient(135deg,#F5C842,#E8A82A)", border:"none", borderRadius:8, padding:"10px 24px", fontSize:13, fontWeight:800, cursor:"pointer", color:"#1A1814", fontFamily:"'Montserrat',sans-serif", boxShadow:"0 4px 16px rgba(245,200,66,0.35)", whiteSpace:"nowrap" }}>
+              Make a deck →
             </button>
           </div>
         </div>
@@ -2166,6 +2248,16 @@ Help them see connections ACROSS their apps. For example:
   };
 
   const openAuth  = (mode = "login") => { setAuthMode(mode); setShowAuth(true); };
+
+  // Landing page "Make my first deck" → after sign-in, go straight to Flash Cards (it opens Quick Build).
+  useEffect(() => {
+    if (!user || showHome || currentApp) return;
+    let intent = null;
+    try { intent = sessionStorage.getItem("aig_intent"); } catch { /* private mode */ }
+    if (intent !== "quickbuild") return;
+    setCurrentApp("flashcards");
+    window.history.pushState({ screen: "app", app: "flashcards" }, "", "/flashcards");
+  }, [user, showHome, currentApp]);
   // Load the student's cloud data before any app opens, so apps never start from an empty list.
   const loadCloudData = (uid) => {
     setCloudLoading(true);

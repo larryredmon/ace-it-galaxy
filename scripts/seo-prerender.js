@@ -52,7 +52,7 @@ export function prerender(distDir) {
   // Home
   out["index.html"] = page(template, {
     meta: PAGE_META["/"], url: SITE + "/",
-    body: `<div class="k">Free for students</div><h1>Everything you need to ace any class, in one place</h1>
+    body: `<div class="k">Free for students</div><h1>Turn your notes into flashcards in seconds</h1>
 <p>Ace It Galaxy is a free study platform with an AI flashcard generator, AI notes, mind maps, a study planner, live study rooms and Ace, an AI study owl who explains, quizzes and plans with you.</p>
 <h2>Study tools</h2><ul>${SEO_APP_ORDER.map((id) => `<li><a href="/${id}">${esc(SEO_CONTENT[id].h1)}</a> — ${esc(SEO_CONTENT[id].tagline)}</li>`).join("")}</ul>
 <p><a href="/decks">Browse free flash card decks made by students</a></p>
