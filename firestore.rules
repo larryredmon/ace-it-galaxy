@@ -1,5 +1,5 @@
 rules_version = '2';
-// Paste this into Firebase console → Firestore Database → Rules → Publish.
+// Published with the Firebase CLI (firebase deploy --only firestore) from firebase.json.
 // Kept in the repo so changes are tracked.
 service cloud.firestore {
   match /databases/{database}/documents {
