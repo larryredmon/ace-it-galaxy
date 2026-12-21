@@ -98,6 +98,8 @@ Anthropic (Claude API): When you use AI features — chatting with Ace, generati
 
 Vercel: Our website and server functions are hosted on Vercel. Vercel keeps request logs, which include the error reports described above. We also use Vercel Web Analytics, which does not use third-party cookies and is not tied to your identity.
 
+YouTube (Google): The "Study music" player inside the study apps plays our own Study With Ace & Biscuit videos from YouTube. Nothing is loaded from YouTube until you press play, and we use YouTube's privacy-enhanced mode. Once you press play, YouTube may set cookies and collect viewing data under Google's Privacy Policy.
+
 We require all service providers to maintain appropriate data security standards.`
           },
           {
@@ -144,7 +146,7 @@ EU/UK Residents (GDPR): You have the right to access, rectify, erase, restrict o
           },
           {
             title: "9. Cookies",
-            body: `We use only what the platform needs to work. Firebase uses your browser's storage to keep you signed in, and the app stores a copy of your study data in your browser while you're signed in. Our analytics (Vercel Web Analytics) does not use third-party cookies. We do not use advertising cookies or tracking pixels.`
+            body: `We use only what the platform needs to work. Firebase uses your browser's storage to keep you signed in, and the app stores a copy of your study data in your browser while you're signed in. Our analytics (Vercel Web Analytics) does not use third-party cookies. We do not use advertising cookies or tracking pixels. If you press play on the optional "Study music" player, YouTube may set its own cookies (see Third-Party Services).`
           },
           {
             title: "10. Changes to This Policy",
