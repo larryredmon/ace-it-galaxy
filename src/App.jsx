@@ -2510,7 +2510,8 @@ Help them see connections ACROSS their apps. For example:
   return (
     <>
       <Suspense fallback={<AppChunkFallback />}><Fragment key={dataVersion}>{screen}</Fragment></Suspense>
-      {currentApp && !["settings","assistant"].includes(currentApp) && <StudyWithAce />}
+      {/* Study music stays mounted on every screen of the app (galaxy and all apps), so it keeps playing as you move around. */}
+      <StudyWithAce />
       {currentApp && showAuth && <AuthModal onClose={()=>setShowAuth(false)} onAuth={handleAuth} initialMode={authMode} />}
       {aiNotice && <AiNotice message={aiNotice} onClose={()=>setAiNotice(null)} />}
       {user && ageGateUid === user.uid && <AgeGate uid={ageGateUid} onConfirmed={() => setAgeGateUid(null)} onUnderage={handleUnderage} />}

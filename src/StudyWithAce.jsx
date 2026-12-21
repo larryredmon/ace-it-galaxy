@@ -19,11 +19,15 @@ const CHANNEL_URL = "https://www.youtube.com/@AceItGalaxy";
 
 const GOLD = "#F5C842";
 const KEY = "aig_swa_open";
+const COMPACT_KEY = "aig_swa_compact";
 
 export default function StudyWithAce() {
   const [open, setOpen] = useState(() => { try { return localStorage.getItem(KEY) === "1"; } catch { return false; } });
   const [playing, setPlaying] = useState(false);
   const [idx, setIdx] = useState(0);
+  // Compact: just the video plus one slim control row (it still has to stay 200px+ tall).
+  const [compact, setCompact] = useState(() => { try { return localStorage.getItem(COMPACT_KEY) === "1"; } catch { return false; } });
+  const setCompactSaved = (v) => { setCompact(v); try { localStorage.setItem(COMPACT_KEY, v ? "1" : "0"); } catch { /* private mode */ } };
   const mix = STUDY_MIXES[idx % STUDY_MIXES.length];
 
   const setOpenSaved = (v) => {
@@ -44,6 +48,8 @@ export default function StudyWithAce() {
     .swa-thumb{position:relative;display:block;width:100%;height:202px;border:none;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#000}
     .swa-thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85;transition:opacity .15s}
     .swa-thumb:hover img{opacity:1}
+    .swa-card.swa-compact{width:340px;padding:6px 6px 8px;border-radius:16px}
+    .swa-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 2px 5px 6px}
     @media (max-width:640px){
       .swa-wrap{left:10px;bottom:10px}
       .swa-card{width:calc(100vw - 20px);max-width:380px}
@@ -65,21 +71,36 @@ export default function StudyWithAce() {
     );
   }
 
+  const titleRow = compact && playing ? (
+    <div className="swa-row">
+      <span style={{ fontSize:12, fontWeight:700, color:"rgba(247,246,242,0.75)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}><span style={{ color: GOLD }}>♪</span> {mix.title}</span>
+      <span style={{ display:"flex", flexShrink:0 }}>
+        <button className="swa-btn" onClick={() => setCompactSaved(false)}>Expand</button>
+        <button className="swa-btn" onClick={() => setOpenSaved(false)}>Stop</button>
+      </span>
+    </div>
+  ) : (
+    <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10, gap:8 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
+        <img src="/mascots/ace-owl.webp" alt="" width={22} height={22} style={{ width:22, height:22, objectFit:"contain" }} />
+        <div style={{ minWidth:0 }}>
+          <div style={{ fontSize:13, fontWeight:800, letterSpacing:0.2 }}>Study with Ace &amp; Biscuit</div>
+          <div style={{ fontSize:11.5, color:"rgba(247,246,242,0.5)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{mix.title}</div>
+        </div>
+      </div>
+      <span style={{ display:"flex", flexShrink:0 }}>
+        {playing && <button className="swa-btn" onClick={() => setCompactSaved(true)} title="Make the player smaller">Compact</button>}
+        <button className="swa-btn" onClick={() => setOpenSaved(false)} title={playing ? "Stops the music" : "Hide"}>{playing ? "Stop" : "Hide"}</button>
+      </span>
+    </div>
+  );
+
+  // One layout for both sizes, so switching Compact/Expand never restarts the video.
   return (
     <div className="swa-wrap">
       <style>{css}</style>
-      <div className="swa-card" role="region" aria-label="Study with Ace music player">
-        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10, gap:8 }}>
-          <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
-            <img src="/mascots/ace-owl.webp" alt="" width={22} height={22} style={{ width:22, height:22, objectFit:"contain" }} />
-            <div style={{ minWidth:0 }}>
-              <div style={{ fontSize:13, fontWeight:800, letterSpacing:0.2 }}>Study with Ace &amp; Biscuit</div>
-              <div style={{ fontSize:11.5, color:"rgba(247,246,242,0.5)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{mix.title}</div>
-            </div>
-          </div>
-          <button className="swa-btn" onClick={() => setOpenSaved(false)} title={playing ? "Stops the music" : "Hide"}>{playing ? "Stop & hide" : "Hide"}</button>
-        </div>
-
+      <div className={compact && playing ? "swa-card swa-compact" : "swa-card"} role="region" aria-label="Study with Ace music player">
+        {titleRow}
         {playing ? (
           <iframe
             key={mix.id}
@@ -100,16 +121,17 @@ export default function StudyWithAce() {
             <span style={{ position:"absolute", left:10, bottom:8, fontSize:11, fontWeight:600, color:"rgba(255,255,255,0.85)", textShadow:"0 1px 6px rgba(0,0,0,0.7)" }}>Plays from YouTube</span>
           </button>
         )}
-
-        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginTop:10, gap:10 }}>
-          <div style={{ display:"flex", gap:14 }}>
-            <a className="swa-link" href={`https://www.youtube.com/watch?v=${mix.id}`} target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
-            <a className="swa-link" href={`${CHANNEL_URL}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer">Subscribe</a>
+        {!(compact && playing) && (
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginTop:10, gap:10 }}>
+            <div style={{ display:"flex", gap:14 }}>
+              <a className="swa-link" href={`https://www.youtube.com/watch?v=${mix.id}`} target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+              <a className="swa-link" href={`${CHANNEL_URL}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer">Subscribe</a>
+            </div>
+            {STUDY_MIXES.length > 1 && (
+              <button className="swa-btn" onClick={() => setIdx(i => (i + 1) % STUDY_MIXES.length)}>Next mix →</button>
+            )}
           </div>
-          {STUDY_MIXES.length > 1 && (
-            <button className="swa-btn" onClick={() => setIdx(i => (i + 1) % STUDY_MIXES.length)}>Next mix →</button>
-          )}
-        </div>
+        )}
       </div>
     </div>
   );
