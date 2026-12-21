@@ -1,5 +1,5 @@
 import { guard } from "./_lib/guard.js";
-import { MODELS, addCaching } from "./_lib/ai.js";
+import { MODELS, addCaching, fitModel } from "./_lib/ai.js";
 
 // The server decides the model and the reply-length ceiling; the browser can't override them.
 const MAX_TOKENS_CAP = 6000;
@@ -35,6 +35,7 @@ export default async function handler(req, res) {
     };
     if (typeof input.system === "string" || Array.isArray(input.system)) body.system = input.system;
     if (typeof input.temperature === "number") body.temperature = Math.min(Math.max(input.temperature, 0), 1);
+    fitModel(body);
 
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",

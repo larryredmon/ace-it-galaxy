@@ -2,7 +2,7 @@
 // server, so they can't be changed from the browser. The browser only sends the chat and
 // some facts about the student's own study data.
 import { guard, verifyUser, getUsage } from "./_lib/guard.js";
-import { MODELS, addCaching } from "./_lib/ai.js";
+import { MODELS, addCaching, fitModel } from "./_lib/ai.js";
 
 // The quick floating chat and memory notes use the fast tier; the full assistant uses the smart one.
 const MODEL_FOR = { mini: MODELS.fast, full: MODELS.smart, remember: MODELS.fast };
@@ -80,8 +80,8 @@ export default async function handler(req, res) {
       const response = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model: MODEL_FOR.remember, max_tokens: MODES.remember, system: REMEMBER_PROMPT,
-          messages: [{ role: "user", content: `<already_remembered>\n${known.map(k => "- " + k).join("\n")}\n</already_remembered>\n\n<conversation>\n${transcript}\n</conversation>` }] }),
+        body: JSON.stringify(fitModel({ model: MODEL_FOR.remember, max_tokens: MODES.remember, system: REMEMBER_PROMPT,
+          messages: [{ role: "user", content: `<already_remembered>\n${known.map(k => "- " + k).join("\n")}\n</already_remembered>\n\n<conversation>\n${transcript}\n</conversation>` }] })),
       });
       const data = await response.json();
       if (!response.ok) return res.status(200).json({ notes: [] });
@@ -105,7 +105,7 @@ export default async function handler(req, res) {
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify(addCaching({ model: MODEL_FOR[mode], max_tokens: MODES[mode], system, messages })),
+      body: JSON.stringify(fitModel(addCaching({ model: MODEL_FOR[mode], max_tokens: MODES[mode], system, messages }))),
     });
     const data = await response.json();
     if (!response.ok) {

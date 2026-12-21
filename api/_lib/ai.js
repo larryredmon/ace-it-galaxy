@@ -2,11 +2,25 @@
 
 // Two model tiers. "smart" for real study content (cards, notes, explanations, uploads);
 // "fast" for small, simple jobs (grading one answer, suggesting a definition, topic lists, quick chat).
-// Either can be changed in Vercel without a code change: AI_MODEL_SMART / AI_MODEL_FAST.
+// Either can be changed in Vercel without a code change: AI_MODEL_SMART / AI_MODEL_FAST
+// (to go back to the older models: claude-sonnet-4-6 and claude-haiku-4-5, then redeploy).
 export const MODELS = {
-  smart: process.env.AI_MODEL_SMART || "claude-sonnet-4-6",
-  fast: process.env.AI_MODEL_FAST || "claude-haiku-4-5",
+  smart: process.env.AI_MODEL_SMART || "claude-sonnet-5-5",
+  fast: process.env.AI_MODEL_FAST || "claude-haiku-5-5",
 };
+
+// Newer Claude models (the 5.x family) think before answering unless told not to, and they
+// reject sampling settings like temperature. Our prompts are simple study tasks, so thinking
+// is turned off: faster answers, lower cost. Older models (4.x) are left exactly as they were.
+export function fitModel(body) {
+  const m = String(body.model || "");
+  if (/^claude-(sonnet|haiku|opus)-5/.test(m)) {
+    delete body.temperature; delete body.top_p; delete body.top_k;
+    // Sonnet 5.5's lowest setting is "between_tools"; the others accept "disabled".
+    body.thinking = /^claude-sonnet-5-5/.test(m) ? { type: "between_tools" } : { type: "disabled" };
+  }
+  return body;
+}
 
 const CACHE = { type: "ephemeral" };
 

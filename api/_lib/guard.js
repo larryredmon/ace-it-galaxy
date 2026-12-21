@@ -7,8 +7,23 @@ import { getAppCheck } from "firebase-admin/app-check";
 
 // Daily AI allowance per student, counted in "uses". Most requests cost 1; file uploads cost more
 // because reading a whole PDF is the most expensive thing the site does. Change in Vercel: AI_DAILY_LIMIT.
-export const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT) || 50;
+export const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT) || 20;
 const TIME_ZONE = "America/Chicago";
+
+// Site-wide safety budget: the most AI uses ALL students together can spend in one day
+// (Central time). If a post goes viral, AI pauses for the day instead of running up the bill.
+// Change in Vercel without a code change: AI_SITE_DAILY_LIMIT.
+export const SITE_DAILY_LIMIT = Number(process.env.AI_SITE_DAILY_LIMIT) || 500;
+const SITE_SHARDS = 10;                 // spread the counter so busy moments don't collide
+let siteCache = { day: "", count: 0, at: 0 };
+async function siteUsed(db, day) {
+  if (siteCache.day === day && Date.now() - siteCache.at < 20000) return siteCache.count;
+  const refs = Array.from({ length: SITE_SHARDS }, (_, i) => db.collection("aceUsage").doc(`_site_${day}_${i}`));
+  const snaps = await db.getAll(...refs);
+  const count = snaps.reduce((n, s) => n + (s.exists ? s.data().count || 0 : 0), 0);
+  siteCache = { day, count, at: Date.now() };
+  return count;
+}
 
 export function adminApp() {
   if (getApps().length) return getApps()[0];
@@ -76,6 +91,15 @@ export async function guard(req, res, { cost = 1 } = {}) {
   // One counter document per student per day (Central time).
   const day = today();
   const db = getFirestore(app);
+
+  try {
+    if ((await siteUsed(db, day)) + cost > SITE_DAILY_LIMIT) {
+      console.log("[site-limit] reached", day, SITE_DAILY_LIMIT);
+      return fail(res, 429, "site_limit", "Ace is taking a breather: so many students are studying today that the AI is paused until midnight Central time. Your flash cards, notes and everything else still work.");
+    }
+  } catch (e) {
+    console.error("site counter:", e.message); // if the check itself fails, don't block students
+  }
   const ref = db.collection("aceUsage").doc(`${user.uid}_${day}`);
   try {
     const result = await db.runTransaction(async (tx) => {
@@ -86,6 +110,11 @@ export async function guard(req, res, { cost = 1 } = {}) {
       return { ok: true, count: count + cost };
     });
     sendUsage(res, result.count);
+    if (result.ok) {
+      const shard = db.collection("aceUsage").doc(`_site_${day}_${Math.floor(Math.random() * SITE_SHARDS)}`);
+      shard.set({ day, count: FieldValue.increment(cost) }, { merge: true }).catch(e => console.error("site counter add:", e.message));
+      if (siteCache.day === day) siteCache.count += cost;
+    }
     if (!result.ok) {
       const left = Math.max(DAILY_LIMIT - result.count, 0);
       return fail(res, 429, "daily_limit", left > 0

@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { guard } from "./_lib/guard.js";
-import { MODELS } from "./_lib/ai.js";
+import { MODELS, fitModel } from "./_lib/ai.js";
 
 // Reading a whole file is the most expensive AI job on the site, so it counts as 3 uses.
 const UPLOAD_COST = 3;
@@ -62,8 +62,9 @@ export default async function handler(req, res) {
       ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: fileData } }
       : { type: "image", source: { type: "base64", media_type: mimeType, data: fileData } };
 
-    const response = await client.messages.create({
-      model: MODELS.smart,
+    // Copying the text out of a PDF or photo is simple work, so it uses the fast (much cheaper) tier.
+    const response = await client.messages.create(fitModel({
+      model: MODELS.fast,
       max_tokens: 8000,
       betas: isPDF ? ["pdfs-2024-09-25"] : undefined,
       messages: [{
@@ -73,7 +74,7 @@ export default async function handler(req, res) {
           { type: "text", text: "Extract ALL text content from this document. Return the complete text preserving all headings, chapters, sections and structure. Do not summarize or skip anything." }
         ]
       }]
-    });
+    }));
 
     const extracted = response.content?.find(b => b.type === "text")?.text || "";
     return res.status(200).json({ text: extracted });
