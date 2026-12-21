@@ -310,7 +310,8 @@ function StudyBuddyApp({ onBack, user, openAuth }) {
     setDocUploading(true);
     try{
       const storageRef=ref(storage,`studyRooms/${activeRoom.id}/studyDoc_${Date.now()}_${file.name}`);
-      await uploadBytes(storageRef,file);
+      // Record who uploaded it, so only they can delete it (see storage.rules).
+      await uploadBytes(storageRef,file,{contentType:file.type||(file.name.toLowerCase().endsWith('.pdf')?'application/pdf':undefined),customMetadata:{owner:user.uid}});
       const url=await getDownloadURL(storageRef);
       const isPDF=file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf');
       await updateDoc(doc(db,'studyRooms',activeRoom.id),{[`studyDocs.${user.uid}`]:{url,name:file.name,isPDF,uploadedBy:user.uid,uploaderName:user.name||'Someone',uploadedAt:Date.now()}});

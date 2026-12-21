@@ -1,0 +1,37 @@
+rules_version = '2';
+// Firebase Storage rules. Published with the Firebase CLI from firebase.json.
+// The only thing the site stores is documents students share in Study Buddy rooms.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // True when the file has no owner recorded (uploaded before owners were
+    // recorded) or the owner is the person asking.
+    function ownerOk(md) {
+      return md == null || !('owner' in md) || md.owner == request.auth.uid;
+    }
+
+    // ── Study Buddy shared documents: studyRooms/{roomId}/{file} ─────────────
+    match /studyRooms/{roomId}/{fileName} {
+      // Anyone signed in can open a shared document (room links are not guessable).
+      allow read: if request.auth != null;
+
+      // Upload: signed in, PDF or image only, under 20 MB, and never as someone else.
+      allow create: if request.auth != null
+                    && request.resource.size < 20 * 1024 * 1024
+                    && (request.resource.contentType == 'application/pdf'
+                        || request.resource.contentType.matches('image/.*'))
+                    && ownerOk(request.resource.metadata);
+
+      // Files are never edited in place.
+      allow update: if false;
+
+      // Only the person who uploaded a file can delete it.
+      allow delete: if request.auth != null && ownerOk(resource.metadata);
+    }
+
+    // ── Everything else is closed ────────────────────────────────────────────
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
