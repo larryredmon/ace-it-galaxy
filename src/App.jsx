@@ -1,6 +1,7 @@
 import { SEO_CONTENT, SEO_APP_ORDER, PAGE_META, LANDING_FAQS } from "./seo/content.js";
 import { Markdown } from "./markdown.jsx";
 import { lazy, useRef, useState, useEffect, Component, Suspense, Fragment } from "react";
+import StudyWithAce from "./StudyWithAce.jsx";
 import { getDoc, doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { db, auth, APPLE_SIGNIN_ENABLED, googleProvider, appleProvider, appCheckHeader } from "./firebase";
 import { signInWithEmailAndPassword, linkWithCredential, createUserWithEmailAndPassword, updateProfile, sendEmailVerification, signInWithPopup, GoogleAuthProvider, OAuthProvider, signInWithRedirect, sendPasswordResetEmail, signOut, setPersistence, browserLocalPersistence, getRedirectResult, onAuthStateChanged } from "firebase/auth";
@@ -2509,6 +2510,7 @@ Help them see connections ACROSS their apps. For example:
   return (
     <>
       <Suspense fallback={<AppChunkFallback />}><Fragment key={dataVersion}>{screen}</Fragment></Suspense>
+      {currentApp && !["settings","assistant"].includes(currentApp) && <StudyWithAce />}
       {currentApp && showAuth && <AuthModal onClose={()=>setShowAuth(false)} onAuth={handleAuth} initialMode={authMode} />}
       {aiNotice && <AiNotice message={aiNotice} onClose={()=>setAiNotice(null)} />}
       {user && ageGateUid === user.uid && <AgeGate uid={ageGateUid} onConfirmed={() => setAgeGateUid(null)} onUnderage={handleUnderage} />}
