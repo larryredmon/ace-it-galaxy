@@ -449,6 +449,14 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
   const openCreate     = ()     => { setActiveDeck(null); setCreateTab("cards");      fcNavigate("create"); };
   const openQuickBuild = ()     => { setActiveDeck(null); setCreateTab("quickbuild"); fcNavigate("create"); };
 
+  // Arrived from the landing page's "Make my first deck": open Quick Build once.
+  useEffect(() => {
+    let intent = null;
+    try { intent = sessionStorage.getItem("aig_intent"); sessionStorage.removeItem("aig_intent"); } catch { /* private mode */ }
+    if (intent === "quickbuild") openQuickBuild();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const filteredDecks = decks.filter(d => {
     const matchSubject = activeSubject === "All" || d.subject === activeSubject;
     const matchSearch  = d.title.toLowerCase().includes(searchQuery.toLowerCase());
