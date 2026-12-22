@@ -71,6 +71,8 @@ export function prerender(distDir) {
       meta, url,
       body: `<p><a href="/">Ace It Galaxy</a> › ${esc(c.name)}</p><div class="k">${esc(c.kicker)}</div><h1>${esc(c.h1)}</h1><p>${esc(c.tagline)}</p>
 <p><a href="/${id}">Open ${esc(c.name)} free</a></p>
+${c.intro ? `<h2>What is ${esc(c.name)}?</h2>${c.intro.map((t) => `<p>${esc(t)}</p>`).join("")}` : ""}
+${c.uses ? `<h2>Great for</h2><ul>${c.uses.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
 <h2>What you can do</h2><ul>${c.features.map((f) => `<li><strong>${esc(f.t)}.</strong> ${esc(f.d)}</li>`).join("")}</ul>
 <h2>How it works</h2><ol>${c.steps.map((f) => `<li><strong>${esc(f.t)}.</strong> ${esc(f.d)}</li>`).join("")}</ol>
 <h2>FAQ</h2>${c.faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("")}

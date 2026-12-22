@@ -1297,6 +1297,7 @@ function AppSEOLanding({ appId, onEnter, openAuth, onLegal, onHome }) {
           .seo-hero-title { font-size: 40px !important; }
           .seo-section { padding: 56px 22px !important; }
           .seo-grid { grid-template-columns: 1fr !important; }
+          .seo-intro-grid { grid-template-columns: 1fr !important; gap: 28px !important; }
           .seo-cta-row { flex-direction: column !important; }
           .seo-cta-row a, .seo-cta-row button { width: 100% !important; }
         }
@@ -1331,6 +1332,30 @@ function AppSEOLanding({ appId, onEnter, openAuth, onLegal, onHome }) {
           <span><span style={{ color: "#6ED9B8" }}>✓</span> Part of 10 connected tools</span>
         </div>
       </section>
+
+      {/* WHAT IT IS (longer intro for search engines and curious students) */}
+      {c.intro && (
+        <section className="seo-section" style={{ padding: "80px 40px", borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+          <div className="seo-intro-grid" style={{ textAlign: "left", maxWidth: 1040, margin: "0 auto", display: "grid", gridTemplateColumns: c.uses ? "minmax(0,1.5fr) minmax(0,1fr)" : "1fr", gap: 48, alignItems: "start" }}>
+            <div>
+              <h2 style={{ fontFamily: "'Playfair Display',serif", fontSize: "clamp(26px,3.5vw,40px)", fontWeight: 900, marginBottom: 22, color: "#F7F6F2" }}>What is {c.name}?</h2>
+              {c.intro.map((t, i) => <p key={i} style={{ fontSize: 16, color: "rgba(247,246,242,0.68)", lineHeight: 1.8, margin: "0 0 16px" }}>{t}</p>)}
+            </div>
+            {c.uses && (
+              <div style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${accent}26`, borderRadius: 18, padding: "26px 26px 18px" }}>
+                <h3 style={{ fontFamily: "'Playfair Display',serif", fontSize: 19, fontWeight: 800, color: "#F7F6F2", margin: "0 0 14px" }}>Great for</h3>
+                <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                  {c.uses.map((t, i) => (
+                    <li key={i} style={{ display: "flex", gap: 10, fontSize: 14.5, color: "rgba(247,246,242,0.72)", lineHeight: 1.55, marginBottom: 12 }}>
+                      <span style={{ color: accent, fontWeight: 800 }}>✓</span><span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* FEATURES */}
       <section className="seo-section" style={{ padding: "88px 40px", borderTop: "1px solid rgba(255,255,255,0.05)", background: "rgba(255,255,255,0.01)" }}>
