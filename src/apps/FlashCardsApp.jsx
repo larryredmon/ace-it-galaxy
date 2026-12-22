@@ -5,6 +5,7 @@ import { FC_DECKS, aiFetch, tpSync } from "../shared.jsx";
 import { auth, appCheckHeader } from "../firebase";
 import { STANDARD_SUBJECTS, normalizeSubject, completeCards, MIN_PUBLIC_CARDS } from "../deckRules.js";
 import { Icon } from "../shared.jsx";
+import FCImportModal from "./FCImport.jsx";
 
 // ── Public decks: talk to /api/decks (signed-in actions send the login token) ──
 async function deckApi(body) {
@@ -361,6 +362,31 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
     return newDeck;
   };
 
+  // Import many decks at once (pasted list or Ace It .json). Each subject gets its own folder;
+  // decks marked public are shared by the effect below, one by one.
+  const importDecks = (list, { makePublic = false } = {}) => {
+    const base = Date.now();
+    const folders = [...userFolders];
+    const newFolders = [];
+    const folderFor = (name) => {
+      let f = folders.find(x => !x.parentId && x.name === name);
+      if (!f) { f = { id: `uf-${base}-${folders.length}`, name, parentId: null }; folders.push(f); newFolders.push(f); }
+      return f.id;
+    };
+    const made = list.map((d, i) => ({
+      id: base + i,
+      title: d.title, subject: d.subject || "Other", description: d.description || "", color: "#4F6EF7",
+      cardCount: d.cards.length, lastStudied: null, mastery: 0,
+      folderKey: list.length > 1 ? folderFor(d.subject || "Other") : null,
+      isPublic: makePublic && d.cards.length >= MIN_PUBLIC_CARDS,
+      author: user?.name || "Anonymous", ratings: [], createdAt: new Date().toISOString(),
+      cards: d.cards.map((c, j) => ({ id: j + 1, term: c.term, definition: c.definition })),
+    }));
+    if (newFolders.length) setUserFolders(prev => [...prev, ...newFolders]);
+    setDecks(prev => [...made, ...prev]);
+    return made.length;
+  };
+
   const deleteDeck = (id) => setDecks(prev => prev.filter(d => d.id !== id));
 
   const updateDeck = (id, changes) => setDecks(prev => prev.map(d => d.id === id ? { ...d, ...changes } : d));
@@ -506,7 +532,7 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
       {/* ── VIEWS ────────────────────────────────────────────────────────── */}
       {sharePrompt != null && <FCSharePrompt deck={decks.find(d => d.id === sharePrompt)} onAnswer={answerSharePrompt} />}
       {view === "home"    && <FCHomeView    user={user} decks={decks} onOpenDeck={openDeck} onStartStudy={startStudy} onGoLibrary={() => fcNavigate("library")} onNewDeck={openCreate} onQuickBuild={openQuickBuild} />}
-      {view === "library" && <FCLibraryView allDecks={decks} onOpenDeck={openDeck} onStartStudy={startStudy} onNewDeck={openCreate} drafts={drafts} onDeleteDeck={deleteDeck} userFolders={userFolders} setUserFolders={setUserFolders} />}
+      {view === "library" && <FCLibraryView allDecks={decks} onOpenDeck={openDeck} onStartStudy={startStudy} onNewDeck={openCreate} drafts={drafts} onDeleteDeck={deleteDeck} userFolders={userFolders} setUserFolders={setUserFolders} onImport={importDecks} />}
       {view === "deck"    && activeDeck && <FCDeckView   deck={decks.find(d => d.id === activeDeck.id) || activeDeck} onBack={() => fcNavigate("library")} onStudy={() => startStudy(activeDeck)} onDelete={(id) => { deleteDeck(id); fcNavigate("library"); }} onTogglePublic={(id) => { const cur = decks.find(d => d.id === id) || activeDeck; const n = completeCards(cur.cards); if (!cur.isPublic && n < MIN_PUBLIC_CARDS) { updateDeck(id, { publishError: `Add at least ${MIN_PUBLIC_CARDS} complete cards (term + definition) to share publicly — this deck has ${n}.` }); return; } updateDeck(id, { isPublic: !cur.isPublic, publishError: null }); }} onRate={(id, stars, userId) => { updateDeck(id, { ratings: [...(activeDeck.ratings||[]).filter(r=>r.userId!==userId), { userId, stars }] }); setActiveDeck(d => d ? { ...d, ratings: [...(d.ratings||[]).filter(r=>r.userId!==userId), { userId, stars }] } : d); }} onEdit={(deck) => { setActiveDeck(deck); setCreateTab("cards"); fcNavigate("edit"); }} onMoveFolder={(id, folderId) => { updateDeck(id, { folderKey: folderId || null }); setActiveDeck(d => d ? { ...d, folderKey: folderId || null } : d); }} onImprove={(id, newCards) => { updateDeck(id, { cards: newCards, cardCount: newCards.length }); setActiveDeck(d => d ? { ...d, cards: newCards, cardCount: newCards.length } : d); }} user={user} userFolders={userFolders} launchApp={launchApp} />}
       {view === "create"  && <FCCreateDeck onBack={() => fcNavigate("library")} onSave={(deckData) => { const newDeck = saveDeck({ ...deckData, author: user?.name || "Anonymous" }); if (onDeckCreated) onDeckCreated(newDeck); fcNavigate("library"); maybeAskToShare(newDeck); }} onSaveDraft={saveDraft} userFolders={userFolders} setUserFolders={setUserFolders} initialTab={createTab} />}
       {view === "edit"    && activeDeck && <FCCreateDeck onBack={() => fcNavigate("deck")} onSave={(deckData) => { updateDeck(deckData.id, { title:deckData.title, subject:deckData.subject, description:deckData.description, color:deckData.color, cards:deckData.cards, cardCount:deckData.cards.length, folderKey:deckData.folderKey, isPublic:deckData.isPublic }); setActiveDeck(d => d ? { ...d, ...deckData, cardCount:deckData.cards.length } : d); fcNavigate("deck"); const cur = decks.find(d => d.id === deckData.id); if (cur) maybeAskToShare({ ...cur, ...deckData }); }} onSaveDraft={saveDraft} userFolders={userFolders} setUserFolders={setUserFolders} initialTab="cards" initialDeck={activeDeck} />}
@@ -2436,7 +2462,9 @@ const LibStats = ({ items }) => (
   </div>
 );
 
-function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts = [], onDeleteDeck, userFolders = [], setUserFolders }) {
+function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts = [], onDeleteDeck, userFolders = [], setUserFolders, onImport }) {
+  const [showImport, setShowImport] = useState(false);
+  const [importNote, setImportNote] = useState(null);
   const [folderPath, setFolderPath]     = useState([]);
   const [searchQuery, setSearchQuery]   = useState("");
   const [treeExpanded, setTreeExpanded] = useState({ y2025: true, fall25: true });
@@ -2687,9 +2715,12 @@ function FCLibraryView({ allDecks, onOpenDeck, onStartStudy, onNewDeck, drafts =
                     New Subfolder
                   </button>
                 )}
+                {onImport && <button onClick={() => setShowImport(true)} style={{ background:"none", border:"1.5px solid #D8D5CE", borderRadius:980, padding:"8px 16px", fontSize:14, fontWeight:600, color:"#3D3A35", cursor:"pointer" }}>Import</button>}
                 <button onClick={onNewDeck} className="fc-btn" style={{ background:"#1D1D1F", border:"none", borderRadius:980, padding:"9px 18px", fontSize:14, fontWeight:600, cursor:"pointer", color:"#fff", transition:"all 0.2s" }}>+ New deck</button>
               </div>
             </div>
+            {importNote && <div role="status" style={{ background:"#E9F8F1", color:"#1F7A57", borderRadius:12, padding:"10px 14px", fontSize:13.5, fontWeight:600, margin:"-4px 0 16px" }}>{importNote}</div>}
+            {showImport && <FCImportModal onClose={() => setShowImport(false)} onImport={(decks, opts) => { const n = onImport(decks, opts); setImportNote(`Imported ${n} deck${n === 1 ? "" : "s"}${opts.makePublic ? ". Public decks are being shared now" : ""}.`); }} />}
 
             {/* ── Subfolders inside a user folder — show in main panel ── */}
             {isUserFolder && activeFolderId && (() => {
