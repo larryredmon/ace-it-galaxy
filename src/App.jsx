@@ -168,7 +168,7 @@ const PLANETS = [
 
 // Planet colors and icons, shared by the galaxy and the phone grid.
 const mixHex=(h,t,k)=>{const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),b=[1,3,5].map(i=>parseInt(t.slice(i,i+2),16));return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('');};
-// Planet icons: bold, filled, two-tone. "M" = main shape (a deep shade of the planet color), "A" = accent (white).
+// Planet icons: bold, filled, two-tone. "M" = main shape (white), "A" = accent (a deep shade of the planet color).
 const ICON_PATHS={
   flashcards:"<rect x=\"6\" y=\"3\" width=\"14\" height=\"10\" rx=\"2\" transform=\"rotate(-9 13 8)\" fill=\"M\" opacity=\".5\"/><rect x=\"3\" y=\"7.5\" width=\"16.5\" height=\"11.5\" rx=\"2.3\" fill=\"M\"/><path d=\"M6.6 11.6h9.3M6.6 14.9h5.8\" stroke=\"A\" stroke-width=\"1.7\" stroke-linecap=\"round\"/>",
   notes:"<path d=\"M6 2.5h8.6L19.5 7.4V19.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z\" fill=\"M\"/><path d=\"M14.6 2.5V6.4a1 1 0 0 0 1 1h3.9z\" fill=\"A\" opacity=\".45\"/><path d=\"M7.6 11.2h8.3M7.6 14.3h8.3M7.6 17.4h5\" stroke=\"A\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>",
@@ -181,7 +181,7 @@ const ICON_PATHS={
   journal:"<path d=\"M6.2 2.8h11.6a1.6 1.6 0 0 1 1.6 1.6v15.2a1.6 1.6 0 0 1-1.6 1.6H6.2a2.1 2.1 0 0 1-2.1-2.1V4.9a2.1 2.1 0 0 1 2.1-2.1z\" fill=\"M\"/><path d=\"M7.3 2.8v18.4\" stroke=\"A\" stroke-width=\"1.3\" opacity=\".45\"/><path d=\"M12 2.8h4.3v7.6l-2.15-1.6L12 10.4z\" fill=\"A\"/>",
   coursehub:"<path d=\"M12 4L1.6 9.1 12 14.2l10.4-5.1z\" fill=\"M\"/><path d=\"M6 11.6v3.9c0 1.8 2.7 3.2 6 3.2s6-1.4 6-3.2v-3.9l-6 2.95z\" fill=\"M\" opacity=\".8\"/><path d=\"M20.6 9.8v5.1\" stroke=\"M\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"20.6\" cy=\"15.9\" r=\"1.4\" fill=\"A\"/>",
 };
-const planetIconSvg = (p, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="display:block;filter:drop-shadow(0 1px 0 rgba(255,255,255,0.35))">${(ICON_PATHS[p.appId] || "").replace(/"M"/g, `"${mixHex(p.glow || p.color, "#000000", 0.45)}"`).replace(/"A"/g, '"#ffffff"')}</svg>`;
+const planetIconSvg = (p, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,0.28))">${(ICON_PATHS[p.appId] || "").replace(/"M"/g, '"#ffffff"').replace(/"A"/g, `"${mixHex(p.glow || p.color, "#000000", 0.15)}"`)}</svg>`;
 // A glossy planet circle with its icon, for places outside the galaxy canvas (phone grid, app popup).
 function PlanetBadge({ app, size = 44 }) {
   return (
