@@ -111,7 +111,11 @@ export default async function handler(req, res) {
   const d = snap.data();
   const s = summary(id, d);
   const canonical = SITE + deckPath({ id, slug: d.slug });
-  if (path !== deckPath({ id, slug: d.slug }).slice(1)) { res.setHeader("Location", canonical); return res.status(301).end(); }
+  // vercel.json passes only the part after /deck/ (e.g. "ap-biology-unit-1-…-<id>"). If someone arrives with an old
+  // or shortened slug, send them to the current address once. (Comparing against "deck/…" here caused an endless loop.)
+  const want = deckPath({ id, slug: d.slug }).replace(/^\/deck\//, "");
+  const got = path.replace(/^\/?deck\//, "");
+  if (got !== want) { res.setHeader("Cache-Control", "no-store"); res.setHeader("Location", canonical); return res.status(301).end(); }
 
   const cards = d.cards || [];
   const preview = cards.slice(0, 3).map((c) => c.term).join(", ");
