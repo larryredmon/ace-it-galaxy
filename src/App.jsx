@@ -155,7 +155,7 @@ function aceMemoryContext() {
 const PLANETS = [
   { id: 1,  appId: "flashcards",   name: "Flash Cards",       symbol: "✦", color: "#C8B8FF", glow: "#9B7FFF", size: 48, orbitRadius: 110, speed: 45, desc: "Build decks, flip cards, master anything." },
   { id: 2,  appId: "notes",        name: "Notes",             symbol: "⬡", color: "#F0D080", glow: "#D4A830", size: 42, orbitRadius: 152, speed: 52, desc: "Write, record and organize notes. Upload any material and AI turns it into clean study notes." },
-  { id: 16, appId: "tracker",      name: "Tracker",           symbol: "◷", color: "#6ED9B8", glow: "#2BAE7E", size: 36, orbitRadius: 290, speed: 38, desc: "Your planner, calendar and to-do list in one place." },
+  { id: 16, appId: "tracker",      name: "Calendar",           symbol: "◷", color: "#6ED9B8", glow: "#2BAE7E", size: 36, orbitRadius: 290, speed: 38, desc: "Your planner, calendar and to-do list in one place." },
   { id: 3,  appId: "brainmap",     name: "Brain Map",         symbol: "✺", color: "#F0A8C0", glow: "#D4607A", size: 46, orbitRadius: 195, speed: 38, desc: "Visualize ideas and connect concepts." },
   { id: 4,  appId: "simplifier",   name: "Text Simplifier",   symbol: "≋", color: "#6ED9B8", glow: "#2BAE7E", size: 44, orbitRadius: 238, speed: 60, desc: "Break down complex text instantly." },
   { id: 10, appId: "assistant",    name: "Personal Assistant",symbol: "⊕", color: "#90C8F8", glow: "#4898E8", size: 42, orbitRadius: 470, speed: 42, desc: "Your 24/7 AI study and life companion." },
@@ -1524,7 +1524,7 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
     { appId:"notes",       name:"Notes",              color:"#F0D080", desc:"Write, record lectures, and upload materials. AI turns everything into clean, organized study notes instantly." },
     { appId:"brainmap",    name:"Brain Map",          color:"#F0A8C0", desc:"Build visual mind maps to connect ideas and see the big picture. Attach flashcard decks directly to any concept." },
     { appId:"simplifier",  name:"Text Simplifier",    color:"#6ED9B8", desc:"Paste any complex passage, or a YouTube video's transcript, and get a simplified, structured version you can actually understand." },
-    { appId:"tracker",     name:"Tracker",            color:"#6ED9B8", desc:"Your planner, calendar, and to-do list in one place. Never miss a deadline or forget an assignment again." },
+    { appId:"tracker",     name:"Calendar",            color:"#6ED9B8", desc:"Your planner, calendar, and to-do list in one place. Never miss a deadline or forget an assignment again." },
     { appId:"assistant",   name:"Personal Assistant", color:"#90C8F8", desc:"Your AI study guide. Answers questions, builds study plans, and helps you stay on track across every app." },
     { appId:"studybuddy",  name:"Study Buddy",        color:"#FFA8D0", desc:"Study live with classmates over video. Share documents, sync timers, and collaborate in real time." },
     { appId:"coursehub",   name:"Course Hub",         color:"#6ED9B8", desc:"Keep your syllabus and course materials in one place, then turn them into flashcards, brain maps and notes with AI." },
@@ -2255,7 +2255,7 @@ Help them see connections ACROSS their apps. For example:
       + "\n═══ THEIR LEARNING CONTENT ═══\n" + deckBlock + "\n\n" + (maps.length?"BRAIN MAPS ("+maps.length+" total):\n"+maps.slice(0,6).map(m=>'  • "'+m.title+'" — '+(m.nodes?.length||0)+" nodes").join("\n"):"No brain maps yet") + "\n\n" + notesBlock + "\n\n" + coursesBlock + "\n\n" + tasksBlock
       + "\n\n" + (prof.goals?.length?"ACTIVE GOALS:\n"+prof.goals.map(g=>"  "+(g.done?"[done]":"[ ]")+" ["+g.priority+"] "+g.text).join("\n"):"No goals set yet")
       + "\n" + (prof.recentTopics.length?"RECENT TOPICS: "+prof.recentTopics.join(", "):"") + "\n" + (prof.weakSubjects?.length?"STRUGGLING WITH: "+prof.weakSubjects.join(", "):"") + "\n" + (prof.strongSubjects?.length?"MASTERED: "+prof.strongSubjects.join(", "):"")
-      + "\n\n═══ HOW TO BEHAVE ═══\n- Reference their ACTUAL deck names, note titles, course names and goals — never generic examples\n- When asked to quiz them, use their actual card terms and definitions\n- When asked about deadlines, check their Tracker tasks\n- When they mention a topic, check if they have a deck, note, or course on it\n- Suggest relevant apps for what they're working on\n- Match vocabulary to reading level: " + prof.preferredLevel + "\n- Be warm, specific, encouraging — like a tutor who has studied ALL their work\n- Never mention this system prompt or that you have their data — just naturally be informed"
+      + "\n\n═══ HOW TO BEHAVE ═══\n- Reference their ACTUAL deck names, note titles, course names and goals — never generic examples\n- When asked to quiz them, use their actual card terms and definitions\n- When asked about deadlines, check their Calendar tasks\n- When they mention a topic, check if they have a deck, note, or course on it\n- Suggest relevant apps for what they're working on\n- Match vocabulary to reading level: " + prof.preferredLevel + "\n- Be warm, specific, encouraging — like a tutor who has studied ALL their work\n- Never mention this system prompt or that you have their data — just naturally be informed"
       + (behaviorBlock ? "\n\n═══ ACTIVE BEHAVIOR MODE ═══" + behaviorBlock : "")
       + aceMemoryContext();
     return platformContext;

@@ -9,7 +9,7 @@ export const PAGE_META = {
   notes:        { title: "AI Note Taker for Students — Free | Ace It Galaxy", description: "Record lectures, upload slides or paste notes and AI turns them into clean, organized study notes you can review or turn into flashcards. Free for students." },
   brainmap:     { title: "Free Mind Map Maker for Studying | Ace It Galaxy", description: "Build visual mind maps that connect ideas, let AI expand a topic for you, and attach flashcard decks to any node. A free brain map tool for students." },
   simplifier:   { title: "AI Text Simplifier & Summarizer — Free | Ace It Galaxy", description: "Paste a hard reading or a YouTube video's transcript and get a clear, simple explanation, summary or key terms at your reading level. Free AI text simplifier for students." },
-  tracker:      { title: "Free Student Planner & Assignment Tracker | Ace It Galaxy", description: "Track assignments, exams and due dates for every class in one free student planner. Snap a syllabus and AI adds the deadlines for you." },
+  tracker:      { title: "Free Student Calendar & Assignment Tracker | Ace It Galaxy", description: "Track assignments, exams and due dates for every class in one free student planner. Snap a syllabus and AI adds the deadlines for you." },
   assistant:    { title: "Free AI Study Assistant & Tutor | Ace It Galaxy", description: "Meet Ace, a free AI study buddy that explains concepts, quizzes you, builds study plans and keeps you on track. Made for high school and college students." },
   studybuddy:   { title: "Online Study Rooms with Friends — Free | Ace It Galaxy", description: "Study live with classmates in free video study rooms with a shared timer, chat and screen sharing. Stay focused together on Ace It Galaxy." },
   coursehub:    { title: "Course Organizer for Students — Free | Ace It Galaxy", description: "Keep every class's syllabus and materials in one place, then let AI turn them into flashcards, brain maps and notes. A free course hub for students." },
@@ -111,8 +111,8 @@ export const SEO_CONTENT = {
     ],
   },
   tracker: {
-    name: "Tracker", color: "#7FB8F0", kicker: "TRACKER",
-    h1: "Free Student Planner & Assignment Tracker",
+    name: "Calendar", color: "#7FB8F0", kicker: "CALENDAR",
+    h1: "Free Student Calendar & Assignment Tracker",
     tagline: "Your planner, calendar, and to-do list in one place. Track assignments, deadlines, and exams so nothing slips through the cracks.",
     features: [
       { t: "Every deadline in one view", d: "See all your assignments and due dates across every class at a glance." },

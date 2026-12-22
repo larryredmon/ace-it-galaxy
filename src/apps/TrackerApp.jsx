@@ -4,7 +4,7 @@ import { AppTopBar, PageHeader, PageAction, PAGE_WRAP } from "../appChrome";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
 
-// ─── Tracker App ─────────────────────────────────────────────────────────────
+// ─── Calendar App (code name: tracker) ─────────────────────────────────────────────────────────────
 
 function TrackerApp({ onBack, user, openAuth }) {
   const TR="#2BAE7E",TRL="#6ED9B8",TRD="#1A6B4A";
@@ -97,7 +97,7 @@ function TrackerApp({ onBack, user, openAuth }) {
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
     <style>{`*{box-sizing:border-box}::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:${TRL};border-radius:3px}@keyframes tr-fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}.tr-task:hover{background:#F1EFEA!important}.tr-task{transition:background 0.15s}@media(max-width:768px){.tr-nav{padding:0 12px!important}.tr-main{padding:16px 12px 60px!important}.tr-tabs button{padding:6px 8px!important;font-size:11px!important}}`}</style>
 
-    <AppTopBar name="Tracker" accent={TR} mark="◷"
+    <AppTopBar name="Calendar" accent={TR} mark="◷"
       onMenu={() => setMenuOpen(o => !o)} onBack={onBack} onHome={() => setTab("today")}
       tabs={[["today","Today"],["todo","All"],["calendar","Calendar"],["progress","Progress"]].map(([t,label])=>({ label, active: tab===t, onClick: ()=>setTab(t) }))}
       right={<>
@@ -109,7 +109,7 @@ function TrackerApp({ onBack, user, openAuth }) {
     {menuOpen&&<div onClick={()=>setMenuOpen(false)} style={{position:"fixed",inset:0,zIndex:150,background:"rgba(0,0,0,0.3)",backdropFilter:"blur(4px)"}}/>}
     <div style={{position:"fixed",left:0,top:0,bottom:0,width:248,zIndex:151,background:"#fff",borderRight:`1px solid ${TRL}`,transform:menuOpen?"translateX(0)":"translateX(-100%)",transition:"transform 0.3s cubic-bezier(0.16,1,0.3,1)",padding:"18px 12px",overflowY:"auto"}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14,paddingBottom:10,borderBottom:`1px solid ${TRL}`}}>
-        <span style={{fontFamily:"'Playfair Display',serif",fontSize:14,fontWeight:800,color:TRD}}>Tracker Menu</span>
+        <span style={{fontFamily:"'Playfair Display',serif",fontSize:14,fontWeight:800,color:TRD}}>Calendar Menu</span>
         <button aria-label="Close" onClick={()=>setMenuOpen(false)} style={{background:"none",border:`1px solid ${TRL}`,borderRadius:5,width:24,height:24,cursor:"pointer",fontSize:11,color:"#5A5752",display:"flex",alignItems:"center",justifyContent:"center"}}>✕</button>
       </div>
       <div style={{fontSize:10,fontWeight:700,letterSpacing:1.5,textTransform:"uppercase",color:TRD,marginBottom:5}}>Sort By</div>
