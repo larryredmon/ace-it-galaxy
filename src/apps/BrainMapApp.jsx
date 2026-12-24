@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
+import { useHistoryView } from "../useHistoryView";
 import { AppTopBar, AppHero, HeroButton, PageHeader, PageAction, PAGE_WRAP } from "../appChrome";
 import { FC_DECKS, aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
@@ -689,6 +690,7 @@ function BrainMapCanvas({ map, onNodesChange, onBack, allDecks = FC_DECKS }) {
 // ── BrainMapApp — top-level router (home | maps | canvas) ─────────────────────
 function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
   const [view,        setView]       = useState("home");
+  useHistoryView("brainmap", view, setView, "home", ["home","maps","explore"]);
   // Read user's actual decks from localStorage (same key as FlashCardsApp)
   const [userDecks, setUserDecks] = useState(() => {
     try { const s = localStorage.getItem("tp_fc_decks"); if (s) return JSON.parse(s); } catch {}

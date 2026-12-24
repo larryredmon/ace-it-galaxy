@@ -279,28 +279,42 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
     tpSync("tp_fc_drafts", drafts);
   }, [drafts]);
   const [createTab, setCreateTab] = useState("cards");
+  const decksRef = useRef([]);
+  const activeDeckRef = useRef(null);
+  const studyConfigRef = useRef(null);
+  activeDeckRef.current = activeDeck;
+  studyConfigRef.current = studyConfig;
 
   // Navigate within FC — pushes to browser history
   const fcNavigate = (newView, deckRef = null) => {
     setView(newView);
     if (deckRef) setActiveDeck(deckRef);
-    window.history.pushState(
-      { screen: "app", app: "flashcards", fcView: newView, deckId: deckRef?.id || null },
-      "",
-      "/flashcards"
-    );
+    const entry = { screen: "app", app: "flashcards", fcView: newView, deckId: deckRef?.id || activeDeckRef.current?.id || null };
+    const cur = window.history.state || {};
+    // Same screen again (e.g. clicking the tab you're on): don't add a duplicate Back step
+    if (cur.app === "flashcards" && (cur.fcView || "home") === newView && (cur.deckId || null) === entry.deckId) window.history.replaceState(entry, "", "/flashcards");
+    else window.history.pushState(entry, "", "/flashcards");
   };
 
   // Handle browser back/forward within FC
   useEffect(() => {
+    // Reopen the screen a history entry points to; screens that need a deck fall back to the library
+    // if that deck is gone, and the study screen falls back to study setup if the session settings are gone.
+    const restore = (state) => {
+      let next = state.fcView || "home";
+      const deck = state.deckId ? (decksRef.current.find(d => d.id === state.deckId) || (activeDeckRef.current?.id === state.deckId ? activeDeckRef.current : null)) : null;
+      if (["deck", "edit", "setup", "study"].includes(next) && !deck) next = "library";
+      if (next === "study" && !studyConfigRef.current) next = "setup";
+      if (deck) setActiveDeck(deck); else if (!state.deckId) setActiveDeck(null);
+      setView(next);
+    };
     const handlePop = (e) => {
       const state = e.state;
       if (!state || state.app !== "flashcards") return; // let parent handle it
-      setView(state.fcView || "home");
-      // Note: activeDeck can't be fully restored from just id without a deck lookup
-      // so for simplicity we fall back to library on back if no deck in state
-      if (!state.deckId) setActiveDeck(null);
+      restore(state);
     };
+    const start = window.history.state;
+    if (start?.app === "flashcards" && ["library", "public", "deck", "setup"].includes(start.fcView)) restore(start);
     window.addEventListener("popstate", handlePop);
     return () => window.removeEventListener("popstate", handlePop);
   }, []);
@@ -313,6 +327,7 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
     } catch {}
     return FC_DECKS;
   });
+  decksRef.current = decks;
 
   // ── User-created folders — persisted separately ────────────────────────────
   const [userFolders, setUserFolders] = useState(() => {
@@ -523,7 +538,7 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
       {/* ── NAV ──────────────────────────────────────────────────────────── */}
       <AppTopBar name="Flash Cards" accent="#F5C842" mark="✦"
         onMenu={() => setSidebarOpen(o => !o)} onBack={onBack} onHome={goHome}
-        tabs={[["Home","home"],["My Library","library"],["Public Library","public"]].map(([label,v]) => ({ label, active: view === v, onClick: () => setView(v) }))}
+        tabs={[["Home","home"],["My Library","library"],["Public Library","public"]].map(([label,v]) => ({ label, active: view === v, onClick: () => fcNavigate(v) }))}
         user={user} openAuth={openAuth} onAvatar={() => setSidebarOpen(true)} />
 
       {/* ── SIDEBAR ──────────────────────────────────────────────────────── */}

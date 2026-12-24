@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
+import { useHistoryView } from "../useHistoryView";
 import { AppTopBar, AppHero, HeroButton, PageHeader, PageAction, PAGE_WRAP } from "../appChrome";
 import { Markdown } from "../markdown.jsx";
 import { aiFetch, tpSync } from "../shared.jsx";
@@ -11,6 +12,7 @@ function NotesApp({ onBack, user, openAuth, launchApp }) {
   const ND = "#8B6914";
 
   const [view, setView]           = useState("home"); // home | library | note | editor | upload | folders
+  useHistoryView("notes", view, setView, "home", ["home","library","folders","upload"]);
   const [notes, setNotes]         = useState(() => {
     try { return JSON.parse(localStorage.getItem("tp_notes")||"[]"); } catch { return []; }
   });

@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { createAvatar } from "@dicebear/core";
+import { useHistoryView } from "../useHistoryView";
 import { AppTopBar, AppHero, HeroButton, PageHeader, PAGE_WRAP } from "../appChrome";
 import { Markdown, stripMarkdown } from "../markdown.jsx";
 import * as toonHead from "@dicebear/toon-head";
@@ -337,6 +338,7 @@ function ChatInputBar({ onSend, loading, PA_GLOW, PA_COLOR }) {
 function PersonalAssistantApp({ onBack, user, openAuth, onLogout, avatar, setAvatar, showFloating, setShowFloating, aiContext, userProfile, onGoalsChange }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [view, setView]               = useState("home");
+  useHistoryView("assistant", view, setView, "home", ["home","chat","goals","planner","avatar","prefs","progress"]);
   // ── Chat history system ──────────────────────────────────────────────────────
   const newConvo = () => ({ id: Date.now(), title: "New Chat", messages: [], createdAt: new Date() });
   const [conversations, setConversations] = useState(() => {
