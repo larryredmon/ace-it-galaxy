@@ -3625,9 +3625,10 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
     <div style={{ maxWidth:700, margin:"0 auto", padding:"32px 24px" }}>
       <style>{`
         .fc-flip-scene{perspective:1200px}
-        .fc-flip-card{position:relative;width:100%;min-height:280px;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.45,0.05,0.55,0.95);cursor:pointer}
+        .fc-flip-card{position:relative;display:grid;width:100%;min-height:280px;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.45,0.05,0.55,0.95);cursor:pointer}
         .fc-flip-card.is-flipped{transform:rotateY(180deg)}
-        .fc-flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 44px;text-align:center;box-shadow:0 4px 32px rgba(0,0,0,0.07)}
+        .fc-flip-face{position:relative;grid-area:1/1;min-width:0;box-sizing:border-box;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 44px;text-align:center;box-shadow:0 4px 32px rgba(0,0,0,0.07)}
+        @media (max-width:640px){.fc-flip-face{padding:28px 16px}}
         .fc-flip-front{background:#fff;border:1px solid #ECEAE4;border-top:4px solid ${deck.color}}
         .fc-flip-back{background:${deck.color}0D;border:2px solid ${deck.color}50;border-top:4px solid ${deck.color};transform:rotateY(180deg)}
         @keyframes fc-round-toast{0%{opacity:0;transform:translateX(-50%) translateY(-10px)}15%{opacity:1;transform:translateX(-50%) translateY(0)}80%{opacity:1}100%{opacity:0}}
