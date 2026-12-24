@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
+import { useHistoryView } from "../useHistoryView";
 import { AppTopBar, AppHero, HeroButton, PageHeader, PageAction, PAGE_WRAP } from "../appChrome";
 import { aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
@@ -50,6 +51,7 @@ const J_CATEGORIES = [
 
 function JournalApp({ onBack, user, openAuth, aiContext }) {
   const [view, setView]               = useState("home");
+  useHistoryView("journal", view, setView, "home", ["home","browse","write"]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [entries, setEntries]   = useState(() => {
     try { const s = localStorage.getItem("tp_journal"); return s ? JSON.parse(s) : []; } catch { return []; }

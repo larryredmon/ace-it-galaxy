@@ -2336,7 +2336,7 @@ Help them see connections ACROSS their apps. For example:
     try { await signOut(auth); } catch {}
     try { localStorage.removeItem("tp_user"); } catch {}
     setUser(null); setShowHome(true); setCurrentApp(null);
-    window.history.pushState({ app: null }, "", "/");
+    window.history.pushState({ screen: "landing" }, "", "/");
     setAiNotice(deleted
       ? "Sorry — Ace It Galaxy is for students 13 and older, so we removed the account."
       : "Sorry — Ace It Galaxy is for students 13 and older. You've been signed out.");
@@ -2350,7 +2350,7 @@ Help them see connections ACROSS their apps. For example:
     setAvatarState(null);
     setDataVersion(v => v + 1);
     setUser(null); setShowHome(true); setCurrentApp(null);
-    window.history.pushState({ app: null }, "", "/");
+    window.history.pushState({ screen: "landing" }, "", "/");
     setAiNotice("Your account and all its data have been deleted.");
   };
   const handleLogout = async () => {
@@ -2367,7 +2367,7 @@ Help them see connections ACROSS their apps. For example:
     setAvatarState(null);
     setDataVersion(v => v + 1);
     setUser(null); setShowHome(true); setCurrentApp(null);
-    window.history.pushState({ app: null }, "", "/");
+    window.history.pushState({ screen: "landing" }, "", "/");
   };
 
   // Keep user logged in across page refreshes + handle Google redirect result
