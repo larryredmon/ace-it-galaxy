@@ -1,6 +1,8 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { useState, useRef, useEffect } from "react";
 import { useHistoryView } from "../useHistoryView";
+import VisualNotes from "./VisualNotes.jsx";
+import { blankSheet } from "../visualNotesKit";
 import { AppTopBar, AppHero, HeroButton, PageHeader, PageAction, PAGE_WRAP } from "../appChrome";
 import { FC_DECKS, aiFetch, tpSync } from "../shared.jsx";
 import { Icon } from "../shared.jsx";
@@ -714,6 +716,7 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
   const [sidebarOpen, setSidebarOpen]= useState(false);
   const [showNewMap,  setShowNewMap] = useState(false);
   const [newTitle,    setNewTitle]   = useState("");
+  const [newKind,     setNewKind]    = useState("mind"); // mind | visual
 
   const bmMounted = useRef(false);
   useEffect(() => {
@@ -722,7 +725,25 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
     tpSync("tp_bm_maps", maps);
   }, [maps]);
 
-  const openMap  = (map) => { setActiveMap(map); setView("canvas"); };
+  const openMap  = (map) => { setActiveMap(map); setView(map.kind === "visual" ? "sheet" : "canvas"); };
+  // Visual Notes: a one-page illustrated study sheet, saved alongside mind maps.
+  const createVisual = (withAce) => {
+    const title = newTitle.trim();
+    if (!title) return;
+    const color = BM_PALETTE[maps.length % BM_PALETTE.length];
+    const map = { id: `vn${Date.now()}`, kind: "visual", title, color, createdAt: new Date(), nodes: [], sheet: blankSheet(title) };
+    setMaps(ms => [...ms, map]);
+    setActiveMap({ ...map, startEditing: !withAce, openAce: !!withAce });
+    setNewTitle(""); setShowNewMap(false); setNewKind("mind");
+    setView("sheet");
+    if (onMapCreated) onMapCreated(title);
+  };
+  const mapMeta = (m) => m.kind === "visual"
+    ? `Visual Notes · ${m.sheet?.sections?.length || 0} panels`
+    : `${m.nodes.length} nodes · ${m.nodes.filter(n => n.deckIds?.length > 0).length} with flash cards`;
+  const mapChips = (m, max) => m.kind === "visual"
+    ? (m.sheet?.sections || []).slice(0, max).map(x => ({ id: x.id, label: x.title, color: x.color }))
+    : m.nodes.filter(n => n.parentId === "root").slice(0, max).map(n => ({ id: n.id, label: n.label.split("\n")[0], color: n.color }));
   const createMap = () => {
     if (!newTitle.trim()) return;
     const color = BM_PALETTE[maps.length % BM_PALETTE.length];
@@ -745,6 +766,18 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
     setMaps(ms => ms.map(m => m.id === id ? { ...m, ...changes } : m));
     setActiveMap(am => am?.id === id ? { ...am, ...changes } : am);
   };
+
+  if (view === "sheet" && activeMap?.kind === "visual") {
+    return (
+      <>
+        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+        <VisualNotes key={activeMap.id} note={activeMap} decks={userDecks}
+          onChange={(sheet, title) => updateMap(activeMap.id, title ? { sheet, title } : { sheet })}
+          onBack={() => setView("maps")}
+          onDelete={() => { setMaps(ms => ms.filter(m => m.id !== activeMap.id)); setActiveMap(null); setView("maps"); }} />
+      </>
+    );
+  }
 
   if (view === "canvas" && activeMap) {
     return (
@@ -810,7 +843,7 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
               <div key={m.id} onClick={() => { openMap(m); setSidebarOpen(false); }} style={{ display: "flex", alignItems: "center", gap: 9, padding: "9px 9px", borderRadius: 8, cursor: "pointer", marginBottom: 3, background: m.id === activeMap?.id ? "rgba(255,255,255,0.07)" : "transparent", transition: "background 0.15s" }}
                 onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.05)"} onMouseLeave={e => e.currentTarget.style.background = m.id === activeMap?.id ? "rgba(255,255,255,0.07)" : "transparent"}>
                 <div style={{ width: 9, height: 9, borderRadius: "50%", background: m.color, flexShrink: 0 }} />
-                <div><div style={{ fontSize: 12, fontWeight: 600, color: "rgba(255,255,255,0.75)" }}>{m.title}</div><div style={{ fontSize: 9, color: "rgba(255,255,255,0.22)", marginTop: 1 }}>{m.nodes.length} nodes</div></div>
+                <div><div style={{ fontSize: 12, fontWeight: 600, color: "rgba(255,255,255,0.75)" }}>{m.title}</div><div style={{ fontSize: 9, color: "rgba(255,255,255,0.22)", marginTop: 1 }}>{m.kind === "visual" ? "Visual Notes" : `${m.nodes.length} nodes`}</div></div>
               </div>
             ))}
             <button onClick={() => { setShowNewMap(true); setSidebarOpen(false); }} style={{ width: "100%", marginTop: 6, padding: "8px 0", borderRadius: 8, border: "1.5px dashed rgba(255,255,255,0.1)", background: "none", fontSize: 11, fontWeight: 600, cursor: "pointer", color: "rgba(255,255,255,0.3)", transition: "all 0.15s" }}
@@ -880,7 +913,7 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
               onMouseLeave={e => e.currentTarget.style.background = m.id === activeMap?.id ? "rgba(255,255,255,0.07)" : "transparent"}>
               <div style={{ width: 8, height: 8, borderRadius: "50%", background: m.color, flexShrink: 0 }} />
               <span style={{ fontSize: 12, fontWeight: 600, color: "rgba(255,255,255,0.7)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.title}</span>
-              <span style={{ fontSize: 10, color: "rgba(255,255,255,0.2)", marginLeft: "auto", flexShrink: 0 }}>{m.nodes?.length || 0}</span>
+              <span style={{ fontSize: 10, color: "rgba(255,255,255,0.2)", marginLeft: "auto", flexShrink: 0 }}>{m.kind === "visual" ? "VN" : (m.nodes?.length || 0)}</span>
             </div>
           ))}
           <button onClick={() => { setShowNewMap(true); setSidebarOpen(false); }} style={{ width: "100%", marginTop: 6, padding: "8px 0", borderRadius: 8, border: "1.5px dashed rgba(255,255,255,0.1)", background: "none", fontSize: 11, fontWeight: 600, cursor: "pointer", color: "rgba(255,255,255,0.3)", transition: "all 0.15s" }}
@@ -895,10 +928,11 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
       {view === "home" && (
         <div>
           <AppHero accent="#F0A8C0" accentText="Ace It" accentFirst title="Brain Map"
-            subtitle="Build beautiful mind maps and attach flash card decks directly to topics, so studying and understanding happen in the same place."
+            subtitle="Build mind maps with flash cards attached to each topic, or make Visual Notes: a one-page illustrated study sheet you design yourself or let Ace fill in."
             actions={<>
-              <HeroButton accent="#F0A8C0" onClick={() => setShowNewMap(true)}>+ Create new map</HeroButton>
-              <HeroButton accent="#F0A8C0" variant="secondary" onClick={() => setView("maps")}>Browse my maps</HeroButton>
+              <HeroButton accent="#F0A8C0" onClick={() => { setNewKind("mind"); setShowNewMap(true); }}>+ Create new map</HeroButton>
+              <HeroButton accent="#F0A8C0" variant="secondary" onClick={() => { setNewKind("visual"); setShowNewMap(true); }}>+ Visual Notes</HeroButton>
+              
             </>}
             stats={[
               { value: maps.length, label: "Brain maps" },
@@ -921,10 +955,10 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
                 <div key={m.id} className="bm-card" onClick={() => openMap(m)}
                   style={{ background: "#fff", border: "1.5px solid #ECEAE4", borderTop: `3px solid ${m.color}`, borderRadius: 14, padding: "24px 22px 20px", cursor: "pointer" }}>
                   <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 17, fontWeight: 800, color: "#1A1814", marginBottom: 6 }}>{m.title}</div>
-                  <div style={{ fontSize: 12, color: "#6F6B63", marginBottom: 18 }}>{m.nodes.length} nodes · {m.nodes.filter(n => n.deckIds?.length > 0).length} with flash cards</div>
+                  <div style={{ fontSize: 12, color: "#6F6B63", marginBottom: 18 }}>{mapMeta(m)}</div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                    {m.nodes.filter(n => n.parentId === "root").slice(0, 5).map(n => (
-                      <div key={n.id} style={{ padding: "3px 9px", borderRadius: 5, background: n.color + "20", border: `1px solid ${n.color}40`, fontSize: 10, fontWeight: 700, color: n.color }}>{n.label.split("\n")[0]}</div>
+                    {mapChips(m, 5).map(n => (
+                      <div key={n.id} style={{ padding: "3px 9px", borderRadius: 5, background: n.color + "20", border: `1px solid ${n.color}40`, fontSize: 10, fontWeight: 700, color: n.color }}>{n.label}</div>
                     ))}
                   </div>
                 </div>
@@ -949,6 +983,7 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
                   { emoji: null, title: "Flash Card Integration",desc: "Attach any flash card deck to any node. Study directly from the map with a single click." },
                   { emoji: null, title: "Node Notes",            desc: "Add context notes to any node — definitions, reminders, or references." },
                   { emoji: null, title: "Unlimited Connections",  desc: "Build deep hierarchies with unlimited child nodes off any parent branch." },
+                  { emoji: null, title: "Visual Notes",          desc: "Turn any topic, your notes or a flash card deck into a one-page illustrated study sheet. Edit every panel, then print it." },
                   { emoji: null, title: "Multiple Maps",         desc: "Create separate maps for every subject, chapter, or project and switch between them instantly." },
                 ].map(f => (
                   <div key={f.title} style={{ background: "#fff", border: "1.5px solid #ECEAE4", borderRadius: 12, padding: "20px 20px" }}>
@@ -975,10 +1010,10 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
                 style={{ background: "#fff", border: "1.5px solid #ECEAE4", borderTop: `3px solid ${m.color}`, borderRadius: 14, padding: "24px 22px 16px", cursor: "pointer" }}>
                 <div onClick={() => openMap(m)}>
                   <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 17, fontWeight: 800, color: "#1A1814", marginBottom: 6 }}>{m.title}</div>
-                  <div style={{ fontSize: 12, color: "#6F6B63", marginBottom: 14 }}>{m.nodes.length} nodes · {m.nodes.filter(n => n.deckIds?.length > 0).length} with flash cards</div>
+                  <div style={{ fontSize: 12, color: "#6F6B63", marginBottom: 14 }}>{mapMeta(m)}</div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 14 }}>
-                    {m.nodes.filter(n => n.parentId === "root").slice(0, 6).map(n => (
-                      <div key={n.id} style={{ padding: "3px 9px", borderRadius: 5, background: n.color + "20", border: `1px solid ${n.color}40`, fontSize: 10, fontWeight: 700, color: n.color }}>{n.label.split("\n")[0]}</div>
+                    {mapChips(m, 6).map(n => (
+                      <div key={n.id} style={{ padding: "3px 9px", borderRadius: 5, background: n.color + "20", border: `1px solid ${n.color}40`, fontSize: 10, fontWeight: 700, color: n.color }}>{n.label}</div>
                     ))}
                   </div>
                 </div>
@@ -1029,10 +1064,10 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
                   <div key={m.id} className="bm-card"
                     style={{ background: "#fff", border: "1.5px solid #ECEAE4", borderTop: `3px solid ${m.color}`, borderRadius: 14, padding: "24px 22px 18px" }}>
                     <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 17, fontWeight: 800, color: "#1A1814", marginBottom: 6 }}>{m.title}</div>
-                    <div style={{ fontSize: 12, color: "#6F6B63", marginBottom: 14 }}>{m.nodes.length} nodes · by {m.author || user?.name || "Anonymous"}</div>
+                    <div style={{ fontSize: 12, color: "#6F6B63", marginBottom: 14 }}>{m.kind === "visual" ? "Visual Notes" : `${m.nodes.length} nodes`} · by {m.author || user?.name || "Anonymous"}</div>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 16 }}>
-                      {m.nodes.filter(n => n.parentId === "root").slice(0, 5).map(n => (
-                        <div key={n.id} style={{ padding: "3px 9px", borderRadius: 5, background: n.color + "20", border: `1px solid ${n.color}40`, fontSize: 10, fontWeight: 700, color: n.color }}>{n.label.split("\n")[0]}</div>
+                      {mapChips(m, 5).map(n => (
+                        <div key={n.id} style={{ padding: "3px 9px", borderRadius: 5, background: n.color + "20", border: `1px solid ${n.color}40`, fontSize: 10, fontWeight: 700, color: n.color }}>{n.label}</div>
                       ))}
                     </div>
                     {/* Star rating */}
@@ -1069,16 +1104,27 @@ function BrainMapApp({ onBack, user, openAuth, onLogout, onMapCreated }) {
       {/* ── New map modal ── */}
       {showNewMap && (
         <div style={{ position: "fixed", inset: 0, zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(26,24,20,0.45)", backdropFilter: "blur(10px)" }} onClick={() => setShowNewMap(false)}>
-          <div style={{ background: "#fff", border: "1px solid #ECEAE4", borderRadius: 18, padding: "40px 38px 34px", width: 420, animation: "bm-pop 0.22s ease both" }} onClick={e => e.stopPropagation()}>
+          <div style={{ background: "#fff", border: "1px solid #ECEAE4", borderRadius: 18, padding: "34px 30px 28px", width: "min(460px, calc(100vw - 32px))", boxSizing: "border-box", animation: "bm-pop 0.22s ease both" }} onClick={e => e.stopPropagation()}>
             <div style={{ fontSize: 32, marginBottom: 16 }}>✺</div>
-            <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 900, color: "#1A1814", marginBottom: 8 }}>New Brain Map</h3>
-            <p style={{ fontSize: 13, color: "#6F6B63", marginBottom: 26 }}>Give your map a topic to start branching from.</p>
-            <input autoFocus value={newTitle} onChange={e => setNewTitle(e.target.value)} onKeyDown={e => e.key === "Enter" && createMap()} placeholder="e.g. Biology — Chapter 4" autoComplete="off"
+            <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 900, color: "#1A1814", marginBottom: 12 }}>{newKind === "visual" ? "New Visual Notes" : "New Brain Map"}</h3>
+            <div role="tablist" aria-label="Type" style={{ display: "flex", background: "#F3F1EC", borderRadius: 10, padding: 3, marginBottom: 14 }}>
+              {[["mind", "Mind map"], ["visual", "Visual Notes"]].map(([k, label]) => (
+                <button key={k} role="tab" aria-selected={newKind === k} onClick={() => setNewKind(k)}
+                  style={{ flex: 1, padding: "8px 0", borderRadius: 8, border: "none", fontSize: 13, fontWeight: 700, cursor: "pointer", background: newKind === k ? "#fff" : "transparent", color: newKind === k ? "#1A1814" : "#6F6B63", boxShadow: newKind === k ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{label}</button>
+              ))}
+            </div>
+            <p style={{ fontSize: 13, color: "#6F6B63", marginBottom: 20 }}>{newKind === "visual" ? "A one-page illustrated study sheet: panels, pictures, a step-by-step flow and a key takeaway. Build it yourself or let Ace fill it in." : "Give your map a topic to start branching from."}</p>
+            <input autoFocus value={newTitle} onChange={e => setNewTitle(e.target.value)} onKeyDown={e => e.key === "Enter" && (newKind === "visual" ? createVisual(false) : createMap())} placeholder={newKind === "visual" ? "e.g. Dopamine" : "e.g. Biology — Chapter 4"} autoComplete="off"
               style={{ width: "100%", padding: "13px 15px", border: "1.5px solid #ECEAE4", borderRadius: 9, fontSize: 15, fontWeight: 600, color: "#1A1814", fontFamily: "'DM Sans', sans-serif", outline: "none", background: "#fff", marginBottom: 20, transition: "border-color 0.18s" }}
               onFocus={e => e.target.style.borderColor = "#F0A8C0"} onBlur={e => e.target.style.borderColor = "#ECEAE4"} />
             <div style={{ display: "flex", gap: 10 }}>
               <button onClick={() => setShowNewMap(false)} style={{ flex: 1, padding: "11px 0", borderRadius: 8, border: "1px solid #ECEAE4", background: "transparent", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "#6F6B63" }}>Cancel</button>
+              {newKind === "visual" ? (<>
+                <button onClick={() => createVisual(false)} disabled={!newTitle.trim()} style={{ flex: 2, padding: "11px 0", borderRadius: 8, border: "1px solid #F0A8C0", background: "#fff", fontSize: 13, fontWeight: 700, cursor: newTitle.trim() ? "pointer" : "default", color: newTitle.trim() ? "#B8476E" : "#B5AFA3" }}>Build it myself</button>
+                <button onClick={() => createVisual(true)} disabled={!newTitle.trim()} style={{ flex: 2, padding: "11px 0", borderRadius: 8, border: "none", background: newTitle.trim() ? "#F0A8C0" : "#F3F1EC", fontSize: 13, fontWeight: 800, cursor: newTitle.trim() ? "pointer" : "default", color: "#1A1814" }}>Make with Ace</button>
+              </>) : (
               <button onClick={createMap} disabled={!newTitle.trim()} style={{ flex: 2, padding: "11px 0", borderRadius: 8, border: "none", background: newTitle.trim() ? "#F0A8C0" : "#fff", fontSize: 13, fontWeight: 700, cursor: newTitle.trim() ? "pointer" : "default", color: newTitle.trim() ? "#1A1814" : "#8C8880", transition: "all 0.18s" }}>Create Map →</button>
+              )}
             </div>
           </div>
         </div>
