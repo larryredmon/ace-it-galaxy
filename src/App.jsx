@@ -167,6 +167,8 @@ const PLANETS = [
 
 
 // Planet colors and icons, shared by the galaxy and the phone grid.
+// Rounded-square path (app-icon shape), with a fallback for browsers without ctx.roundRect.
+const aigRoundRect=(c,x,y,w,h,r)=>{if(c.roundRect){c.roundRect(x,y,w,h,r);return;}c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();};
 const mixHex=(h,t,k)=>{const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),b=[1,3,5].map(i=>parseInt(t.slice(i,i+2),16));return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('');};
 // Planet icons: bold, filled, two-tone. "M" = main shape (white), "A" = accent (a deep shade of the planet color).
 const ICON_PATHS={
@@ -182,12 +184,12 @@ const ICON_PATHS={
   coursehub:"<path d=\"M12 4L1.6 9.1 12 14.2l10.4-5.1z\" fill=\"M\"/><path d=\"M6 11.6v3.9c0 1.8 2.7 3.2 6 3.2s6-1.4 6-3.2v-3.9l-6 2.95z\" fill=\"M\" opacity=\".8\"/><path d=\"M20.6 9.8v5.1\" stroke=\"M\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"20.6\" cy=\"15.9\" r=\"1.4\" fill=\"A\"/>",
 };
 const planetIconSvg = (p, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,0.28))">${(ICON_PATHS[p.appId] || "").replace(/"M"/g, '"#ffffff"').replace(/"A"/g, `"${mixHex(p.glow || p.color, "#000000", 0.15)}"`)}</svg>`;
-// A glossy planet circle with its icon, for places outside the galaxy canvas (phone grid, app popup).
+// An app-icon tile with its icon, for places outside the galaxy canvas (phone grid, app popup).
 function PlanetBadge({ app, size = 44 }) {
   return (
-    <div aria-hidden="true" style={{ width:size, height:size, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0,
-      background:`radial-gradient(circle at 32% 28%, ${mixHex(app.color, "#ffffff", 0.55)} 0%, ${app.color} 42%, ${app.glow || app.color} 100%)`,
-      boxShadow:`0 0 0 3px ${app.color}14, 0 0 8px ${(app.glow || app.color)}2E` }}
+    <div aria-hidden="true" style={{ width:size, height:size, borderRadius:"26%", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0,
+      background:`linear-gradient(180deg, ${mixHex(app.color, "#ffffff", 0.12)} 0%, ${mixHex(app.glow || app.color, "#000000", 0.08)} 100%)`,
+      boxShadow:"0 2px 6px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(255,255,255,0.16)" }}
       dangerouslySetInnerHTML={{ __html: planetIconSvg(app, Math.round(size * 0.57)) }} />
   );
 }
@@ -1885,11 +1887,11 @@ function GalaxyHomepage({ user, openAuth, launchApp, setSidebarOpen, syncStatus 
     if(!canvas||!labelWrap)return;
     const ctx=canvas.getContext('2d'),state=stateRef.current,labelEls={},iconEls={};
     const iconWrap=iconsRef.current;
-    state.planets.forEach(p=>{p.hi=mixHex(p.color,'#ffffff',0.55);}); // light spot for the glossy planet shading
+    state.planets.forEach(p=>{p.top=mixHex(p.color,'#ffffff',0.12);p.bottom=mixHex(p.glow||p.color,'#000000',0.08);}); // flat app-icon gradient, light at the top
     state.planets.forEach(p=>{
       // Label
       const lbl=document.createElement('div');
-      lbl.style.cssText='position:absolute;top:0;left:0;white-space:nowrap;font-family:sans-serif;font-weight:600;font-size:13px;color:rgba(247,246,242,0.92);will-change:transform;pointer-events:none;text-align:center;transition:color 0.2s';
+      lbl.style.cssText='position:absolute;top:0;left:0;white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-weight:500;font-size:12.5px;letter-spacing:0.1px;color:rgba(247,246,242,0.86);will-change:transform;pointer-events:none;text-align:center;transition:color 0.2s';
       lbl.textContent=p.name;labelWrap.appendChild(lbl);labelEls[p.appId]=lbl;
       // Icon
       if(iconWrap&&ICON_PATHS[p.appId]){
@@ -1920,7 +1922,7 @@ function GalaxyHomepage({ user, openAuth, launchApp, setSidebarOpen, syncStatus 
       let cx=x-total/2;const sy=y+fs*0.62;[...sub].forEach((c,i)=>{ctx.fillText(c,cx,sy);cx+=widths[i]+sp;});
       ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';}
 
-    function drawPlanet(p){const pos=getPos(p),isH=state.hov===p,r=pos.r*(isH?1.12:1),hasSearch=state.searchQ.length>0,matches=hasSearch&&p.name.toLowerCase().includes(state.searchQ),bodyAlpha=hasSearch?(matches?1:0.2):1,T=state.T;if(matches&&hasSearch){const pulse=0.55+0.45*Math.sin(T*3);ctx.globalAlpha=pulse*0.65;ctx.beginPath();ctx.arc(pos.x,pos.y,r+18,0,Math.PI*2);ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;}if(isH){ctx.beginPath();ctx.arc(pos.x,pos.y,r+16,0,Math.PI*2);ctx.strokeStyle=p.color+'40';ctx.lineWidth=1.2;ctx.stroke();for(let i=0;i<6;i++){const ang=i*Math.PI/3+T*0.6;ctx.beginPath();ctx.moveTo(pos.x+Math.cos(ang)*(r+10),pos.y+Math.sin(ang)*(r+10));ctx.lineTo(pos.x+Math.cos(ang)*(r+16),pos.y+Math.sin(ang)*(r+16));ctx.strokeStyle=p.color+'90';ctx.lineWidth=1.5;ctx.stroke();}}ctx.globalAlpha=bodyAlpha;ctx.beginPath();ctx.arc(pos.x,pos.y,r+5,0,Math.PI*2);ctx.fillStyle=p.color+'0D';ctx.fill();ctx.save();ctx.shadowColor=(p.glow||p.color)+'2E';ctx.shadowBlur=r*0.35;const gb=ctx.createRadialGradient(pos.x-r*0.36,pos.y-r*0.44,r*0.05,pos.x,pos.y,r);gb.addColorStop(0,p.hi);gb.addColorStop(0.28,p.color);gb.addColorStop(1,p.glow||p.color);ctx.beginPath();ctx.arc(pos.x,pos.y,r,0,Math.PI*2);ctx.fillStyle=gb;ctx.fill();ctx.restore();
+    function drawPlanet(p){const pos=getPos(p),isH=state.hov===p,r=pos.r*(isH?1.12:1),hasSearch=state.searchQ.length>0,matches=hasSearch&&p.name.toLowerCase().includes(state.searchQ),bodyAlpha=hasSearch?(matches?1:0.2):1,T=state.T;if(matches&&hasSearch){const pulse=0.55+0.45*Math.sin(T*3);ctx.globalAlpha=pulse*0.65;ctx.beginPath();ctx.arc(pos.x,pos.y,r+18,0,Math.PI*2);ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;}if(isH){const hs=r*1.9+12;ctx.beginPath();aigRoundRect(ctx,pos.x-hs/2,pos.y-hs/2,hs,hs,hs*0.27);ctx.strokeStyle=p.color+'66';ctx.lineWidth=1.5;ctx.stroke();}ctx.globalAlpha=bodyAlpha;const sd=r*1.9,x0=pos.x-sd/2,y0=pos.y-sd/2,rad=sd*0.26;ctx.save();ctx.shadowColor='rgba(0,0,0,0.45)';ctx.shadowBlur=sd*0.18;ctx.shadowOffsetY=sd*0.06;const gb=ctx.createLinearGradient(0,y0,0,y0+sd);gb.addColorStop(0,p.top);gb.addColorStop(1,p.bottom);ctx.beginPath();aigRoundRect(ctx,x0,y0,sd,sd,rad);ctx.fillStyle=gb;ctx.fill();ctx.restore();ctx.beginPath();aigRoundRect(ctx,x0+0.5,y0+0.5,sd-1,sd-1,rad);ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=1;ctx.stroke();
 ctx.globalAlpha=1;}
     function frame(ts){const dt=state.last?Math.min((ts-state.last)/16.67,2):1;state.last=ts;state.T+=0.016*dt;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#04020C';ctx.fillRect(0,0,canvas.width,canvas.height);const g=ctx.createRadialGradient(CX()*0.5,CY(),0,CX()*0.5,CY(),canvas.width*0.6);g.addColorStop(0,'rgba(65,25,140,0.09)');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.save();ctx.translate(CX(),CY());ctx.beginPath();ctx.ellipse(0,0,RX(),RY(),0,0,Math.PI*2);ctx.strokeStyle='rgba(180,160,255,0.07)';ctx.lineWidth=1;ctx.setLineDash([3,10]);ctx.stroke();ctx.setLineDash([]);ctx.restore();state.planets.forEach(p=>{if(p!==state.hov)p.angle+=SPD*state.speedMult*dt;});const sorted=[...state.planets].sort((a,b)=>getPos(a).depth-getPos(b).depth);sorted.filter(p=>p!==state.hov&&getPos(p).sinA<=0).forEach(drawPlanet);drawCenter();sorted.filter(p=>p!==state.hov&&getPos(p).sinA>0).forEach(drawPlanet);if(state.hov)drawPlanet(state.hov);state.planets.forEach(p=>{
       const el=labelEls[p.appId];if(!el)return;
