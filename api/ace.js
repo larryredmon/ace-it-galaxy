@@ -39,7 +39,7 @@ Rules:
 Respond with ONLY JSON: {"notes":["...","..."]}`;
 
 const MODE_NOTE = {
-  mini: "You're in the small floating chat window. Keep every reply to 2-4 sentences. The student can open the full assistant for longer help.",
+  mini: "You're in the small floating chat window. Keep every reply to 2-4 sentences. For longer help, suggest the right Ace It Galaxy tool (Flash Cards, Notes, Brain Map or Study Buddy).",
   full: "You're in the full Personal Assistant app. Use short paragraphs and lists when they help.",
 };
 

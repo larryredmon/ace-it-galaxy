@@ -239,4 +239,5 @@ export const SEO_CONTENT = {
   },
 };
 
-export const SEO_APP_ORDER = ["flashcards","notes","brainmap","simplifier","tracker","assistant","studybuddy","coursehub","journal"];
+// Course Hub, Journal and Personal Assistant are hidden for now; their pages redirect home (vercel.json).
+export const SEO_APP_ORDER = ["flashcards","notes","brainmap","simplifier","tracker","studybuddy"];

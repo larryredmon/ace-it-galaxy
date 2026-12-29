@@ -152,7 +152,9 @@ function aceMemoryContext() {
 }
 
 // Refined, curated palette — desaturated sophistication with precise accents
-const PLANETS = [
+// Apps hidden for now (code and students' saved data are kept). Remove an id here to bring it back.
+const HIDDEN_APPS = ["coursehub", "journal", "assistant"];
+const ALL_PLANETS = [
   { id: 1,  appId: "flashcards",   name: "Flash Cards",       symbol: "✦", color: "#C8B8FF", glow: "#9B7FFF", size: 48, orbitRadius: 110, speed: 45, desc: "Build decks, flip cards, master anything." },
   { id: 2,  appId: "notes",        name: "Notes",             symbol: "⬡", color: "#F0D080", glow: "#D4A830", size: 42, orbitRadius: 152, speed: 52, desc: "Write, record and organize notes. Upload any material and AI turns it into clean study notes." },
   { id: 16, appId: "tracker",      name: "Calendar",           symbol: "◷", color: "#6ED9B8", glow: "#2BAE7E", size: 36, orbitRadius: 290, speed: 38, desc: "Your planner, calendar and to-do list in one place." },
@@ -164,6 +166,7 @@ const PLANETS = [
   { id: 15, appId: "journal",      name: "Journal",           symbol: null, color: "#E8C4F0", glow: "#B060D0", size: 43, orbitRadius: 660, speed: 46, desc: "Write freely. Reflect deeply." },
   { id: 17, appId: "coursehub",    name: "Course Hub",        symbol: "◎", color: "#6ED9B8", glow: "#2BAE7E", size: 46, orbitRadius: 740, speed: 34, desc: "Upload your coursework once. Get flash cards, brain maps, and study plans automatically." },
 ];
+const PLANETS = ALL_PLANETS.filter(p => !HIDDEN_APPS.includes(p.appId));
 
 
 // Planet colors and icons, shared by the galaxy and the phone grid.
@@ -583,9 +586,9 @@ function Sidebar({ isOpen, onClose, planets, onSelect, activePlanet, user, openA
         {/* Apps list */}
         <div style={{ flex: 1, overflowY: "auto", padding: "14px 10px 8px" }}>
           {[
-            { label: "Study Tools", ids: ["flashcards","notes","tracker","brainmap","simplifier","coursehub"] },
-            { label: "AI & Social", ids: ["assistant","studybuddy"] },
-            { label: "Personal",    ids: ["journal","settings"] },
+            { label: "Study Tools", ids: ["flashcards","notes","tracker","brainmap","simplifier","coursehub"].filter(id => !HIDDEN_APPS.includes(id)) },
+            { label: "AI & Social", ids: ["assistant","studybuddy"].filter(id => !HIDDEN_APPS.includes(id)) },
+            { label: "Personal",    ids: ["journal","settings"].filter(id => !HIDDEN_APPS.includes(id)) },
           ].map(cat => {
             const catPlanets = cat.ids.map(id => planets.find(p => p.appId === id)).filter(Boolean);
             if (!catPlanets.length) return null;
@@ -800,7 +803,7 @@ function FloatingAssistant({ avatar, visible, user, onOpen, aiContext }) {
               <div style={{ fontSize:13, fontWeight:800, color:"#fff", fontFamily:"'Playfair Display', serif" }}>Ace</div>
               <div style={{ fontSize:10, color:`${PA_COLOR}cc`, fontWeight:600 }}>● Online</div>
             </div>
-            <button onClick={() => onOpen()} style={{ background:"rgba(255,255,255,0.1)", border:"none", borderRadius:7, padding:"5px 10px", fontSize:11, color:"rgba(255,255,255,0.7)", cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>Open Full ↗</button>
+            {onOpen && <button onClick={() => onOpen()} style={{ background:"rgba(255,255,255,0.1)", border:"none", borderRadius:7, padding:"5px 10px", fontSize:11, color:"rgba(255,255,255,0.7)", cursor:"pointer", fontFamily:"'DM Sans',sans-serif" }}>Open Full ↗</button>}
             <button aria-label="Close" onClick={() => setExpanded(false)} style={{ background:"none", border:"none", fontSize:16, color:"rgba(255,255,255,0.4)", cursor:"pointer", lineHeight:1 }}>✕</button>
           </div>
 
@@ -1556,6 +1559,7 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
     { appId:"journal",     name:"Journal",            color:"#E8C4F0", desc:"Reflect on what you've learned, track your progress, and build the habit of thinking deeply about your studies." },
     { appId:"settings",    name:"Settings",           color:"#B8C8E8", desc:"Customize your experience, manage your account, and personalize Ace It Galaxy to fit how you learn best." },
   ];
+  const SHOWN_APPS = APPS.filter(a => !HIDDEN_APPS.includes(a.appId));
 
   const ICON_PATHS = {
     flashcards: <><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M7 9h10M7 13h6"/></>,
@@ -1743,7 +1747,7 @@ function LandingPage({ onEnter, openAuth, onLegal }) {
             <p style={{ fontSize:16, fontWeight:300, color:"rgba(247,246,242,0.6)", maxWidth:480, margin:"0 auto", lineHeight:1.75 }}>Every app works on its own. Every app works better together.</p>
           </div>
           <div className="lp-apps-grid" style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(300px, 1fr))", gap:14 }}>
-            {APPS.filter(app => app.appId !== "settings").map(app => (
+            {SHOWN_APPS.filter(app => app.appId !== "settings").map(app => (
               <div key={app.appId} className="lp-app-card" style={{ background:"rgba(255,255,255,0.03)", border:`1px solid ${app.color}22`, borderLeft:`3px solid ${app.color}`, borderRadius:14, padding:"22px 24px" }}>
                 <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:12 }}>
                   <div style={{ width:36, height:36, borderRadius:9, background:`${app.color}18`, border:`1px solid ${app.color}30`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
@@ -1979,7 +1983,7 @@ function AceItGalaxyInner() {
   const [activePlanet, setActivePlanet] = useState(null);
   const [currentApp, setCurrentApp] = useState(() => {
   const path = window.location.pathname.replace("/", "").trim();
-  const validApps = ["flashcards","simplifier","brainmap","assistant","journal","notes","tracker","coursehub","studybuddy","settings"];
+  const validApps = ["flashcards","simplifier","brainmap","assistant","journal","notes","tracker","coursehub","studybuddy","settings"].filter(id => !HIDDEN_APPS.includes(id));
   return validApps.includes(path) ? path : null;
 });
   const [syncStatus, setSyncStatus]   = useState("idle"); // idle | saving | saved | error
@@ -2523,7 +2527,7 @@ Help them see connections ACROSS their apps. For example:
   };
 
   const aiContext = (() => { try { return buildAIContext(); } catch { return ""; } })();
-  const floating = (show) => show && <FloatingAssistant avatar={avatar} visible={showFloating} user={user} onOpen={() => launchApp("assistant")} aiContext={aiContext} />;
+  const floating = (show) => show && <FloatingAssistant avatar={avatar} visible={showFloating} user={user} onOpen={HIDDEN_APPS.includes("assistant") ? null : () => launchApp("assistant")} aiContext={aiContext} />;
   const screen = (() => {
 
   if (currentApp === 'flashcards') return <>{<FlashCardsApp user={user} openAuth={openAuth} onLogout={handleLogout} onBack={goHome} onDeckCreated={trackDeckCreated} launchApp={launchApp} />}{floating(true)}</>;
@@ -2542,7 +2546,7 @@ Help them see connections ACROSS their apps. For example:
       <GalaxyHomepage user={user} openAuth={openAuth} launchApp={launchApp} setSidebarOpen={setSidebarOpen} syncStatus={syncStatus} />
       {showAuth && <AuthModal onClose={()=>setShowAuth(false)} onAuth={handleAuth} initialMode={authMode} />}
       <Sidebar isOpen={sidebarOpen} onClose={()=>setSidebarOpen(false)} planets={PLANETS} onSelect={(p)=>{launchApp(p.appId);setSidebarOpen(false);}} activePlanet={activePlanet} user={user} openAuth={openAuth} onLogout={handleLogout} recentApps={recentApps} onLaunch={(appId)=>{launchApp(appId);setSidebarOpen(false);}} />
-      {showFloating && <FloatingAssistant avatar={avatar} visible={showFloating} user={user} onOpen={()=>launchApp("assistant")} aiContext={aiContext} />}</>
+      {showFloating && <FloatingAssistant avatar={avatar} visible={showFloating} user={user} onOpen={HIDDEN_APPS.includes("assistant") ? null : ()=>launchApp("assistant")} aiContext={aiContext} />}</>
   );
   })();
   return (
