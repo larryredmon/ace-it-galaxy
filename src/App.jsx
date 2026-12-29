@@ -187,7 +187,7 @@ function PlanetBadge({ app, size = 44 }) {
   return (
     <div aria-hidden="true" style={{ width:size, height:size, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0,
       background:`radial-gradient(circle at 32% 28%, ${mixHex(app.color, "#ffffff", 0.55)} 0%, ${app.color} 42%, ${app.glow || app.color} 100%)`,
-      boxShadow:`0 0 0 4px ${app.color}22, 0 0 18px ${(app.glow || app.color)}55` }}
+      boxShadow:`0 0 0 3px ${app.color}14, 0 0 8px ${(app.glow || app.color)}2E` }}
       dangerouslySetInnerHTML={{ __html: planetIconSvg(app, Math.round(size * 0.57)) }} />
   );
 }
@@ -1907,20 +1907,20 @@ function GalaxyHomepage({ user, openAuth, launchApp, setSidebarOpen, syncStatus 
     // Center title: clean wordmark with a soft warm glow behind it (no rings, star or brackets).
     try{if(!document.querySelector('link[data-aig-montserrat]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap';l.dataset.aigMontserrat='1';document.head.appendChild(l);l.onload=()=>{document.fonts?.load("900 62px Montserrat");document.fonts?.load("700 14px Montserrat");};}else{document.fonts?.load("900 62px Montserrat");document.fonts?.load("700 14px Montserrat");}}catch{ /* fonts are optional */ }
     function drawCenter(){const x=CX(),y=CY(),T=state.T;const s=Math.max(0.62,Math.min(1.1,(CX()*2)/1100));
-      const gr=ctx.createRadialGradient(x,y,0,x,y,190*s);const a=0.11+0.015*Math.sin(T*0.6);
+      const gr=ctx.createRadialGradient(x,y,0,x,y,190*s);const a=0.035;
       gr.addColorStop(0,`rgba(245,200,66,${a})`);gr.addColorStop(0.45,`rgba(245,200,66,${a*0.35})`);gr.addColorStop(1,'rgba(245,200,66,0)');
       ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,190*s,0,Math.PI*2);ctx.fill();
       ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
       const fs=62*s;ctx.font=`900 ${fs}px Montserrat, 'Arial Black', sans-serif`;
-      const g=ctx.createLinearGradient(0,y-fs*0.55,0,y+fs*0.45);g.addColorStop(0,'#FFE7A3');g.addColorStop(0.55,'#F5C842');g.addColorStop(1,'#E2A92F');
-      ctx.shadowColor='rgba(245,200,66,0.45)';ctx.shadowBlur=28*s;ctx.fillStyle=g;ctx.fillText('ACE IT',x,y-6*s);
+      const g=ctx.createLinearGradient(0,y-fs*0.55,0,y+fs*0.45);g.addColorStop(0,'#F0D48C');g.addColorStop(0.55,'#E3B84E');g.addColorStop(1,'#C99535');
+      ctx.shadowColor='rgba(245,200,66,0.12)';ctx.shadowBlur=8*s;ctx.fillStyle=g;ctx.fillText('ACE IT',x,y-6*s);
       ctx.shadowBlur=0;ctx.shadowColor='transparent';
-      const sub='GALAXY',sf=14*s,sp=sf*0.62;ctx.font=`700 ${sf}px Montserrat, sans-serif`;ctx.fillStyle='rgba(245,245,247,0.82)';ctx.textAlign='left';
+      const sub='GALAXY',sf=14*s,sp=sf*0.62;ctx.font=`700 ${sf}px Montserrat, sans-serif`;ctx.fillStyle='rgba(245,245,247,0.62)';ctx.textAlign='left';
       const widths=[...sub].map(c=>ctx.measureText(c).width);const total=widths.reduce((p,w)=>p+w,0)+sp*(sub.length-1);
       let cx=x-total/2;const sy=y+fs*0.62;[...sub].forEach((c,i)=>{ctx.fillText(c,cx,sy);cx+=widths[i]+sp;});
       ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';}
 
-    function drawPlanet(p){const pos=getPos(p),isH=state.hov===p,r=pos.r*(isH?1.12:1),hasSearch=state.searchQ.length>0,matches=hasSearch&&p.name.toLowerCase().includes(state.searchQ),bodyAlpha=hasSearch?(matches?1:0.2):1,T=state.T;if(matches&&hasSearch){const pulse=0.55+0.45*Math.sin(T*3);ctx.globalAlpha=pulse*0.65;ctx.beginPath();ctx.arc(pos.x,pos.y,r+18,0,Math.PI*2);ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;}if(isH){ctx.beginPath();ctx.arc(pos.x,pos.y,r+16,0,Math.PI*2);ctx.strokeStyle=p.color+'40';ctx.lineWidth=1.2;ctx.stroke();for(let i=0;i<6;i++){const ang=i*Math.PI/3+T*0.6;ctx.beginPath();ctx.moveTo(pos.x+Math.cos(ang)*(r+10),pos.y+Math.sin(ang)*(r+10));ctx.lineTo(pos.x+Math.cos(ang)*(r+16),pos.y+Math.sin(ang)*(r+16));ctx.strokeStyle=p.color+'90';ctx.lineWidth=1.5;ctx.stroke();}}ctx.globalAlpha=bodyAlpha;ctx.beginPath();ctx.arc(pos.x,pos.y,r+5,0,Math.PI*2);ctx.fillStyle=p.color+'18';ctx.fill();ctx.save();ctx.shadowColor=(p.glow||p.color)+'66';ctx.shadowBlur=r*0.9;const gb=ctx.createRadialGradient(pos.x-r*0.36,pos.y-r*0.44,r*0.05,pos.x,pos.y,r);gb.addColorStop(0,p.hi);gb.addColorStop(0.42,p.color);gb.addColorStop(1,p.glow||p.color);ctx.beginPath();ctx.arc(pos.x,pos.y,r,0,Math.PI*2);ctx.fillStyle=gb;ctx.fill();ctx.restore();
+    function drawPlanet(p){const pos=getPos(p),isH=state.hov===p,r=pos.r*(isH?1.12:1),hasSearch=state.searchQ.length>0,matches=hasSearch&&p.name.toLowerCase().includes(state.searchQ),bodyAlpha=hasSearch?(matches?1:0.2):1,T=state.T;if(matches&&hasSearch){const pulse=0.55+0.45*Math.sin(T*3);ctx.globalAlpha=pulse*0.65;ctx.beginPath();ctx.arc(pos.x,pos.y,r+18,0,Math.PI*2);ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;}if(isH){ctx.beginPath();ctx.arc(pos.x,pos.y,r+16,0,Math.PI*2);ctx.strokeStyle=p.color+'40';ctx.lineWidth=1.2;ctx.stroke();for(let i=0;i<6;i++){const ang=i*Math.PI/3+T*0.6;ctx.beginPath();ctx.moveTo(pos.x+Math.cos(ang)*(r+10),pos.y+Math.sin(ang)*(r+10));ctx.lineTo(pos.x+Math.cos(ang)*(r+16),pos.y+Math.sin(ang)*(r+16));ctx.strokeStyle=p.color+'90';ctx.lineWidth=1.5;ctx.stroke();}}ctx.globalAlpha=bodyAlpha;ctx.beginPath();ctx.arc(pos.x,pos.y,r+5,0,Math.PI*2);ctx.fillStyle=p.color+'0D';ctx.fill();ctx.save();ctx.shadowColor=(p.glow||p.color)+'2E';ctx.shadowBlur=r*0.35;const gb=ctx.createRadialGradient(pos.x-r*0.36,pos.y-r*0.44,r*0.05,pos.x,pos.y,r);gb.addColorStop(0,p.hi);gb.addColorStop(0.28,p.color);gb.addColorStop(1,p.glow||p.color);ctx.beginPath();ctx.arc(pos.x,pos.y,r,0,Math.PI*2);ctx.fillStyle=gb;ctx.fill();ctx.restore();
 ctx.globalAlpha=1;}
     function frame(ts){const dt=state.last?Math.min((ts-state.last)/16.67,2):1;state.last=ts;state.T+=0.016*dt;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#04020C';ctx.fillRect(0,0,canvas.width,canvas.height);const g=ctx.createRadialGradient(CX()*0.5,CY(),0,CX()*0.5,CY(),canvas.width*0.6);g.addColorStop(0,'rgba(65,25,140,0.09)');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.save();ctx.translate(CX(),CY());ctx.beginPath();ctx.ellipse(0,0,RX(),RY(),0,0,Math.PI*2);ctx.strokeStyle='rgba(180,160,255,0.07)';ctx.lineWidth=1;ctx.setLineDash([3,10]);ctx.stroke();ctx.setLineDash([]);ctx.restore();state.planets.forEach(p=>{if(p!==state.hov)p.angle+=SPD*state.speedMult*dt;});const sorted=[...state.planets].sort((a,b)=>getPos(a).depth-getPos(b).depth);sorted.filter(p=>p!==state.hov&&getPos(p).sinA<=0).forEach(drawPlanet);drawCenter();sorted.filter(p=>p!==state.hov&&getPos(p).sinA>0).forEach(drawPlanet);if(state.hov)drawPlanet(state.hov);state.planets.forEach(p=>{
       const el=labelEls[p.appId];if(!el)return;
