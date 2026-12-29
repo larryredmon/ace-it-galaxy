@@ -1,5 +1,22 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/assistant",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/coursehub",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/journal",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/sitemap.xml",

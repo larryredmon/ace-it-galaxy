@@ -6,8 +6,8 @@ import { SITE, deckPath, slugify, MIN_CARDS_TO_INDEX } from "./_lib/publicDecks.
 // Each page: [path, changefreq, priority, lastmod]. Update lastmod when a page's content changes.
 const PAGES = [
   ["/", "weekly", "1.0", "2026-12-21"], ["/flashcards", "monthly", "0.9", "2026-12-22"], ["/notes", "monthly", "0.7", "2026-11-19"], ["/decks", "daily", "0.8", null],
-  ["/brainmap", "monthly", "0.9", "2026-12-22"], ["/simplifier", "monthly", "0.7", "2026-11-19"], ["/tracker", "monthly", "0.7", "2026-12-22"], ["/assistant", "monthly", "0.7", "2026-11-19"],
-  ["/studybuddy", "monthly", "0.9", "2026-12-22"], ["/coursehub", "monthly", "0.7", "2026-11-19"], ["/journal", "monthly", "0.6", "2026-11-19"],
+  ["/brainmap", "monthly", "0.9", "2026-12-22"], ["/simplifier", "monthly", "0.7", "2026-11-19"], ["/tracker", "monthly", "0.7", "2026-12-22"],
+  ["/studybuddy", "monthly", "0.9", "2026-12-22"],
   ["/privacy", "yearly", "0.3", "2026-12-21"], ["/terms", "yearly", "0.3", "2026-11-19"],
 ];
 
