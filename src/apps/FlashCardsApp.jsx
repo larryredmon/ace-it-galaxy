@@ -3125,7 +3125,7 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
         <div className="fc-fade-in" style={{ background: "#fff", border: "1px solid #ECEAE4", borderTop: `3px solid ${deck.color}`, borderRadius: 14, padding: "40px 36px", textAlign: "center", marginBottom: 24, cursor: "pointer", boxShadow: "0 4px 24px rgba(0,0,0,0.06)" }}
           onClick={() => setFlipped(f => !f)}>
           <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: flipped ? deck.color : "#A8A59E", marginBottom: 18, transition: "color 0.3s" }}>{flipped ? "Definition" : "Term · tap to flip"}</div>
-          <div style={{ fontFamily: flipped ? "'DM Sans', sans-serif" : "'Playfair Display', serif", fontSize: flipped ? 16 : 22, fontWeight: flipped ? 400 : 800, color: "#1A1814", lineHeight: 1.5, transition: "all 0.3s" }}>
+          <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: flipped ? 16 : 22, fontWeight: flipped ? 400 : 700, color: "#1A1814", lineHeight: 1.5, transition: "all 0.3s" }}>
             {flipped ? previewCard.definition : previewCard.term}
           </div>
         </div>
@@ -3741,7 +3741,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
             <div>
               <div style={{ background:"#fff", border:`2px solid ${deck.color}30`, borderTop:`4px solid ${deck.color}`, borderRadius:16, padding:"40px 36px", textAlign:"center", marginBottom:20 }}>
                 <div style={{ fontSize:10, fontWeight:700, letterSpacing:2, color:"#7A766E", textTransform:"uppercase", marginBottom:20 }}>True or False?</div>
-                <div style={{ fontFamily:"'Playfair Display',serif", fontSize:20, fontWeight:800, color:"#1A1814", lineHeight:1.5 }}>{tfStatements[index]?.text}</div>
+                <div style={{ fontFamily:"'DM Sans',sans-serif", fontSize:20, fontWeight:700, color:"#1A1814", lineHeight:1.5 }}>{tfStatements[index]?.text}</div>
               </div>
               {tfAnswer===null ? (
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
@@ -3773,7 +3773,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
         <div>
           <div style={{ background:"#fff", border:`2px solid ${deck.color}30`, borderTop:`4px solid ${deck.color}`, borderRadius:16, padding:"40px 36px", textAlign:"center", marginBottom:20 }}>
             <div style={{ fontSize:10, fontWeight:700, letterSpacing:2, color:"#7A766E", textTransform:"uppercase", marginBottom:20 }}>Define this term</div>
-            <div style={{ fontFamily:"'Playfair Display',serif", fontSize:26, fontWeight:900, color:"#1A1814", lineHeight:1.4 }}>{card.term}</div>
+            <div style={{ fontFamily:"'DM Sans',sans-serif", fontSize:26, fontWeight:700, color:"#1A1814", lineHeight:1.4 }}>{card.term}</div>
             {card.image&&<img src={card.image} alt="" style={{ maxHeight:120,maxWidth:"100%",marginTop:16,borderRadius:8,objectFit:"contain" }} />}
           </div>
           {!writtenResult ? (
@@ -3827,7 +3827,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
               <div className={`fc-flip-card${flipped?" is-flipped":""}`}>
                 <div className="fc-flip-face fc-flip-front">
                   <div style={{ fontSize:10,fontWeight:700,letterSpacing:2,textTransform:"uppercase",color:"#7A766E",marginBottom:20 }}>Term · click to flip</div>
-                  <div style={{ fontFamily:"'Playfair Display',serif",fontSize:mode==="focus"?32:26,fontWeight:900,color:"#1A1814",lineHeight:1.4,maxWidth:480 }}>{card.term}</div>
+                  <div style={{ fontFamily:"'DM Sans',sans-serif",fontSize:mode==="focus"?32:26,fontWeight:700,letterSpacing:-0.3,color:"#1A1814",lineHeight:1.4,maxWidth:480 }}>{card.term}</div>
                   {card.image&&<img src={card.image} alt="" style={{ maxHeight:100,maxWidth:"80%",marginTop:16,borderRadius:8,objectFit:"contain" }} />}
                   {card.hint && !flipped && (
                     <div style={{ marginTop:18 }}>
