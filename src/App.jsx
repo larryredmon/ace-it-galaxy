@@ -22,6 +22,8 @@ const PrivacyPolicyPage = lazy(() => import("./apps/LegalPages.jsx").then(m => (
 const TermsOfServicePage = lazy(() => import("./apps/LegalPages.jsx").then(m => ({ default: m.TermsOfServicePage })));
 
 const StudyBuddyApp = lazy(() => import("./apps/StudyBuddyApp.jsx"));
+const PlusModal = lazy(() => import("./PlusModal.jsx"));
+import { usePlusStatus, getPlusStatus } from "./plus";
 
 // ── Error reporting: crashes are sent to /api/log-error and show up in Vercel's logs ──
 const reportedErrors = new Set();
@@ -127,11 +129,12 @@ function FeedbackNudge({ onRate, onClose }) {
   );
 }
 
-function AiNotice({ message, onClose }) {
+function AiNotice({ message, onClose, action }) {
   return (
     <div role="status" style={{ position:"fixed", left:"50%", bottom:24, transform:"translateX(-50%)", zIndex:100001, maxWidth:"min(440px, calc(100vw - 32px))", display:"flex", alignItems:"center", gap:12, padding:"12px 14px", borderRadius:14, background:"#0F1B33", color:"#F7F6F2", boxShadow:"0 12px 40px rgba(0,0,0,0.35)", border:"1px solid rgba(245,200,66,0.35)", fontFamily:"'DM Sans',sans-serif", fontSize:13, lineHeight:1.5 }}>
       <img src="/mascots/ace-head.webp" alt="" width={32} height={32} style={{ width:32, height:32, borderRadius:"50%", background:"#fff", flexShrink:0 }} />
       <div style={{ flex:1 }}>{message}</div>
+      {action && <button onClick={() => { action.onClick(); onClose(); }} style={{ background:"#F5C842", color:"#1A1814", border:"none", borderRadius:8, padding:"7px 11px", fontSize:12.5, fontWeight:800, cursor:"pointer", whiteSpace:"nowrap", fontFamily:"inherit" }}>{action.label}</button>}
       <button onClick={onClose} aria-label="Dismiss" style={{ background:"none", border:"none", color:"rgba(255,255,255,0.5)", fontSize:16, cursor:"pointer", lineHeight:1 }}>✕</button>
     </div>
   );
@@ -571,7 +574,7 @@ function Sidebar({ isOpen, onClose, planets, onSelect, activePlanet, user, openA
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ fontSize: 14, fontWeight: 600, color: "rgba(255,255,255,0.95)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{user.name}</div>
                 <div style={{ fontSize: 12, color: "rgba(235,235,245,0.5)", marginTop: 2 }}>
-                  {aiUsage ? `AI uses today: ${aiUsage.used} of ${aiUsage.limit}` : "Signed in"}
+                  {aiUsage ? `${aiUsage.period === "month" ? "Plus · AI uses this month" : "AI uses today"}: ${aiUsage.used} of ${aiUsage.limit}` : "Signed in"}
                 </div>
               </div>
             </div>
@@ -2024,6 +2027,9 @@ function AceItGalaxyInner() {
   const [showAuth, setShowAuth] = useState(false);
   const [authMode, setAuthMode] = useState("login");
   const [aiNotice, setAiNotice] = useState(null);
+  const [noticeAction, setNoticeAction] = useState(null); // optional button on the notice, e.g. "See Plus"
+  const [showPlus, setShowPlus] = useState(false);
+  const plusStatus = usePlusStatus(user);
   const [feedbackSource, setFeedbackSource] = useState(null);   // open when set
   const [showNudge, setShowNudge] = useState(false);
   useEffect(() => {
@@ -2053,12 +2059,34 @@ function AceItGalaxyInner() {
     const onBlocked = (e) => {
       const { reason, message } = e.detail || {};
       if (reason === "login") { setAuthMode("signup"); setShowAuth(true); }
+      // Free students who hit the daily limit get a "See Plus" button (only once Plus is switched on).
+      setNoticeAction(reason === "limit" && !/Plus uses|this month/.test(message || "") ? { label: "See Plus", onClick: () => window.dispatchEvent(new CustomEvent("ace-open-plus")) } : null);
       setAiNotice(message || (reason === "limit" ? "You've reached today's AI limit. It resets at midnight Central time." : "AI is temporarily unavailable. Please try again soon."));
       clearTimeout(timer);
       timer = setTimeout(() => setAiNotice(null), 7000);
     };
     window.addEventListener("ace-ai-blocked", onBlocked);
     return () => { window.removeEventListener("ace-ai-blocked", onBlocked); clearTimeout(timer); };
+  }, []);
+  // "Upgrade to Plus" window, opened from anywhere with the ace-open-plus event.
+  useEffect(() => {
+    const open = () => setShowPlus(true);
+    window.addEventListener("ace-open-plus", open);
+    return () => window.removeEventListener("ace-open-plus", open);
+  }, []);
+  // Coming back from Stripe Checkout (?plus=success or ?plus=cancel).
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("plus");
+    if (!q) return;
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    const ok = q === "success";
+    const t0 = setTimeout(() => setAiNotice(ok
+      ? "Welcome to Plus! Ace's smartest AI and 300 AI uses a month are unlocked. Thanks for supporting Ace It Galaxy."
+      : "No problem, nothing was charged. Plus is there whenever you want it."), 0);
+    // The payment confirmation from Stripe can take a moment to arrive, so check the plan again shortly.
+    const t1 = ok ? setTimeout(() => getPlusStatus(true).catch(() => {}), 2500) : null;
+    const t2 = ok ? setTimeout(() => getPlusStatus(true).catch(() => {}), 8000) : null;
+    return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); };
   }, []);
   const [recentApps, setRecentApps] = useState([]);
   const readAvatar = () => { try { return JSON.parse(localStorage.getItem("tp_avatar") || "null"); } catch { return null; } };
@@ -2508,7 +2536,7 @@ Help them see connections ACROSS their apps. For example:
           ? <AppSEOLanding appId={seoAppId} onEnter={() => { setShowHome(false); window.history.pushState({ screen: "app", app: seoAppId }, "", `/${seoAppId}`); }} openAuth={(mode) => { openAuth(mode); }} onLegal={(page) => setLegalPage(page)} onHome={() => { setCurrentApp(null); window.history.pushState({ screen: "landing" }, "", "/"); }} />
           : <LandingPage onEnter={() => { setShowHome(false); window.history.pushState({ screen: "galaxy" }, "", "/"); }} openAuth={(mode) => { openAuth(mode); }} onLegal={(page) => setLegalPage(page)} />}
         {showAuth && <AuthModal onClose={() => setShowAuth(false)} onAuth={handleAuth} initialMode={authMode} />}
-        {aiNotice && <AiNotice message={aiNotice} onClose={()=>setAiNotice(null)} />}
+        {aiNotice && <AiNotice message={aiNotice} action={plusStatus?.enabled && !plusStatus?.plan ? noticeAction : null} onClose={()=>{ setAiNotice(null); setNoticeAction(null); }} />}
       </>
     );
   }
@@ -2540,7 +2568,7 @@ Help them see connections ACROSS their apps. For example:
   if (currentApp === 'notes')      return <>{<NotesApp user={user} openAuth={openAuth} onBack={goHome} launchApp={launchApp} />}{floating(true)}</>;
   if (currentApp === 'tracker')    return <>{<TrackerApp user={user} openAuth={openAuth} onBack={goHome} />}{floating(true)}</>;
   if (currentApp === 'studybuddy') return <Suspense fallback={<AppChunkFallback />}><StudyBuddyApp user={user} openAuth={openAuth} onBack={goHome} /></Suspense>;
-  if (currentApp === 'settings')   return <SettingsApp user={user} onBack={goHome} openAuth={openAuth} onLogout={handleLogout} onDeleted={handleAccountDeleted} onNameChange={(n) => { setUser(u => { const nu = u ? { ...u, name: n, avatar: n[0].toUpperCase() } : u; try { if (nu) localStorage.setItem("tp_user", JSON.stringify(nu)); } catch {} return nu; }); }} />;
+  if (currentApp === 'settings')   return <SettingsApp user={user} plusStatus={plusStatus} onBack={goHome} openAuth={openAuth} onLogout={handleLogout} onDeleted={handleAccountDeleted} onNameChange={(n) => { setUser(u => { const nu = u ? { ...u, name: n, avatar: n[0].toUpperCase() } : u; try { if (nu) localStorage.setItem("tp_user", JSON.stringify(nu)); } catch {} return nu; }); }} />;
   if (currentApp === 'coursehub')  return <CourseHubApp user={user} openAuth={openAuth} onBack={goHome} launchApp={launchApp} />;
 
   return (
@@ -2556,8 +2584,9 @@ Help them see connections ACROSS their apps. For example:
       <Suspense fallback={<AppChunkFallback />}><Fragment key={dataVersion}>{screen}</Fragment></Suspense>
       {/* Study music stays mounted on every screen of the app (galaxy and all apps), so it keeps playing as you move around. */}
       <StudyWithAce />
+      {showPlus && <Suspense fallback={null}><PlusModal onClose={() => setShowPlus(false)} user={user} openAuth={openAuth} status={plusStatus} /></Suspense>}
       {currentApp && showAuth && <AuthModal onClose={()=>setShowAuth(false)} onAuth={handleAuth} initialMode={authMode} />}
-      {aiNotice && <AiNotice message={aiNotice} onClose={()=>setAiNotice(null)} />}
+      {aiNotice && <AiNotice message={aiNotice} action={plusStatus?.enabled && !plusStatus?.plan ? noticeAction : null} onClose={()=>{ setAiNotice(null); setNoticeAction(null); }} />}
       {user && ageGateUid === user.uid && <AgeGate uid={ageGateUid} onConfirmed={() => setAgeGateUid(null)} onUnderage={handleUnderage} />}
       {feedbackSource && <FeedbackModal source={feedbackSource} onClose={() => setFeedbackSource(null)} />}
       {showNudge && !feedbackSource && !aiNotice && <FeedbackNudge onRate={() => { setShowNudge(false); setFeedbackSource("nudge"); }} onClose={() => { setShowNudge(false); try { localStorage.setItem("tp_feedback_asked", "1"); } catch { /* ignore */ } }} />}

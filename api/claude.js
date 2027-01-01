@@ -1,5 +1,5 @@
 import { guard } from "./_lib/guard.js";
-import { MODELS, addCaching, fitModel } from "./_lib/ai.js";
+import { MODELS, addCaching, fitModel, tierFor } from "./_lib/ai.js";
 
 // The server decides the model and the reply-length ceiling; the browser can't override them.
 const MAX_TOKENS_CAP = 6000;
@@ -26,11 +26,13 @@ export default async function handler(req, res) {
     }
 
     // The browser may ask for the cheaper "fast" tier for small jobs; everything else uses "smart".
-    const tier = input.tier === "fast" ? "fast" : "smart";
+    // Plus students get the smart model; free students get the fast one (see tierFor).
+    // The reply-length ceiling follows the kind of job the page asked for, not the model.
+    const tier = tierFor(user, input.tier);
     const requested = parseInt(input.max_tokens, 10);
     const body = {
       model: MODELS[tier],
-      max_tokens: Math.min(Number.isFinite(requested) && requested > 0 ? requested : 1000, tier === "fast" ? FAST_TOKENS_CAP : MAX_TOKENS_CAP),
+      max_tokens: Math.min(Number.isFinite(requested) && requested > 0 ? requested : 1000, input.tier === "fast" ? FAST_TOKENS_CAP : MAX_TOKENS_CAP),
       messages: input.messages,
     };
     if (typeof input.system === "string" || Array.isArray(input.system)) body.system = input.system;
