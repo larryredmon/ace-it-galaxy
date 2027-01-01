@@ -6,6 +6,12 @@ import { auth, appCheckHeader } from "../firebase";
 import { STANDARD_SUBJECTS, normalizeSubject, completeCards, MIN_PUBLIC_CARDS } from "../deckRules.js";
 import { Icon } from "../shared.jsx";
 import FCImportModal from "./FCImport.jsx";
+import { ExamPlanPanel, DailySession, ExplainMiss } from "./FCPlan.jsx";
+import ExamRunner from "./FCExam.jsx";
+import DeckCheck from "./FCCheck.jsx";
+import SpeakButton from "../study/SpeakButton.jsx";
+import { stopSpeaking } from "../study/speak.js";
+import { reviewCard, gradeTyped, shuffle, normalize, planFor, logDay, planStreak, daysBetween, dayKey } from "../study/engine.js";
 
 // ── Public decks: talk to /api/decks (signed-in actions send the login token) ──
 async function deckApi(body) {
@@ -288,6 +294,7 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
   // Navigate within FC — pushes to browser history
   const fcNavigate = (newView, deckRef = null) => {
     setView(newView);
+    window.scrollTo?.(0, 0);
     if (deckRef) setActiveDeck(deckRef);
     const entry = { screen: "app", app: "flashcards", fcView: newView, deckId: deckRef?.id || activeDeckRef.current?.id || null };
     const cur = window.history.state || {};
@@ -371,6 +378,9 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
         id: i + 1,
         term: c.term.trim(),
         definition: c.definition.trim(),
+        ...(c.hint ? { hint: c.hint } : {}),
+        ...(c.image ? { image: c.image } : {}),
+        ...(c.topic ? { topic: c.topic } : {}),
       })),
     };
     setDecks(prev => [newDeck, ...prev]);
@@ -405,6 +415,27 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
   const deleteDeck = (id) => setDecks(prev => prev.filter(d => d.id !== id));
 
   const updateDeck = (id, changes) => setDecks(prev => prev.map(d => d.id === id ? { ...d, ...changes } : d));
+
+  // Change the deck in the list and the open copy together (used by the plan, sessions and checks).
+  const patchDeck = (id, change) => {
+    const apply = (d) => d && d.id === id ? { ...d, ...change(d) } : d;
+    setDecks(prev => prev.map(apply));
+    setActiveDeck(apply);
+  };
+  // Save study results. A session may send only the cards it touched; merge them in by id so nothing is lost.
+  const saveCards = (deckId, changed) => patchDeck(deckId, (d) => {
+    const byId = new Map(changed.filter(c => c.id != null).map(c => [c.id, c]));
+    const cards = (d.cards || []).map(c => byId.get(c.id) || c);
+    const mastered = cards.filter(c => (c.timesCorrect||0) > 0 && (c.timesCorrect||0) / ((c.timesCorrect||0)+(c.timesWrong||0)) >= 0.8).length;
+    return { cards, mastery: cards.length ? Math.round(mastered / cards.length * 100) : 0 };
+  });
+  const startMode = (deck, config) => { setActiveDeck(deck); setStudyConfig({ ...config, key: Date.now() }); fcNavigate("study", deck); };
+  const startToday = (deck, extra = false) => startMode(deck, { mode: "today", cards: deck.cards, extra });
+  const studyWithFriends = (deck) => {
+    try { sessionStorage.setItem("aig_room_prefill", JSON.stringify({ title: `${deck.title} study session`.slice(0, 60), subject: deck.subject || "Study" })); } catch { /* private mode */ }
+    launchApp("studybuddy");
+  };
+  const liveDeck = activeDeck ? (decks.find(d => d.id === activeDeck.id) || activeDeck) : null;
 
   // Keep shared (public) decks in sync with their public pages: share, update, or stop sharing.
   const prevDecksRef = useRef(decks);
@@ -529,6 +560,15 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
           .fc-study-grid { grid-template-columns: 1fr 1fr !important; }
           .fc-editor-split { grid-template-columns: 1fr !important; }
         }
+        @media (max-width: 640px) {
+          /* deck editor on a phone: tabs on their own row, the card you're typing above the list */
+          .fc-ed-bar { flex-wrap: wrap; height: auto !important; padding: 10px 12px !important; gap: 8px; }
+          .fc-ed-tabs { order: 3; width: 100%; }
+          .fc-ed-tabs > button { flex: 1; padding-left: 4px !important; padding-right: 4px !important; }
+          .fc-ed-cards { grid-template-columns: minmax(0, 1fr) !important; }
+          .fc-ed-list { position: static !important; order: 2; }
+          .fc-ed-cards > :not(.fc-ed-list) { min-width: 0; }
+        }
         @media (max-width: 480px) {
           .fc-study-grid { grid-template-columns: 1fr !important; }
           .fc-nav-user-name { display: none !important; }
@@ -546,31 +586,62 @@ function FlashCardsApp({ onBack, user, openAuth, onLogout, onDeckCreated, launch
 
       {/* ── VIEWS ────────────────────────────────────────────────────────── */}
       {sharePrompt != null && <FCSharePrompt deck={decks.find(d => d.id === sharePrompt)} onAnswer={answerSharePrompt} />}
-      {view === "home"    && <FCHomeView    user={user} decks={decks} onOpenDeck={openDeck} onStartStudy={startStudy} onGoLibrary={() => fcNavigate("library")} onNewDeck={openCreate} onQuickBuild={openQuickBuild} />}
+      {view === "home"    && <FCHomeView    user={user} decks={decks} onOpenDeck={openDeck} onStartStudy={startStudy} onStartToday={startToday} onGoLibrary={() => fcNavigate("library")} onNewDeck={openCreate} onQuickBuild={openQuickBuild} />}
       {view === "library" && <FCLibraryView allDecks={decks} onOpenDeck={openDeck} onStartStudy={startStudy} onNewDeck={openCreate} drafts={drafts} onDeleteDeck={deleteDeck} userFolders={userFolders} setUserFolders={setUserFolders} onImport={importDecks} />}
-      {view === "deck"    && activeDeck && <FCDeckView   deck={decks.find(d => d.id === activeDeck.id) || activeDeck} onBack={() => fcNavigate("library")} onStudy={() => startStudy(activeDeck)} onDelete={(id) => { deleteDeck(id); fcNavigate("library"); }} onTogglePublic={(id) => { const cur = decks.find(d => d.id === id) || activeDeck; const n = completeCards(cur.cards); if (!cur.isPublic && n < MIN_PUBLIC_CARDS) { updateDeck(id, { publishError: `Add at least ${MIN_PUBLIC_CARDS} complete cards (term + definition) to share publicly — this deck has ${n}.` }); return; } updateDeck(id, { isPublic: !cur.isPublic, publishError: null }); }} onRate={(id, stars, userId) => { updateDeck(id, { ratings: [...(activeDeck.ratings||[]).filter(r=>r.userId!==userId), { userId, stars }] }); setActiveDeck(d => d ? { ...d, ratings: [...(d.ratings||[]).filter(r=>r.userId!==userId), { userId, stars }] } : d); }} onEdit={(deck) => { setActiveDeck(deck); setCreateTab("cards"); fcNavigate("edit"); }} onMoveFolder={(id, folderId) => { updateDeck(id, { folderKey: folderId || null }); setActiveDeck(d => d ? { ...d, folderKey: folderId || null } : d); }} onImprove={(id, newCards) => { updateDeck(id, { cards: newCards, cardCount: newCards.length }); setActiveDeck(d => d ? { ...d, cards: newCards, cardCount: newCards.length } : d); }} user={user} userFolders={userFolders} launchApp={launchApp} />}
-      {view === "create"  && <FCCreateDeck onBack={() => fcNavigate("library")} onSave={(deckData) => { const newDeck = saveDeck({ ...deckData, author: user?.name || "Anonymous" }); if (onDeckCreated) onDeckCreated(newDeck); fcNavigate("library"); maybeAskToShare(newDeck); }} onSaveDraft={saveDraft} userFolders={userFolders} setUserFolders={setUserFolders} initialTab={createTab} />}
+      {view === "deck"    && activeDeck && <FCDeckView   key={activeDeck.id} deck={liveDeck} onPatch={patchDeck} onStartToday={startToday} onExamQuestions={(d) => startMode(d, { mode: "examq", cards: d.cards })} onStudyWithFriends={studyWithFriends} onBack={() => fcNavigate("library")} onStudy={() => startStudy(liveDeck)} onDelete={(id) => { deleteDeck(id); fcNavigate("library"); }} onTogglePublic={(id) => { const cur = decks.find(d => d.id === id) || activeDeck; const n = completeCards(cur.cards); if (!cur.isPublic && n < MIN_PUBLIC_CARDS) { updateDeck(id, { publishError: `Add at least ${MIN_PUBLIC_CARDS} complete cards (term + definition) to share publicly — this deck has ${n}.` }); return; } updateDeck(id, { isPublic: !cur.isPublic, publishError: null }); }} onRate={(id, stars, userId) => { updateDeck(id, { ratings: [...(activeDeck.ratings||[]).filter(r=>r.userId!==userId), { userId, stars }] }); setActiveDeck(d => d ? { ...d, ratings: [...(d.ratings||[]).filter(r=>r.userId!==userId), { userId, stars }] } : d); }} onEdit={(deck) => { setActiveDeck(deck); setCreateTab("cards"); fcNavigate("edit", deck); }} onMoveFolder={(id, folderId) => { updateDeck(id, { folderKey: folderId || null }); setActiveDeck(d => d ? { ...d, folderKey: folderId || null } : d); }} onImprove={(id, newCards) => { updateDeck(id, { cards: newCards, cardCount: newCards.length }); setActiveDeck(d => d ? { ...d, cards: newCards, cardCount: newCards.length } : d); }} user={user} userFolders={userFolders} launchApp={launchApp} />}
+      {view === "create"  && <FCCreateDeck onBack={() => fcNavigate("library")} onSave={(deckData) => { const newDeck = saveDeck({ ...deckData, author: user?.name || "Anonymous" }); if (onDeckCreated) onDeckCreated(newDeck); openDeck(newDeck); maybeAskToShare(newDeck); }} onSaveDraft={saveDraft} userFolders={userFolders} setUserFolders={setUserFolders} initialTab={createTab} />}
       {view === "edit"    && activeDeck && <FCCreateDeck onBack={() => fcNavigate("deck")} onSave={(deckData) => { updateDeck(deckData.id, { title:deckData.title, subject:deckData.subject, description:deckData.description, color:deckData.color, cards:deckData.cards, cardCount:deckData.cards.length, folderKey:deckData.folderKey, isPublic:deckData.isPublic }); setActiveDeck(d => d ? { ...d, ...deckData, cardCount:deckData.cards.length } : d); fcNavigate("deck"); const cur = decks.find(d => d.id === deckData.id); if (cur) maybeAskToShare({ ...cur, ...deckData }); }} onSaveDraft={saveDraft} userFolders={userFolders} setUserFolders={setUserFolders} initialTab="cards" initialDeck={activeDeck} />}
       {view === "public"  && <FCPublicLibrary user={user} openAuth={openAuth} onBack={() => fcNavigate("home")} onSave={savePublicDeck} incoming={incoming} clearIncoming={() => setIncoming(null)} />}
-      {view === "setup"   && activeDeck && <FCStudySetup deck={activeDeck} onBack={() => fcNavigate("deck")} onStart={(cfg) => { setStudyConfig(cfg); fcNavigate("study"); }} />}
-      {view === "study"   && activeDeck && studyConfig && <FCStudyView deck={activeDeck} config={studyConfig} onBack={() => fcNavigate("setup")} onBackToLibrary={() => fcNavigate("library")} onUpdateCards={(deckId, sessionCards) => {
-        // A session may hold only some of the deck (due cards, Pick Cards, Set Count). Merge its results
-        // into the full deck by card id so no other cards are lost.
-        const cur = decks.find(d => d.id === deckId) || activeDeck;
-        const full = cur?.cards || [];
-        const byId = new Map(sessionCards.filter(c => c.id != null).map(c => [c.id, c]));
-        const newCards = byId.size === sessionCards.length ? full.map(c => byId.get(c.id) || c) : (sessionCards.length === full.length ? sessionCards : full);
-        const mastered = newCards.filter(c=>(c.timesCorrect||0)>0&&(c.timesCorrect||0)/((c.timesCorrect||0)+(c.timesWrong||0))>=0.8).length;
-        const mastery = newCards.length > 0 ? Math.round(mastered/newCards.length*100) : 0;
-        updateDeck(deckId, { cards: newCards, mastery });
-        if (activeDeck.id===deckId) setActiveDeck(d=>d?{...d,cards:newCards,mastery}:d);
-      }} />}
+      {view === "setup"   && activeDeck && <FCStudySetup deck={liveDeck} onBack={() => fcNavigate("deck")} onStart={(cfg) => { setStudyConfig({ ...cfg, key: Date.now() }); fcNavigate("study"); }} />}
+      {view === "study"   && activeDeck && studyConfig && <FCStudyView key={studyConfig.key} deck={liveDeck} config={studyConfig}
+        onBack={() => fcNavigate(["today", "examq"].includes(studyConfig.mode) ? "deck" : "setup")}
+        onBackToLibrary={() => fcNavigate("library")}
+        onUpdateCards={saveCards}
+        onLog={(entry) => patchDeck(liveDeck.id, d => ({ planLog: logDay(d.planLog, entry) }))}
+        onExamSet={(examSet) => patchDeck(liveDeck.id, () => ({ examSet }))}
+        onDeck={() => fcNavigate("deck")}
+        onExtra={() => startToday(liveDeck, true)} />}
     </div>
   );
 }
 
 // ── Home View ─────────────────────────────────────────────────────────────────
-function FCHomeView({ decks, onOpenDeck, onStartStudy, onGoLibrary, onNewDeck, onQuickBuild, user }) {
+function FCTestsSoon({ decks, onOpenDeck, onStartToday }) {
+  const today = dayKey();
+  const soon = decks.filter(d => d.exam?.date && !d.exam.outcome).map(d => ({ d, plan: planFor(d) }))
+    .filter(x => x.plan.total && daysBetween(today, x.d.exam.date) >= -14).sort((a, b) => a.d.exam.date.localeCompare(b.d.exam.date)).slice(0, 4);
+  if (!soon.length) return null;
+  const streak = planStreak(decks);
+  return (
+    <div style={{ maxWidth:1120, margin:"16px auto 0", padding:"0 24px" }}>
+      <div style={{ background:"#fff", border:"0.5px solid rgba(0,0,0,0.1)", borderRadius:16, padding:"6px 20px" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, fontWeight:700, color:"#6B675F", textTransform:"uppercase", letterSpacing:1, padding:"12px 0 4px" }}>
+          <span>Your tests</span>{streak > 1 && <span style={{ color:"#B8860B" }}>{streak}-day plan streak</span>}
+        </div>
+        {soon.map(({ d, plan }, i) => {
+          const count = plan.newCards.length + plan.reviewCards.length;
+          const done = !!d.planLog?.[today]?.done;
+          return (
+            <div key={d.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderTop: i ? "1px solid #F0EDE8" : "none" }}>
+              <button type="button" onClick={() => onOpenDeck(d)} style={{ flex:1, minWidth:0, textAlign:"left", background:"none", border:"none", padding:0, cursor:"pointer", font:"inherit" }}>
+                <div style={{ fontSize:14.5, fontWeight:700, color:"#1D1D1F", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{d.title}</div>
+                <div style={{ fontSize:12.5, color:"#6B675F" }}>
+                  {plan.past ? "How did your test go?" : `${plan.daysLeft === 0 ? "Test today" : plan.daysLeft === 1 ? "Test tomorrow" : `Test in ${plan.daysLeft} days`} · ${plan.ready}/${plan.total} ready${done ? " · done today ✓" : ""}`}
+                </div>
+              </button>
+              <button type="button" onClick={() => plan.past || !count || done ? onOpenDeck(d) : onStartToday(d)}
+                style={{ background: plan.past || !count || done ? "rgba(0,0,0,0.05)" : "#F5C842", border:"none", cursor:"pointer", borderRadius:980, padding:"8px 16px", fontSize:13, fontWeight:600, color:"#1D1D1F", whiteSpace:"nowrap" }}>
+                {plan.past ? "Tell us" : !count || done ? "Open" : `Study ${count}`}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function FCHomeView({ decks, onOpenDeck, onStartStudy, onStartToday, onGoLibrary, onNewDeck, onQuickBuild, user }) {
   return (
     <div>
       {(()=>{
@@ -594,7 +665,8 @@ function FCHomeView({ decks, onOpenDeck, onStartStudy, onGoLibrary, onNewDeck, o
               <HeroButton accent="#F5C842" variant="secondary" onClick={onQuickBuild}>Quick build</HeroButton>
             </>}
             stats={stats} />
-          {due>0 && (
+          <FCTestsSoon decks={decks} onOpenDeck={onOpenDeck} onStartToday={onStartToday} />
+          {due>0 && !decks.some(d => d.exam?.date && !d.exam.outcome && d.exam.date >= dayKey()) && (
             <div style={{ maxWidth:1120, margin:"16px auto 0", padding:"0 24px" }}>
               <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:14, flexWrap:"wrap", background:"#fff", border:"0.5px solid rgba(0,0,0,0.1)", borderRadius:16, padding:"14px 20px" }}>
                 <span style={{ fontSize:14, fontWeight:500, color:"#1D1D1F" }}>You have <span style={{ color:"#B8860B", fontWeight:600 }}>{due} card{due!==1?"s":""}</span> due for review today</span>
@@ -865,6 +937,18 @@ function FCCreateDeck({ onBack, onSave, onSaveDraft, userFolders = [], setUserFo
       setQbError(e.message || "Couldn't read that PDF.");
     }
   };
+  const qbCameraInputRef = useRef(null);
+  const addQbImages = (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    import("../imageShrink.js").then(({ shrinkImage }) => {
+      files.forEach(file => {
+        shrinkImage(file).then(im => {
+          setQbImages(prev => [...prev, { base64: im.base64, mediaType: im.mediaType, preview: im.dataUrl, name: file.name, id: Date.now() + Math.random() }]);
+        }).catch(err => setQbError(err.message));
+      });
+    });
+  };
   // Manual / post-AI highlight editor
   const [pendingTerm, setPendingTerm]   = useState("");
   const [pendingDef, setPendingDef]     = useState("");
@@ -875,7 +959,7 @@ function FCCreateDeck({ onBack, onSave, onSaveDraft, userFolders = [], setUserFo
   const docRef = useRef(null);
   const [cards, setCards]       = useState(
     initialDeck?.cards?.length
-      ? initialDeck.cards.map((c,i) => ({ id: c.id || i+1, term: c.term||"", definition: c.definition||"" }))
+      ? initialDeck.cards.map((c,i) => ({ ...c, id: c.id || i+1, term: c.term||"", definition: c.definition||"" }))
       : [{ id:1, term:"", definition:"" }, { id:2, term:"", definition:"" }, { id:3, term:"", definition:"" }]
   );
   const [activeCard, setActiveCard] = useState(initialDeck?.cards?.[0]?.id || 1);
@@ -1046,14 +1130,11 @@ ${chunks[ci]}` }] }),
       const duplicateIds = new Set();
       const termsSeen = new Map();
       for (const card of allCards) {
-        const normalized = card.term.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim();
-        if (termsSeen.has(normalized)) { duplicateIds.add(card.id); duplicateIds.add(termsSeen.get(normalized)); }
-        else termsSeen.set(normalized, card.id);
-        // Only flag near-exact normalized matches to avoid false positives
-        if (normalized.length > 15) {
-          const exactKey = normalized.replace(/\s+/g, " ").trim();
-          if (termsSeen.has(exactKey) && exactKey === normalized) duplicateIds.add(card.id);
-        }
+        // Only a later card with the same term is a duplicate; the first one is kept.
+        const key = normalize(card.term);
+        if (!key) continue;
+        if (termsSeen.has(key)) duplicateIds.add(card.id);
+        else termsSeen.set(key, card.id);
       }
 
       // ── Organize by topic ──────────────────────────────────────────
@@ -1290,8 +1371,8 @@ Rules:
   return (
     <div style={{ minHeight: "100vh", background: "#F7F6F2" }}>
       {/* ── Top bar ── */}
-      <div style={{ background: "#fff", borderBottom: "1px solid #ECEAE4", position: "sticky", top: 0, zIndex: 50 }}>
-        <div style={{ maxWidth: 1000, margin: "0 auto", padding: "0 24px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <div style={{ background: "#fff", borderBottom: "1px solid #ECEAE4", position: "sticky", top: 60, zIndex: 50 }}>
+        <div className="fc-ed-bar" style={{ maxWidth: 1000, margin: "0 auto", padding: "0 24px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <button onClick={() => {
                 const hasContent = title.trim() || filledCards > 0;
@@ -1304,11 +1385,11 @@ Rules:
               ← Back
             </button>
             <div style={{ width: 1, height: 20, background: "#ECEAE4" }} />
-            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, fontWeight: 800, color: "#1A1814", margin: 0 }}>New Deck</h2>
+            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, fontWeight: 800, color: "#1A1814", margin: 0 }}>{isEditing ? "Edit Deck" : "New Deck"}</h2>
           </div>
 
           {/* Tabs */}
-          <div style={{ display: "flex", background: "#F7F6F2", borderRadius: 9, padding: 3, gap: 2 }}>
+          <div className="fc-ed-tabs" style={{ display: "flex", background: "#F7F6F2", borderRadius: 9, padding: 3, gap: 2 }}>
             {[["quickbuild","Quick Build"], ["cards","Cards"], ["details","Details"], ["organize","Organize"]].map(([t, label]) => (
               <button key={t} onClick={() => setTab(t)} style={tabStyle(t)}>{label}</button>
             ))}
@@ -1351,7 +1432,7 @@ Rules:
                 <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.5, color: "#D4A830", textTransform: "uppercase" }}>Quick Build Mode</span>
               </div>
               <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 800, color: "#1A1814", marginBottom: 6 }}>Notes or PDF → Instant Cards</h3>
-              <p style={{ fontSize: 14, color: "#6B675F", lineHeight: 1.6 }}>Paste your study material or upload a PDF, then choose how to build your deck.</p>
+              <p style={{ fontSize: 14, color: "#6B675F", lineHeight: 1.6 }}>Paste your study material, upload a PDF, or add photos of your slides or notes.</p>
             </div>
 
             {/* MODE SELECTOR */}
@@ -1419,18 +1500,8 @@ Rules:
                     </div>
 
                     {/* Image upload area */}
-                    <input ref={qbImageInputRef} type="file" accept="image/*" multiple style={{ display:"none" }}
-                      onChange={e => {
-                        const files = Array.from(e.target.files || []);
-                        import("../imageShrink.js").then(({ shrinkImage }) => {
-                          files.forEach(file => {
-                            shrinkImage(file).then(im => {
-                              setQbImages(prev => [...prev, { base64: im.base64, mediaType: im.mediaType, preview: im.dataUrl, name: file.name, id: Date.now() + Math.random() }]);
-                            }).catch(err => setQbError(err.message));
-                          });
-                        });
-                        e.target.value = "";
-                      }} />
+                    <input ref={qbImageInputRef} type="file" accept="image/*" multiple style={{ display:"none" }} onChange={addQbImages} />
+                    <input ref={qbCameraInputRef} type="file" accept="image/*" capture="environment" style={{ display:"none" }} onChange={addQbImages} />
 
                     {/* Image drop zone / thumbnails */}
                     <div style={{ marginBottom:16 }}>
@@ -1455,6 +1526,10 @@ Rules:
                           
                           <span style={{ fontSize:9, fontWeight:700, color:"#7A766E", textAlign:"center", lineHeight:1.3 }}>Add Photo</span>
                         </div>
+                        {typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches && (
+                          <button type="button" onClick={() => qbCameraInputRef.current?.click()}
+                            style={{ width:80, height:80, borderRadius:8, border:"2px dashed #D8D5CE", background:"transparent", cursor:"pointer", flexShrink:0, fontSize:9, fontWeight:700, color:"#7A766E", lineHeight:1.3 }}>Take a<br />Photo</button>
+                        )}
                       </div>
                       {qbImages.length > 0 && (
                         <div style={{ fontSize:11, color:"#6B675F", marginTop:6 }}>
@@ -1518,7 +1593,7 @@ Rules:
                         </div>
                         <div style={{ fontSize:12, color:"#6B6860", marginTop:3 }}>
                           {qbTopics.length > 1 ? `Across ${qbTopics.length} topics` : ""}
-                          {qbDuplicates.size > 0 ? ` · ${Math.floor(qbDuplicates.size/2)} possible duplicate concept${Math.floor(qbDuplicates.size/2)>1?"s":""} flagged` : ""}
+                          {qbDuplicates.size > 0 ? ` · ${qbDuplicates.size} possible duplicate${qbDuplicates.size>1?"s":""} flagged` : ""}
                         </div>
                       </div>
                       {qbDuplicates.size > 0 && (
@@ -1847,10 +1922,10 @@ Rules:
 
         {/* ══ CARDS TAB ══ */}
         {tab === "cards" && (
-          <div style={{ display: "grid", gridTemplateColumns: "220px 1fr", gap: 24, alignItems: "start" }}>
+          <div className="fc-ed-cards" style={{ display: "grid", gridTemplateColumns: "220px 1fr", gap: 24, alignItems: "start" }}>
 
             {/* Left — card list */}
-            <div style={{ position: "sticky", top: 80 }}>
+            <div className="fc-ed-list" style={{ position: "sticky", top: 140 }}>
               <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", color: "#7A766E", marginBottom: 10 }}>Cards — {cards.length}</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 12 }}>
                 {cards.map((c, i) => (
@@ -2854,15 +2929,18 @@ function fcLastStudied(deck) {
   return `Studied ${last.toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
 }
 
+// A deck with a test coming up is measured by its plan: cards due today and cards ready for the test.
+function fcDeckNumbers(deck) {
+  const plan = deck.exam?.date && deck.exam.date >= dayKey() ? planFor(deck) : null;
+  if (plan?.total) return { onPlan: true, percent: Math.round(plan.ready / plan.total * 100), due: deck.planLog?.[plan.today]?.done ? 0 : plan.newCards.length + plan.reviewCards.length };
+  return { onPlan: false, percent: deck.mastery || 0, due: (deck.cards||[]).filter(c => !c.dueDate || new Date(c.dueDate).getTime() <= Date.now()).length };
+}
+
 function FCDeckCard({ deck, index, onOpen, onStudy, onDelete }) {
   const [confirmDel, setConfirmDel] = useState(false);
   const [hover, setHover] = useState(false);
-  const dueCount = (() => {
-    const now = Date.now();
-    return (deck.cards||[]).filter(c => !c.dueDate || new Date(c.dueDate).getTime() <= now).length;
-  })();
+  const { onPlan, percent: mastery, due: dueCount } = fcDeckNumbers(deck);
   const cardCount = deck.cardCount || deck.cards?.length || 0;
-  const mastery = deck.mastery || 0;
   const barColor = mastery === 100 ? "#2BAE7E" : deck.color;
   return (
     <div className="fc-deck-card fc-fade-up" role="button" tabIndex={0}
@@ -2875,6 +2953,7 @@ function FCDeckCard({ deck, index, onOpen, onStudy, onDelete }) {
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, minHeight: 24 }}>
         <span style={{ width: 8, height: 8, borderRadius: 4, background: deck.color, flexShrink: 0 }} />
         <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: accentText(deck.color), overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{deck.subject || "Deck"}</span>
+        {deck.exam?.date && deck.exam.date >= dayKey() && <span style={{ fontSize: 12, fontWeight: 600, color: "#1A6B4A", background: "#2BAE7E1F", borderRadius: 980, padding: "3px 9px", whiteSpace: "nowrap" }}>{deck.exam.date === dayKey() ? "Test today" : `Test in ${daysBetween(dayKey(), deck.exam.date)}d`}</span>}
         {dueCount > 0 && <span style={{ fontSize: 12, fontWeight: 600, color: "#8A6100", background: "#F5C84240", borderRadius: 980, padding: "3px 9px", whiteSpace: "nowrap" }}>{dueCount} due</span>}
         {onDelete && !confirmDel && (
           <button aria-label={`Delete deck ${deck.title}`} title="Delete deck" onClick={e => { e.stopPropagation(); setConfirmDel(true); }}
@@ -2886,7 +2965,7 @@ function FCDeckCard({ deck, index, onOpen, onStudy, onDelete }) {
       </div>
       <h3 style={{ fontSize: 18, fontWeight: 600, color: "#1D1D1F", letterSpacing: -0.35, lineHeight: 1.25, margin: "0 0 4px", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{deck.title}</h3>
       <div style={{ fontSize: 13, color: "#86868B", marginBottom: 16 }}>{cardCount} card{cardCount !== 1 ? "s" : ""} · {fcLastStudied(deck)}</div>
-      <div style={{ height: 6, background: "rgba(0,0,0,0.06)", borderRadius: 3, overflow: "hidden", marginBottom: 14 }} role="progressbar" aria-valuenow={mastery} aria-valuemin={0} aria-valuemax={100} aria-label="Mastery">
+      <div style={{ height: 6, background: "rgba(0,0,0,0.06)", borderRadius: 3, overflow: "hidden", marginBottom: 14 }} role="progressbar" aria-valuenow={mastery} aria-valuemin={0} aria-valuemax={100} aria-label={onPlan ? "Cards ready for the test" : "Mastery"}>
         <div style={{ height: "100%", width: `${mastery}%`, background: barColor, borderRadius: 3 }} />
       </div>
       {confirmDel ? (
@@ -2899,7 +2978,7 @@ function FCDeckCard({ deck, index, onOpen, onStudy, onDelete }) {
         </div>
       ) : (
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 34 }}>
-          <span style={{ fontSize: 13, color: "#86868B" }}><strong style={{ color: mastery === 100 ? "#1E8A62" : "#1D1D1F", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{mastery}%</strong> mastered</span>
+          <span style={{ fontSize: 13, color: "#86868B" }}><strong style={{ color: mastery === 100 ? "#1E8A62" : "#1D1D1F", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{mastery}%</strong> {onPlan ? "ready" : "mastered"}</span>
           <button onClick={e => { e.stopPropagation(); onStudy(deck); }}
             style={{ background: "#1D1D1F", border: "none", borderRadius: 980, padding: "8px 18px", fontSize: 13, fontWeight: 600, cursor: "pointer", color: "#fff", transition: "opacity 0.15s" }}
             onMouseEnter={e => e.currentTarget.style.opacity = "0.85"} onMouseLeave={e => e.currentTarget.style.opacity = "1"}>Study</button>
@@ -2910,7 +2989,7 @@ function FCDeckCard({ deck, index, onOpen, onStudy, onDelete }) {
 }
 
 // ── Deck View (overview + card list) ─────────────────────────────────────────
-function FCDeckView({ deck, onBack, onStudy, onDelete, onTogglePublic, onRate, onEdit, onMoveFolder, onImprove, user, userFolders = [], launchApp }) {
+function FCDeckView({ deck, onPatch, onStartToday, onExamQuestions, onStudyWithFriends, onBack, onStudy, onDelete, onTogglePublic, onRate, onEdit, onMoveFolder, onImprove, user, userFolders = [], launchApp }) {
   const [linkCopied, setLinkCopied] = useState(false);
   const [previewCard, setPreviewCard]   = useState(null);
   const [flipped, setFlipped]           = useState(false);
@@ -2919,6 +2998,7 @@ function FCDeckView({ deck, onBack, onStudy, onDelete, onTogglePublic, onRate, o
   const [improving, setImproving]       = useState(false);
   const [improveResult, setImproveResult] = useState(null);
   const [confirmApply, setConfirmApply]   = useState(false);
+  const [checking, setChecking]           = useState(false);
 
 
   // Struggling cards — lowest correct rate
@@ -2943,7 +3023,7 @@ function FCDeckView({ deck, onBack, onStudy, onDelete, onTogglePublic, onRate, o
 
   const applyImproved = () => {
     if (!improveResult||!onImprove) return;
-    const newCards = improveResult.map((c,i)=>({...deck.cards.find(x=>x.id===c.id)||{}, id:c.id||Date.now()+i, term:c.term, definition:c.definition}));
+    const newCards = improveResult.map((c,i)=>{ const old = deck.cards.find(x=>String(x.id)===String(c.id)); return { ...(old||{}), id: old ? old.id : Date.now()+i, term:c.term, definition:c.definition }; });
     onImprove(deck.id, newCards);
     setImproveResult(null);
   };
@@ -3013,8 +3093,8 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
 
       {/* ── HERO ── */}
       {(() => {
-        const due = (deck.cards||[]).filter(c=>!c.dueDate||new Date(c.dueDate).getTime()<=Date.now()).length;
-        const stats = [[`${deck.cardCount||deck.cards?.length||0}`, "Cards"], [`${deck.mastery||0}%`, "Mastered"], [`${due}`, "Due today"]];
+        const { onPlan, percent, due } = fcDeckNumbers(deck);
+        const stats = [[`${deck.cardCount||deck.cards?.length||0}`, "Cards"], [`${percent}%`, onPlan ? "Ready" : "Mastered"], [`${due}`, "Due today"]];
         return (
           <section className="fc-deck-hero" style={{ position:"relative", overflow:"hidden", borderRadius:28, marginBottom:24, color:"#F5F5F7",
             background:`radial-gradient(700px 300px at 85% -20%, ${deck.color}38, transparent 65%), linear-gradient(180deg, #19191D 0%, #111113 100%)`,
@@ -3041,6 +3121,18 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
           </section>
         );
       })()}
+
+      <ExamPlanPanel deck={deck} streak={planStreak([deck])}
+        onUpdateDeck={(changes) => onPatch(deck.id, () => changes)}
+        onStartToday={() => onStartToday(deck)} onStartExtra={() => onStartToday(deck, true)} />
+
+      {/* ── MORE WAYS TO PREPARE ── */}
+      <div style={{ display:"flex", gap:8, marginBottom:12, flexWrap:"wrap" }}>
+        {[["Exam-style questions", () => onExamQuestions(deck)], ["Check my deck", () => setChecking(v => !v)], ...(launchApp ? [["Study with friends", () => onStudyWithFriends(deck)]] : [])].map(([label, go]) => (
+          <button key={label} type="button" onClick={go} style={{ background:"#1A1814", border:"1px solid #1A1814", borderRadius:980, padding:"9px 16px", fontSize:13, fontWeight:600, cursor:"pointer", color:"#F7F6F2" }}>{label}</button>
+        ))}
+      </div>
+      {checking && <DeckCheck deck={deck} onClose={() => setChecking(false)} onApply={(cards) => onPatch(deck.id, () => ({ cards, cardCount: cards.length }))} />}
 
       {/* ── ACTION ROW ── */}
       <div style={{ display:"flex", gap:8, marginBottom:20, flexWrap:"wrap", alignItems:"center" }}>
@@ -3131,8 +3223,8 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
         </div>
       )}
 
-      {/* Mastery bar */}
-      <div style={{ background: "#fff", border: "1px solid #ECEAE4", borderRadius: 10, padding: "18px 20px", marginBottom: 24 }}>
+      {/* Mastery bar (a deck with a test date shows its plan instead) */}
+      {!fcDeckNumbers(deck).onPlan && <div style={{ background: "#fff", border: "1px solid #ECEAE4", borderRadius: 10, padding: "18px 20px", marginBottom: 24 }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 10 }}>
           <span style={{ fontWeight: 600 }}>Overall Mastery</span>
           <span style={{ color: deck.color, fontWeight: 700 }}>{deck.mastery || 0}%</span>
@@ -3140,7 +3232,7 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
         <div style={{ height: 6, background: "#ECEAE4", borderRadius: 3, overflow: "hidden" }}>
           <div style={{ height: "100%", width: `${deck.mastery || 0}%`, background: deck.mastery === 100 ? "#2BAE7E" : deck.color, borderRadius: 3 }} />
         </div>
-      </div>
+      </div>}
 
       {/* Improve result */}
       {improveResult === "error" && (
@@ -3247,10 +3339,12 @@ ${deck.cards.map(c=>`<div class="card"><div class="label">Term</div><div class="
 
 // ── Study Setup ───────────────────────────────────────────────────────────────
 function FCStudySetup({ deck, onBack, onStart }) {
-  const [mode, setMode] = useState("spaced");
+  const [mode, setMode] = useState("today");
+  const today = planFor(deck);
   const [selectedIds, setSelectedIds] = useState(new Set(deck.cards.map(c => c.id)));
   const [countVal, setCountVal]       = useState(Math.min(10, deck.cards.length));
   const [progStart, setProgStart]     = useState(Math.min(3, deck.cards.length));
+  const [testCount, setTestCount]     = useState(Math.min(20, deck.cards.length));
 
   const toggleCard = (id) => setSelectedIds(s => {
     const n = new Set(s); if (n.has(id)) { if (n.size > 1) n.delete(id); } else n.add(id); return n;
@@ -3260,6 +3354,7 @@ function FCStudySetup({ deck, onBack, onStart }) {
 
   const handleStart = () => {
     let cards;
+    if (mode === "today") { onStart({ mode, cards: deck.cards, extra: !(today.newCards.length || today.reviewCards.length) }); return; }
     if (mode === "pick")         cards = deck.cards.filter(c => selectedIds.has(c.id));
     else if (mode === "count")   cards = deck.cards.slice(0, countVal);
     else if (mode === "spaced") {
@@ -3267,7 +3362,7 @@ function FCStudySetup({ deck, onBack, onStart }) {
       const due = deck.cards.filter(c => !c.dueDate || new Date(c.dueDate).getTime() <= now);
       cards = due.length > 0 ? due : deck.cards;
     } else cards = deck.cards;
-    onStart({ mode, cards, progStart: mode === "progressive" ? progStart : null });
+    onStart({ mode, cards, progStart: mode === "progressive" ? progStart : null, count: mode === "test" ? testCount : null });
   };
 
   const dueCount = (() => {
@@ -3275,14 +3370,16 @@ function FCStudySetup({ deck, onBack, onStart }) {
     return deck.cards.filter(c => !c.dueDate || new Date(c.dueDate).getTime() <= now).length;
   })();
 
-  const readyCount = mode==="pick" ? selectedIds.size : mode==="count" ? countVal
+  const readyCount = mode==="today" ? (today.newCards.length + today.reviewCards.length) : mode==="pick" ? selectedIds.size : mode==="count" ? countVal : mode==="test" ? testCount
     : mode==="progressive" ? progStart : mode==="spaced" ? dueCount : deck.cards.length;
 
   const MODES = [
-    { id:"spaced",      group:"learn",  label:"Spaced Repetition", desc:`${dueCount} card${dueCount!==1?"s":""} due. Reviews each card right before you'd forget it`, rec:true },
+    { id:"today",       group:"learn",  label:"Today's Plan",      desc:"The right cards for today, asked the right way", rec:true },
+    { id:"spaced",      group:"learn",  label:"Spaced Repetition", desc:`${dueCount} card${dueCount!==1?"s":""} due. Rate yourself after each flip` },
     { id:"all",         group:"learn",  label:"Full Deck",         desc:"Every card, in order" },
     { id:"focus",       group:"learn",  label:"Focus Mode",        desc:"Bigger text, slower pace, fewer distractions" },
     { id:"progressive", group:"learn",  label:"Progressive",       desc:"Start small and unlock more as you master them" },
+    { id:"test",        group:"test",   label:"Practice Test",     desc:"Mixed questions with a score at the end" },
     { id:"quiz",        group:"test",   label:"Multiple Choice",   desc:"Pick the right answer from four" },
     { id:"written",     group:"test",   label:"Written Answer",    desc:"Type it, and AI grades it" },
     { id:"truefalse",   group:"test",   label:"True / False",      desc:"Spot which statements are true" },
@@ -3314,7 +3411,7 @@ function FCStudySetup({ deck, onBack, onStart }) {
       <div style={{ position:"sticky", top:10, zIndex:5, display:"flex", alignItems:"center", gap:12, background:"#1A1814", borderRadius:14, padding:"12px 12px 12px 18px", marginBottom:26, boxShadow:"0 8px 24px rgba(26,24,20,0.18)" }}>
         <div style={{ flex:1, minWidth:0 }}>
           <div style={{ fontSize:14, fontWeight:700, color:"#F7F6F2", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{current.label}</div>
-          <div style={{ fontSize:12, color:"#B5B1A8" }}>{readyCount} card{readyCount!==1?"s":""} ready</div>
+          <div style={{ fontSize:12, color:"#B5B1A8" }}>{mode==="today" ? (readyCount ? `${readyCount} card${readyCount!==1?"s":""} today` : "Nothing due, so this is extra practice") : `${readyCount} card${readyCount!==1?"s":""} ready`}</div>
         </div>
         <button onClick={handleStart} className="fc-btn" style={{ background:"#F7F6F2", border:"none", borderRadius:10, padding:"12px 20px", fontSize:14, fontWeight:700, cursor:"pointer", color:"#1A1814", transition:"all 0.2s", whiteSpace:"nowrap", flexShrink:0 }}>
           Start Studying →
@@ -3346,9 +3443,15 @@ function FCStudySetup({ deck, onBack, onStart }) {
       ))}
 
       <div className="fc-fade-in" style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:14, padding:"20px 22px 18px", marginTop:6, marginBottom:24 }}>
+        {mode==="today" && (
+          <div>
+            <div style={{ fontSize:12, fontWeight:700, color:"#1A1814", marginBottom:6 }}>Today's Plan</div>
+            <p style={{ fontSize:12, color:"#6B6860", lineHeight:1.65 }}>New cards are shown first, then asked. As you get better, multiple choice turns into recalling the answer yourself, and anything you miss comes back.{today.examDate && !today.past ? " The plan is paced to your test date." : " Add a test date on the deck page to pace it."}</p>
+          </div>
+        )}
         {mode==="spaced" && (
           <div>
-            <div style={{ fontSize:12, fontWeight:700, color:"#1A1814", marginBottom:8 }}>Spaced Repetition — SM-2 Algorithm</div>
+            <div style={{ fontSize:12, fontWeight:700, color:"#1A1814", marginBottom:8 }}>Spaced Repetition</div>
             <p style={{ fontSize:12, color:"#6B6860", lineHeight:1.65, marginBottom:14 }}>After each card you rate <strong>Again / Hard / Good / Easy</strong>. Struggling cards come back sooner. Cards you know well get pushed out further.</p>
             <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginBottom:12 }}>
               {[["Again","#E85D3F","back immediately"],["Hard","#F5A623","shorter interval"],["Good","#4F6EF7","normal interval"],["Easy","#2BAE7E","longer interval"]].map(([l,c,n])=>(
@@ -3402,6 +3505,20 @@ function FCStudySetup({ deck, onBack, onStart }) {
             </div>
           </div>
         )}
+        {mode==="test" && (
+          <div>
+            <div style={{ fontSize:12, fontWeight:700, color:"#1A1814", marginBottom:6 }}>Practice Test</div>
+            <p style={{ fontSize:12, color:"#6B6860", lineHeight:1.65, marginBottom:14 }}>A mix of multiple choice, true or false, and typing the term. You see the right answer after each question and get a score at the end. Works instantly, no AI needed.</p>
+            <div style={{ fontSize:12, fontWeight:700, color:"#1A1814", marginBottom:8 }}>How many questions?</div>
+            <div style={{ display:"flex", alignItems:"center", gap:20 }}>
+              <span style={{ fontFamily:"'DM Sans',sans-serif", fontSize:42, fontWeight:700, color:deck.color, minWidth:60, textAlign:"center", lineHeight:1 }}>{testCount}</span>
+              <div style={{ flex:1 }}>
+                <input type="range" min={1} max={deck.cards.length} value={testCount} onChange={e=>setTestCount(Number(e.target.value))} style={{ width:"100%", accentColor:deck.color }} />
+                <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, color:"#7A766E", marginTop:6 }}><span>1</span><span>{deck.cards.length}</span></div>
+              </div>
+            </div>
+          </div>
+        )}
         {mode==="count" && (
           <div>
             <div style={{ fontSize:12, fontWeight:700, color:"#1A1814", marginBottom:18 }}>How many cards?</div>
@@ -3438,7 +3555,7 @@ function FCStudySetup({ deck, onBack, onStart }) {
       </div>
 
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-        <div style={{ fontSize:13, color:"#6B675F" }}>{readyCount} card{readyCount!==1?"s":""} selected</div>
+        <div style={{ fontSize:13, color:"#6B675F" }}>{mode==="today" ? (readyCount ? `${readyCount} card${readyCount!==1?"s":""} today` : "Extra practice") : `${readyCount} card${readyCount!==1?"s":""} selected`}</div>
         <button onClick={handleStart} className="fc-btn" style={{ background:"#1A1814", border:"none", borderRadius:10, padding:"13px 28px", fontSize:14, fontWeight:700, cursor:"pointer", color:"#F7F6F2", transition:"all 0.2s" }}>
           Start Studying →
         </button>
@@ -3447,23 +3564,262 @@ function FCStudySetup({ deck, onBack, onStart }) {
   );
 }
 
-function sm2Update(card, quality) {
-  const ef = Math.max(1.3, (card.easeFactor||2.5) + 0.1*(quality-3) - 0.08*(quality-2));
-  let interval;
-  if (quality === 0) interval = 1;
-  else if (quality === 1) interval = Math.max(1, Math.round((card.interval||1)*1.2));
-  else if ((card.timesCorrect||0) < 2) interval = quality===3 ? 4 : 1;
-  else interval = Math.round((card.interval||1)*ef);
-  const dueDate = new Date(Date.now() + interval*86400000).toISOString();
-  return { ...card, interval, easeFactor:ef, dueDate,
-    timesCorrect:(card.timesCorrect||0)+(quality>=2?1:0),
-    timesWrong:(card.timesWrong||0)+(quality<2?1:0),
-    lastStudied:new Date().toISOString() };
+// ── Practice Test + Multiple Choice (built from the deck itself, no AI needed) ──
+function fcBuildQuestions(allCards, types, count) {
+  const usable = allCards.filter(c => String(c.term || "").trim() && String(c.definition || "").trim());
+  const picked = shuffle(usable).slice(0, Math.max(1, Math.min(count || usable.length, usable.length)));
+  const uniqueDefs = [...new Set(usable.map(c => c.definition.trim()))];
+  const canMC = uniqueDefs.length >= 4;
+  const canTF = uniqueDefs.length >= 2;
+  return picked.map((card, i) => {
+    let type = types[i % types.length];
+    if (type === "mc" && !canMC) type = canTF ? "tf" : "written";
+    if (type === "tf" && !canTF) type = "written";
+    const others = shuffle(usable.filter(c => c.id !== card.id && c.definition.trim() !== card.definition.trim()));
+    if (type === "mc") {
+      const wrongs = [];
+      for (const o of others) { if (!wrongs.includes(o.definition.trim())) wrongs.push(o.definition.trim()); if (wrongs.length === 3) break; }
+      return { type, card, options: shuffle([card.definition.trim(), ...wrongs]), answer: card.definition.trim() };
+    }
+    if (type === "tf") {
+      const isTrue = Math.random() < 0.5;
+      return { type, card, shown: isTrue ? card.definition : others[0].definition, isTrue };
+    }
+    return { type: "written", card, answer: card.term };
+  });
 }
 
-function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
+function FCTestRunner({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
+  const types = config.mode === "quiz" ? ["mc"] : ["mc", "tf", "written"];
+  // Start from the deck as it is now, so a result never overwrites newer progress.
+  const [cards, setCards] = useState(() => config.cards.map(c => deck.cards.find(x => x.id === c.id) || c));
+  const [questions, setQuestions] = useState(() => fcBuildQuestions(config.cards, types, config.count || config.cards.length));
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState(null);        // mc option / tf true-false / written text
+  const [typed, setTyped] = useState("");
+  const [grade, setGrade] = useState(null);          // "correct" | "close" | "wrong"
+  const [results, setResults] = useState([]);        // { q, correct, given }
+  const [done, setDone] = useState(false);
+  const inputRef = useRef(null);
+  const q = questions[index];
+
+  useEffect(() => () => stopSpeaking(), []);
+  useEffect(() => { if (q?.type === "written" && !grade) setTimeout(() => inputRef.current?.focus(), 50); }, [index, q?.type, grade]);
+
+  const beforeRef = useRef(null);          // the card as it was before the latest answer
+  const store = (updated) => {
+    setCards(prev => prev.map(c => c.id === updated.id ? updated : c));
+    onUpdateCards?.(deck.id, [updated]);
+  };
+  const saveResult = (card, correct, recall) => {
+    recordStudyDay();
+    const before = cards.find(c => c.id === card.id) || card;
+    beforeRef.current = before;
+    store(reviewCard(before, correct ? "good" : "again", { examDate: deck.exam?.date || null, recall }));
+  };
+
+  const answer = (value) => {
+    if (grade) return;
+    let g;
+    if (q.type === "mc") g = value === q.answer ? "correct" : "wrong";
+    else if (q.type === "tf") g = value === q.isTrue ? "correct" : "wrong";
+    else g = gradeTyped(value, q.answer, cards.filter(c => c.id !== q.card.id).map(c => c.term));
+    setPicked(value); setGrade(g);
+    const ok = g !== "wrong";
+    setResults(r => [...r, { q, correct: ok, given: value }]);
+    saveResult(q.card, ok, q.type === "written");
+  };
+
+  // Student says a typed answer was actually right (e.g. a synonym)
+  const overrideCorrect = () => {
+    setGrade("correct");
+    setResults(r => r.map((x, i) => i === r.length - 1 ? { ...x, correct: true } : x));
+    store(reviewCard(beforeRef.current, "good", { examDate: deck.exam?.date || null, recall: true }));
+  };
+
+  const next = () => {
+    stopSpeaking();
+    if (index + 1 >= questions.length) { setDone(true); return; }
+    setIndex(i => i + 1); setPicked(null); setTyped(""); setGrade(null);
+  };
+
+  const restart = (fromCards) => {
+    setQuestions(fcBuildQuestions(fromCards, types, fromCards.length === config.cards.length ? (config.count || fromCards.length) : fromCards.length));
+    setIndex(0); setPicked(null); setTyped(""); setGrade(null); setResults([]); setDone(false);
+  };
+
+  // Keyboard: 1-4 picks an option, T/F for true/false, Enter goes on
+  useEffect(() => {
+    const onKey = (e) => {
+      if (done || !q) return;
+      if (e.target?.tagName === "TEXTAREA" || e.target?.tagName === "INPUT") return;
+      if (grade && e.key === "Enter") { e.preventDefault(); next(); return; }
+      if (grade) return;
+      if (q.type === "mc" && /^[1-4]$/.test(e.key) && q.options[Number(e.key) - 1]) answer(q.options[Number(e.key) - 1]);
+      if (q.type === "tf" && (e.key === "t" || e.key === "T")) answer(true);
+      if (q.type === "tf" && (e.key === "f" || e.key === "F")) answer(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const title = config.mode === "quiz" ? "Multiple Choice" : "Practice Test";
+  const btnDark = { padding:"13px 28px", borderRadius:10, border:"none", background:"#1A1814", fontSize:14, fontWeight:700, cursor:"pointer", color:"#F7F6F2" };
+  const btnLight = { padding:"13px 24px", borderRadius:10, border:"1px solid #ECEAE4", background:"#fff", fontSize:14, fontWeight:600, cursor:"pointer", color:"#5A5752" };
+
+  if (!questions.length) return (
+    <div style={{ maxWidth:560, margin:"0 auto", padding:"60px 24px", textAlign:"center" }}>
+      <p style={{ fontSize:15, color:"#6B675F", marginBottom:20 }}>This deck needs at least one card with both a term and a definition to make a test.</p>
+      <button onClick={onBack} style={btnDark}>Back</button>
+    </div>
+  );
+
+  if (done) {
+    const right = results.filter(r => r.correct).length;
+    const pct = Math.round(right / results.length * 100);
+    const missed = results.filter(r => !r.correct);
+    const missedCards = [...new Map(missed.map(r => [r.q.card.id, cards.find(c => c.id === r.q.card.id) || r.q.card])).values()];
+    return (
+      <div style={{ maxWidth:620, margin:"0 auto", padding:"48px 24px" }}>
+        <div style={{ textAlign:"center", marginBottom:28 }}>
+          <div style={{ fontSize:11, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:deck.color, marginBottom:8 }}>{title} results</div>
+          <div style={{ fontFamily:"'DM Sans',sans-serif", fontSize:56, fontWeight:700, letterSpacing:-1.5, color: pct>=80?"#2BAE7E":pct>=60?"#B7860B":"#E85D3F", lineHeight:1 }}>{pct}%</div>
+          <div style={{ fontSize:15, color:"#6B675F", marginTop:10 }}>{right} of {results.length} correct{pct>=90?". Excellent work!":pct>=70?". Nice job!":". Keep practicing, you've got this."}</div>
+        </div>
+        {missed.length > 0 && (
+          <div style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:14, padding:"18px 20px", marginBottom:24 }}>
+            <div style={{ fontSize:13, fontWeight:700, color:"#1A1814", marginBottom:10 }}>Review what you missed</div>
+            {missed.map((r, i) => (
+              <div key={i} style={{ padding:"10px 0", borderTop: i ? "1px solid #F0EDE8" : "none" }}>
+                <div style={{ fontSize:14, fontWeight:700, color:"#1A1814" }}>{r.q.card.term}</div>
+                <div style={{ fontSize:13, color:"#5A5752", lineHeight:1.5 }}>{r.q.card.definition}</div>
+                {r.q.type === "written" && r.given && <div style={{ fontSize:12, color:"#E85D3F", marginTop:3 }}>You wrote: {r.given}</div>}
+              </div>
+            ))}
+          </div>
+        )}
+        <div style={{ display:"flex", gap:10, justifyContent:"center", flexWrap:"wrap" }}>
+          {missedCards.length > 0 && <button onClick={() => restart(missedCards)} style={btnDark}>Retake the {missedCards.length} I missed</button>}
+          <button onClick={() => restart(config.cards)} style={missedCards.length ? btnLight : btnDark}>New test</button>
+          <button onClick={onBackToLibrary} style={btnLight}>Back to Library</button>
+        </div>
+      </div>
+    );
+  }
+
+  const progress = Math.round(index / questions.length * 100);
+  const ok = grade && grade !== "wrong";
+  const label = q.type === "mc" ? "Choose the right definition" : q.type === "tf" ? "True or false: does this definition match?" : "Type the term for this definition";
+
+  return (
+    <div style={{ maxWidth:700, margin:"0 auto", padding:"32px 24px" }}>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16, gap:12 }}>
+        <button onClick={() => { stopSpeaking(); onBack(); }} style={{ background:"none", border:"1px solid #ECEAE4", borderRadius:7, padding:"6px 14px", fontSize:13, cursor:"pointer", color:"#6B675F", fontWeight:500 }}>Leave Test</button>
+        <div style={{ textAlign:"center", minWidth:0 }}>
+          <div style={{ fontSize:13, fontWeight:700, color:"#1A1814", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{deck.title}</div>
+          <div style={{ fontSize:11, color:"#7A766E", marginTop:2 }}>{title} · {index + 1} / {questions.length}</div>
+        </div>
+        <div style={{ fontSize:13, fontWeight:700, color:"#2BAE7E", minWidth:40, textAlign:"right" }}>{results.filter(r => r.correct).length} ✓</div>
+      </div>
+      <div style={{ height:4, background:"#ECEAE4", borderRadius:2, marginBottom:24, overflow:"hidden" }}>
+        <div style={{ height:"100%", width:`${progress}%`, background:deck.color, borderRadius:2, transition:"width 0.4s ease" }} />
+      </div>
+
+      {/* Question */}
+      <div style={{ position:"relative", background:"#fff", border:"1px solid #ECEAE4", borderTop:`4px solid ${deck.color}`, borderRadius:16, padding:"34px 30px", textAlign:"center", marginBottom:18, boxShadow:"0 4px 32px rgba(0,0,0,0.05)" }}>
+        <SpeakButton text={q.type === "written" ? q.card.definition : q.type === "tf" ? `${q.card.term}. ${q.shown}` : q.card.term} style={{ position:"absolute", top:14, right:14 }} />
+        <div style={{ fontSize:10, fontWeight:700, letterSpacing:2, color:"#7A766E", textTransform:"uppercase", marginBottom:16, padding:"0 30px" }}>{label}</div>
+        {q.type === "written" ? (
+          <div style={{ fontSize:18, fontWeight:500, color:"#1A1814", lineHeight:1.6 }}>{q.card.definition}</div>
+        ) : (
+          <div style={{ fontSize:26, fontWeight:700, letterSpacing:-0.3, color:"#1A1814", lineHeight:1.35 }}>{q.card.term}</div>
+        )}
+        {q.type === "tf" && (
+          <div style={{ fontSize:16, color:"#3A3830", lineHeight:1.6, marginTop:14, background:"#F7F6F2", borderRadius:10, padding:"12px 16px" }}>{q.shown}</div>
+        )}
+        {q.card.image && <img src={q.card.image} alt="" style={{ maxHeight:160, maxWidth:"100%", marginTop:16, borderRadius:10, objectFit:"contain" }} />}
+      </div>
+
+      {/* Answers */}
+      {q.type === "mc" && (
+        <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:16 }}>
+          {q.options.map((opt, i) => {
+            const isAnswer = opt === q.answer, isPicked = opt === picked;
+            const bg = grade ? (isAnswer ? "#F0FDF4" : isPicked ? "#FEF2F2" : "#fff") : "#fff";
+            const bd = grade ? (isAnswer ? "#2BAE7E" : isPicked ? "#E85D3F" : "#ECEAE4") : "#ECEAE4";
+            return (
+              <button key={i} type="button" onClick={() => answer(opt)} disabled={!!grade}
+                style={{ display:"flex", alignItems:"flex-start", gap:12, textAlign:"left", font:"inherit", padding:"14px 16px", borderRadius:12, border:`2px solid ${bd}`, background:bg, cursor:grade?"default":"pointer", color:"#1A1814", fontSize:14.5, lineHeight:1.5, opacity: grade && !isAnswer && !isPicked ? 0.6 : 1, transition:"all 0.15s" }}
+                onMouseEnter={e=>{ if(!grade) e.currentTarget.style.borderColor=deck.color; }}
+                onMouseLeave={e=>{ if(!grade) e.currentTarget.style.borderColor="#ECEAE4"; }}>
+                <span style={{ flexShrink:0, width:24, height:24, borderRadius:6, background:"#F7F6F2", color:"#6B675F", fontSize:12, fontWeight:700, display:"inline-flex", alignItems:"center", justifyContent:"center" }}>{i + 1}</span>
+                <span>{opt}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {q.type === "tf" && (
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:16 }}>
+          {[[true, "True", "#2BAE7E", "#F0FDF4"], [false, "False", "#E85D3F", "#FEF2F2"]].map(([val, lbl, c, bg]) => {
+            const chosen = picked === val;
+            return (
+              <button key={lbl} type="button" onClick={() => answer(val)} disabled={!!grade}
+                style={{ padding:"16px", borderRadius:12, border:`2px solid ${grade ? (val === q.isTrue ? "#2BAE7E" : chosen ? "#E85D3F" : "#ECEAE4") : c}`, background: grade ? (val === q.isTrue ? "#F0FDF4" : chosen ? "#FEF2F2" : "#fff") : bg, fontSize:16, fontWeight:800, cursor:grade?"default":"pointer", color:c }}>
+                {lbl}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {q.type === "written" && !grade && (
+        <form onSubmit={e => { e.preventDefault(); if (typed.trim()) answer(typed); }} style={{ display:"flex", gap:10, marginBottom:16, flexWrap:"wrap" }}>
+          <input ref={inputRef} value={typed} onChange={e => setTyped(e.target.value)} onKeyDown={e => e.stopPropagation()} placeholder="Type the term…" autoComplete="off" autoCapitalize="off" spellCheck={false}
+            style={{ flex:1, minWidth:200, padding:"14px 16px", borderRadius:12, border:`1.5px solid ${deck.color}55`, background:"#fff", fontSize:16, fontFamily:"'DM Sans',sans-serif", color:"#1A1814", outline:"none" }} />
+          <button type="submit" disabled={!typed.trim()} style={{ ...btnDark, background: typed.trim() ? "#1A1814" : "#ECEAE4", color: typed.trim() ? "#F7F6F2" : "#A8A59E", cursor: typed.trim() ? "pointer" : "default" }}>Check</button>
+          <button type="button" onClick={() => answer("")} style={{ ...btnLight, padding:"13px 16px" }}>I don't know</button>
+        </form>
+      )}
+
+      {/* Feedback */}
+      {grade && (
+        <div className="fc-fade-in">
+          <div style={{ padding:"14px 18px", borderRadius:12, background: ok ? "#F0FDF4" : "#FEF2F2", border:`1.5px solid ${ok ? "#2BAE7E" : "#E85D3F"}`, marginBottom:12 }}>
+            <div style={{ fontSize:15, fontWeight:800, color: ok ? "#2BAE7E" : "#E85D3F", marginBottom: (q.type !== "mc" || !ok) ? 4 : 0 }}>
+              {grade === "correct" ? "Correct!" : grade === "close" ? "Correct, just check the spelling" : "Not quite"}
+            </div>
+            {q.type === "written" && grade !== "correct" && <div style={{ fontSize:13, color:"#5A5752" }}>Answer: <strong>{q.card.term}</strong>{picked ? <> · you wrote “{picked}”</> : null}</div>}
+            {q.type === "tf" && <div style={{ fontSize:13, color:"#5A5752" }}>{q.isTrue ? "That is the right definition." : <>The right definition is: <strong>{q.card.definition}</strong></>}</div>}
+            {q.type === "mc" && !ok && <div style={{ fontSize:13, color:"#5A5752" }}>The right answer is highlighted in green.</div>}
+            {!ok && <ExplainMiss key={index} card={cards.find(c => c.id === q.card.id) || q.card}
+              given={q.type === "tf" ? `${picked ? "True" : "False"}, for the definition "${q.shown}"` : String(picked || "")}
+              onSave={(why) => store({ ...(cards.find(c => c.id === q.card.id) || q.card), why })} />}
+            {q.type === "written" && grade === "wrong" && picked && (
+              <button type="button" onClick={overrideCorrect} style={{ marginTop:8, background:"none", border:"none", padding:0, fontSize:12, fontWeight:700, color:"#4F6EF7", cursor:"pointer" }}>I was right, count it</button>
+            )}
+          </div>
+          <button onClick={next} autoFocus style={{ ...btnDark, width:"100%" }}>{index + 1 >= questions.length ? "See results →" : "Next →"}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FCStudyView(props) {
+  const { config, deck, onUpdateCards, onLog, onExamSet, onBack, onDeck, onExtra } = props;
+  const m = config?.mode;
+  const saveCard = (card) => onUpdateCards(deck.id, [card]);
+  if (m === "today") return <DailySession deck={deck} extra={config.extra} onSaveCard={saveCard} onLog={onLog} onStudied={recordStudyDay} onExit={onBack} onDeck={onDeck} onExtra={onExtra} />;
+  if (m === "examq") return <ExamRunner deck={deck} onSaveSet={onExamSet} onSaveCard={saveCard} onStudied={recordStudyDay} onExit={onDeck} />;
+  return (m === "test" || m === "quiz") ? <FCTestRunner {...props} /> : <FCFlipStudyView {...props} />;
+}
+
+function FCFlipStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
   const { mode, cards: configCards, progStart } = config;
-  const [cards, setCards]     = useState(configCards);
+  // Start from the deck as it is now, not as it was when the session was set up.
+  const [cards, setCards]     = useState(() => configCards.map(c => deck.cards.find(x => x.id === c.id) || c));
   const [index, setIndex]     = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [timedSecs, setTimedSecs]   = useState(10);
@@ -3492,6 +3848,9 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
 
   const workingCards = mode==="progressive" ? cards.slice(0,activeCount) : cards;
   const card = workingCards[index];
+
+  useEffect(() => () => stopSpeaking(), []);
+  useEffect(() => { stopSpeaking(); }, [index]);
 
   useEffect(() => {
     if (mode==="matching") initMatchRound(0);
@@ -3553,21 +3912,23 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
     } else { setIndex(next);setFlipped(false);setWrittenInput("");setWrittenResult(null);setTfAnswer(null); }
   };
 
-  // Save a right/wrong result on cards (all study modes), so mastery and streaks update.
-  const recordResult = (ids, correct) => {
+  // Record answers in the memory model, so every study mode counts toward the exam plan.
+  const record = (ids, grade, options = {}) => {
     recordStudyDay();
     const set = new Set(ids);
-    const newCards = cards.map(c => set.has(c.id) ? { ...c, timesCorrect:(c.timesCorrect||0)+(correct?1:0), timesWrong:(c.timesWrong||0)+(correct?0:1), lastStudied:new Date().toISOString() } : c);
+    const changed = [];
+    const newCards = cards.map(c => {
+      if (!set.has(c.id)) return c;
+      const next = reviewCard(c, grade, { examDate: deck.exam?.date || null, ...options });
+      changed.push(next);
+      return next;
+    });
     setCards(newCards);
-    if (onUpdateCards) onUpdateCards(deck.id, newCards);
+    onUpdateCards?.(deck.id, changed);
   };
 
   const rateCard = (quality) => {
-    recordStudyDay();
-    const updated = sm2Update(card, quality);
-    const newCards = cards.map(c=>c.id===card.id?updated:c);
-    setCards(newCards);
-    if (onUpdateCards) onUpdateCards(deck.id, newCards);
+    record([card.id], ["again", "hard", "good", "easy"][quality], { recall: quality > 0 });
     if (quality>=2) setKnown(p=>{const n=new Set(p);n.add(card.id);return n;});
     else setWrong(p=>{const n=new Set(p);n.add(card.id);return n;});
     advance();
@@ -3584,8 +3945,9 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
       const txt = data.content?.find(b=>b.type==="text")?.text||"";
       const r = JSON.parse(txt.replace(/```json|```/g,"").trim());
       setWrittenResult(r);
-      if (r.grade==="correct") { setKnown(p=>{const n=new Set(p);n.add(card.id);return n;}); recordResult([card.id], true); }
-      else if (r.grade==="wrong") { setWrong(p=>{const n=new Set(p);n.add(card.id);return n;}); recordResult([card.id], false); }
+      if (r.grade==="correct") { setKnown(p=>{const n=new Set(p);n.add(card.id);return n;}); record([card.id], "good", { recall: true }); }
+      else if (r.grade==="wrong") { setWrong(p=>{const n=new Set(p);n.add(card.id);return n;}); record([card.id], "again"); }
+      else record([card.id], "hard");  // partly right: comes back sooner, no "from memory" credit
     } catch { setWrittenResult({grade:"close",feedback:"Could not auto-grade."}); }
     setWrittenLoading(false);
   };
@@ -3598,7 +3960,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
       if (np.size===matchCards.length) {
         setMatchComplete(true);
         setKnown(p=>{const n=new Set(p);matchCards.forEach(c=>n.add(c.id));return n;});
-        recordResult(matchCards.map(c=>c.id), true);
+        record(matchCards.map(c=>c.id), "good", { practice: true });  // a game: counts as practice, leaves the schedule alone
       }
     } else { setMatchError(matchSelected); setTimeout(()=>setMatchError(null),800); setMatchSelected(null); }
   };
@@ -3761,6 +4123,7 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
           ) : index<tfStatements.length ? (
             <div>
               <div style={{ background:"#fff", border:`2px solid ${deck.color}30`, borderTop:`4px solid ${deck.color}`, borderRadius:16, padding:"40px 36px", textAlign:"center", marginBottom:20 }}>
+                <div style={{ display:"flex", justifyContent:"flex-end", marginTop:-24, marginRight:-20, height:10 }}><SpeakButton text={tfStatements[index]?.text} /></div>
                 <div style={{ fontSize:10, fontWeight:700, letterSpacing:2, color:"#7A766E", textTransform:"uppercase", marginBottom:20 }}>True or False?</div>
                 <div style={{ fontFamily:"'DM Sans',sans-serif", fontSize:20, fontWeight:700, color:"#1A1814", lineHeight:1.5 }}>{tfStatements[index]?.text}</div>
               </div>
@@ -3793,9 +4156,10 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
       {mode==="written" && card && (
         <div>
           <div style={{ background:"#fff", border:`2px solid ${deck.color}30`, borderTop:`4px solid ${deck.color}`, borderRadius:16, padding:"40px 36px", textAlign:"center", marginBottom:20 }}>
+            <div style={{ display:"flex", justifyContent:"flex-end", marginTop:-24, marginRight:-20, height:10 }}><SpeakButton text={card.term} /></div>
             <div style={{ fontSize:10, fontWeight:700, letterSpacing:2, color:"#7A766E", textTransform:"uppercase", marginBottom:20 }}>Define this term</div>
             <div style={{ fontFamily:"'DM Sans',sans-serif", fontSize:26, fontWeight:700, color:"#1A1814", lineHeight:1.4 }}>{card.term}</div>
-            {card.image&&<img src={card.image} alt="" style={{ maxHeight:120,maxWidth:"100%",marginTop:16,borderRadius:8,objectFit:"contain" }} />}
+            {card.image&&<img src={card.image} alt="" style={{ maxHeight:180,maxWidth:"100%",marginTop:16,borderRadius:10,objectFit:"contain" }} />}
           </div>
           {!writtenResult ? (
             <div>
@@ -3847,9 +4211,10 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
             <div className="fc-flip-scene" style={{ flex:1, minHeight:280 }} onClick={()=>{setFlipped(f=>!f);setShowHint(false);}}>
               <div className={`fc-flip-card${flipped?" is-flipped":""}`}>
                 <div className="fc-flip-face fc-flip-front">
+                  {!flipped && <SpeakButton text={card.term} style={{ position:"absolute", top:14, right:14 }} />}
                   <div style={{ fontSize:10,fontWeight:700,letterSpacing:2,textTransform:"uppercase",color:"#7A766E",marginBottom:20 }}>Term · click to flip</div>
                   <div style={{ fontFamily:"'DM Sans',sans-serif",fontSize:mode==="focus"?32:26,fontWeight:700,letterSpacing:-0.3,color:"#1A1814",lineHeight:1.4,maxWidth:480 }}>{card.term}</div>
-                  {card.image&&<img src={card.image} alt="" style={{ maxHeight:100,maxWidth:"80%",marginTop:16,borderRadius:8,objectFit:"contain" }} />}
+                  {card.image&&<img src={card.image} alt="" style={{ maxHeight:180,maxWidth:"90%",marginTop:16,borderRadius:10,objectFit:"contain" }} />}
                   {card.hint && !flipped && (
                     <div style={{ marginTop:18 }}>
                       {showHint
@@ -3860,9 +4225,10 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
                   )}
                 </div>
                 <div className="fc-flip-face fc-flip-back">
+                  {flipped && <SpeakButton text={card.definition} color={deck.color} style={{ position:"absolute", top:14, right:14 }} />}
                   <div style={{ fontSize:10,fontWeight:700,letterSpacing:2,textTransform:"uppercase",color:deck.color,marginBottom:20 }}>Definition</div>
                   <div style={{ fontFamily:"'DM Sans',sans-serif",fontSize:mode==="focus"?18:16,fontWeight:400,color:"#1A1814",lineHeight:1.75,maxWidth:480 }}>{card.definition}</div>
-                  {card.image&&<img src={card.image} alt="" style={{ maxHeight:80,maxWidth:"70%",marginTop:14,borderRadius:8,objectFit:"contain",opacity:0.7 }} />}
+                  {card.image&&<img src={card.image} alt="" style={{ maxHeight:140,maxWidth:"80%",marginTop:14,borderRadius:10,objectFit:"contain" }} />}
                 </div>
               </div>
             </div>
@@ -3890,11 +4256,11 @@ function FCStudyView({ deck, config, onBack, onBackToLibrary, onUpdateCards }) {
               </div>
             ) : (
               <div className="fc-fade-in" style={{ display:"flex", gap:10, justifyContent:"center" }}>
-                <button onClick={()=>{setWrong(p=>{const n=new Set(p);n.add(card.id);return n;});recordResult([card.id], false);advance();}}
+                <button onClick={()=>{setWrong(p=>{const n=new Set(p);n.add(card.id);return n;});record([card.id], "again");advance();}}
                   style={{ padding:"13px 32px",borderRadius:10,border:"2px solid #E85D3F",background:"#FEF2F2",fontSize:14,fontWeight:700,cursor:"pointer",color:"#E85D3F",transition:"all 0.18s" }}
                   onMouseEnter={e=>{e.currentTarget.style.background="#E85D3F";e.currentTarget.style.color="#fff";}}
                   onMouseLeave={e=>{e.currentTarget.style.background="#FEF2F2";e.currentTarget.style.color="#E85D3F";}}>✗ Still Learning</button>
-                <button onClick={()=>{setKnown(p=>{const n=new Set(p);n.add(card.id);return n;});recordResult([card.id], true);advance();}}
+                <button onClick={()=>{setKnown(p=>{const n=new Set(p);n.add(card.id);return n;});record([card.id], "good", { recall: true });advance();}}
                   style={{ padding:"13px 32px",borderRadius:10,border:"none",background:"#2BAE7E",fontSize:14,fontWeight:700,cursor:"pointer",color:"#fff",transition:"all 0.18s",boxShadow:"0 4px 16px rgba(43,174,126,0.3)" }}
                   onMouseEnter={e=>e.currentTarget.style.opacity="0.88"} onMouseLeave={e=>e.currentTarget.style.opacity="1"}>Got It ✓</button>
               </div>

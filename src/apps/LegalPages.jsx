@@ -15,7 +15,7 @@ function usePageMeta(key) {
 // ─── Privacy Policy Page ──────────────────────────────────────────────────────
 function PrivacyPolicyPage({ onBack }) {
   usePageMeta("privacy");
-  const today = "November 19, 2026";
+  const today = "December 31, 2026";
   return (
     <div style={{ fontFamily:"'DM Sans',sans-serif", background:"#06040E", minHeight:"100vh", color:"#F7F6F2" }}>
       <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -58,7 +58,7 @@ function PrivacyPolicyPage({ onBack }) {
 
 Account Information: When you create an account, we collect your name and email address. If you sign in with Google, we receive your name and email address from Google. We also record that you confirmed you are 13 or older.
 
-Study Content: We store the content you create — flash card decks and drafts, notes, brain maps, courses and uploaded course documents, journal entries, tracker tasks, study plans and goals, Personal Assistant conversations, and Text Simplifier history. This content is linked to your account and saved in secure cloud storage so it's available on any device you sign in on.
+Study Content: We store the content you create — flash card decks and drafts (including any test dates and study progress on them), notes, brain maps, courses and uploaded course documents, journal entries, tracker tasks, study plans and goals, Personal Assistant conversations, and Text Simplifier history. This content is linked to your account and saved in secure cloud storage so it's available on any device you sign in on.
 
 Ace Memory (only if you turn it on): If you enable "Let Ace remember" in Settings, Ace saves short notes about your studies — for example your classes, goals, or topics you find hard — so it can help you better next time. You can view and delete these notes in Settings at any time.
 
@@ -70,6 +70,8 @@ Error Reports: If something on the site crashes, your browser sends us an error 
 
 Feedback: If you send feedback, we store your rating, your message, the page you were on and, if you're signed in, your account email so we can follow up.
 
+Test Results (only if you choose to share): After a test date you add to a deck, we may ask how it went. Your answer is saved with your deck. If you also tick the box to share it, we store whether you passed, your score if you enter one, the deck's subject, and how much you studied. The shared copy has no name, email, account ID or card content.
+
 Device Information: We collect basic browser and device information for security and compatibility.`
           },
           {
@@ -80,6 +82,7 @@ Device Information: We collect basic browser and device information for security
 • Save and sync your study data across your devices
 • Power AI features, including Ace, our AI study companion (see "Ace and AI Features" below)
 • Enforce fair-use limits, such as the daily AI request limit
+• Check how well the study tools work using shared test results, which we may publish as totals (for example, the share of students who passed)
 • Find and fix bugs using error reports
 • Send important account-related emails, such as email verification and password resets (not marketing, unless you opt in)
 • Keep your account and the platform secure
@@ -94,7 +97,7 @@ Public Decks: Your flash card decks are private unless you choose to make one pu
 
 Firebase (Google): Firebase Authentication handles sign-in, and Firestore stores your study data, Ace memory notes and daily AI usage counts. Your data is stored on Google's servers subject to Google's Privacy Policy.
 
-Anthropic (Claude API): When you use AI features — chatting with Ace, generating flash cards, simplifying text, building brain maps or study plans — the text you submit, along with relevant parts of your study data so Ace can personalize its help, is sent to Anthropic's API for processing. Anthropic does not train its models on API inputs by default. See Anthropic's Privacy Policy for details.
+Anthropic (Claude API): When you use AI features — chatting with Ace, generating flash cards or practice questions, checking a deck, simplifying text, building brain maps or study plans — the text or photos you submit, along with relevant parts of your study data so Ace can personalize its help, is sent to Anthropic's API for processing. Anthropic does not train its models on API inputs by default. See Anthropic's Privacy Policy for details.
 
 Vercel: Our website and server functions are hosted on Vercel. Vercel keeps request logs, which include the error reports described above. We also use Vercel Web Analytics, which does not use third-party cookies and is not tied to your identity.
 
