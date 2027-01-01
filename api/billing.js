@@ -21,13 +21,19 @@ async function customerFor(db, uid, plus) {
   return c.id;
 }
 
+// While testing, Plus is only visible to the emails in PLUS_TESTERS (comma-separated, Vercel).
+// At launch, set PLUS_PUBLIC=true to show it to everyone.
+const visibleTo = (user) => process.env.PLUS_PUBLIC === "true" ||
+  String(process.env.PLUS_TESTERS || "").toLowerCase().split(",").map(s => s.trim()).filter(Boolean).includes(String(user.email || "").toLowerCase());
+
 export default async function handler(req, res) {
-  if (!stripeEnabled()) {
-    if (req.method === "GET") return res.status(200).json({ enabled: false, plan: null });
-    return res.status(503).json({ error: { message: "Plus isn't available yet. Check back soon!" } });
-  }
+  const off = () => req.method === "GET"
+    ? res.status(200).json({ enabled: false, plan: null })
+    : res.status(503).json({ error: { message: "Plus isn't available yet. Check back soon!" } });
+  if (!stripeEnabled()) return off();
   const user = await verifyUser(req, res);
   if (!user) return;
+  if (!visibleTo(user)) return off();
   const db = getFirestore(adminApp());
 
   try {
