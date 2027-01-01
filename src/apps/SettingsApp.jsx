@@ -1,5 +1,6 @@
 // Split out of App.jsx so this code only downloads when it is needed.
 import { auth, googleProvider, appleProvider, db } from "../firebase";
+import { openPlus, openBillingPortal, fmtDate } from "../plus";
 import { AppTopBar, PageHeader, PAGE_WRAP } from "../appChrome";
 import { useState, useEffect } from "react";
 import { sendEmailVerification, linkWithPopup, reauthenticateWithCredential, EmailAuthProvider, reauthenticateWithPopup, updateProfile, verifyBeforeUpdateEmail, updatePassword, linkWithCredential } from "firebase/auth";
@@ -49,7 +50,7 @@ const StGoogleG = () => (
   );
 
 // ── Settings: account, sign-in methods, delete account ─────────────────────────
-function SettingsApp({ user, onBack, openAuth, onLogout, onDeleted, onNameChange }) {
+function SettingsApp({ user, plusStatus, onBack, openAuth, onLogout, onDeleted, onNameChange }) {
   const fbUser = auth.currentUser;
   const installApp = useInstallApp();
   const [, force] = useState(0);
@@ -238,6 +239,25 @@ function SettingsApp({ user, onBack, openAuth, onLogout, onDeleted, onNameChange
             <div style={{ fontSize: 13, color: MUTED, marginTop: 2, overflowWrap: "anywhere" }}>{fbUser.email || "No email on file"}</div>
           </div>
         </div>
+
+        {plusStatus?.enabled && (() => {
+          const p = plusStatus, planName = { monthly: "Monthly", semester: "Semester", yearly: "Yearly" }[p.plan] || "";
+          const value = !p.plan ? "Free plan · 20 AI uses a day on Ace's fast AI"
+            : p.status === "trialing" ? `Free trial until ${fmtDate(p.trialEnd || p.periodEnd)} · then billed ${planName.toLowerCase()}`
+            : p.status === "past_due" ? "There's a problem with your payment. Update your card to keep Plus."
+            : p.cancelAtPeriodEnd ? `Canceled · Plus stays on until ${fmtDate(p.periodEnd)}`
+            : `Renews on ${fmtDate(p.periodEnd)} · 300 AI uses a month`;
+          const manage = async () => { setBusy("portal"); try { await openBillingPortal(); } catch (e) { setMsg({ type: "err", text: e.message }); setBusy(""); } };
+          return (
+            <StSection title="Plan" desc="Every tool is free. Plus adds Ace's smartest AI and more AI uses.">
+              <StRow first label={p.plan ? <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>Ace It Galaxy Plus <StBadge tone={p.status === "past_due" ? "warn" : "ok"}>{planName}</StBadge></span> : "Free"} value={value}>
+                {p.plan
+                  ? <button style={btn(false)} disabled={busy === "portal"} onClick={manage}>{busy === "portal" ? "Opening…" : "Manage subscription"}</button>
+                  : <button style={btn(true)} onClick={openPlus}>Get Plus</button>}
+              </StRow>
+            </StSection>
+          );
+        })()}
 
         <StSection title="Profile" desc="How your name appears across Ace It Galaxy.">
           <StRow first label="Name" value={user.name}>

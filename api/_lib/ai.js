@@ -22,6 +22,14 @@ export function fitModel(body) {
   return body;
 }
 
+// Plus students always get the smart model. Free students keep the smart model until Plus
+// launches; at launch, set FREE_MODEL_TIER=fast in Vercel so free students use the cheaper model.
+export function tierFor(user, requested) {
+  if (requested === "fast") return "fast";
+  if (!user?.plus && process.env.FREE_MODEL_TIER === "fast") return "fast";
+  return "smart";
+}
+
 const CACHE = { type: "ephemeral" };
 
 // Prompt caching: when the same long instructions or a long conversation get sent again

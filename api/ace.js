@@ -2,7 +2,7 @@
 // server, so they can't be changed from the browser. The browser only sends the chat and
 // some facts about the student's own study data.
 import { guard, verifyUser, getUsage } from "./_lib/guard.js";
-import { MODELS, addCaching, fitModel } from "./_lib/ai.js";
+import { MODELS, addCaching, fitModel, tierFor } from "./_lib/ai.js";
 
 // The quick floating chat and memory notes use the fast tier; the full assistant uses the smart one.
 const MODEL_FOR = { mini: MODELS.fast, full: MODELS.smart, remember: MODELS.fast };
@@ -105,7 +105,7 @@ export default async function handler(req, res) {
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify(fitModel(addCaching({ model: MODEL_FOR[mode], max_tokens: MODES[mode], system, messages }))),
+      body: JSON.stringify(fitModel(addCaching({ model: mode === "full" ? MODELS[tierFor(user)] : MODEL_FOR[mode], max_tokens: MODES[mode], system, messages }))),
     });
     const data = await response.json();
     if (!response.ok) {

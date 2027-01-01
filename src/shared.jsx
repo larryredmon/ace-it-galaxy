@@ -13,7 +13,7 @@ let aiUsageNow = null;
 function noteAiUsage(res) {
   const used = Number(res.headers.get("X-AI-Used")), limit = Number(res.headers.get("X-AI-Limit"));
   if (!limit) return;
-  aiUsageNow = { used, limit };
+  aiUsageNow = { used, limit, period: res.headers.get("X-AI-Period") || "day" };
   window.dispatchEvent(new CustomEvent("ace-ai-usage", { detail: aiUsageNow }));
 }
 
@@ -35,7 +35,7 @@ function useAiUsage(active = true) {
         const res = await fetch("/api/ace?usage=1", { headers: { ...(await appCheckHeader()), Authorization: `Bearer ${token}` } });
         if (!res.ok) return;
         const d = await res.json();
-        if (!gone && d && d.limit) { aiUsageNow = { used: d.used, limit: d.limit }; setUsage(aiUsageNow); }
+        if (!gone && d && d.limit) { aiUsageNow = { used: d.used, limit: d.limit, period: d.period || "day" }; setUsage(aiUsageNow); }
       } catch {}
     })();
     return () => { gone = true; };

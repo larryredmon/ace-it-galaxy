@@ -100,6 +100,8 @@ Vercel: Our website and server functions are hosted on Vercel. Vercel keeps requ
 
 YouTube (Google): The "Study music" player inside the study apps plays our own Study With Ace & Biscuit videos from YouTube. Nothing is loaded from YouTube until you press play, and we use YouTube's privacy-enhanced mode. Once you press play, YouTube may set cookies and collect viewing data under Google's Privacy Policy.
 
+Stripe: If you subscribe to Ace It Galaxy Plus, payments are processed by Stripe. You enter your card details directly on Stripe's secure checkout page; Ace It Galaxy never sees or stores your full card number. We keep only what we need to run your subscription: your plan, its status and renewal date, and the Stripe customer ID linked to your account. See Stripe's Privacy Policy for details.
+
 We require all service providers to maintain appropriate data security standards.`
           },
           {
@@ -231,7 +233,7 @@ You must be at least 13 years old to create an account or use the Platform. If y
             title: "2. Description of Service",
             body: `Ace It Galaxy is an AI-powered study platform with tools including AI flash cards, notes, brain maps, a text simplifier, course organization, live study rooms (Study Buddy), a journal, a tracker, and Ace, an AI study companion. Features may change as the platform evolves.
 
-Some features require an account. AI features have a daily usage limit to keep the service free and fair for everyone. We currently offer the Platform for free and may introduce paid features in the future; we will give advance notice of any changes.`
+Some features require an account. AI features have usage limits to keep the service free and fair for everyone. Every tool on the Platform is free to use; an optional paid subscription, Ace It Galaxy Plus, adds more AI uses and our most capable AI (see Section 4).`
           },
           {
             title: "3. Your Account",
@@ -245,7 +247,21 @@ Some features require an account. AI features have a daily usage limit to keep t
 We reserve the right to suspend or terminate accounts that violate these Terms or that are used for fraudulent or harmful purposes.`
           },
           {
-            title: "4. Your Content",
+            title: "4. Ace It Galaxy Plus (Paid Subscription)",
+            body: `Ace It Galaxy Plus is an optional subscription. Plans: Monthly ($6.99 per month), Semester ($19.99 every 4 months) and Yearly ($49.99 per year), plus any discounted offers we announce, such as the Founding Member price. Prices are in US dollars, and applicable taxes may be added.
+
+Automatic renewal: Your subscription renews automatically at the end of each billing period, at the price of your plan, until you cancel. You can cancel anytime in Settings → Manage subscription. When you cancel, Plus stays active until the end of the period you've already paid for, and you won't be charged again.
+
+Free trials: Some plans include a 7-day free trial, one per person. A payment method is required to start a trial. If you don't cancel before the trial ends, your subscription starts and you're charged for your plan.
+
+Refunds: Payments are non-refundable except where required by law, but you can always cancel to stop future charges. If you think you were charged by mistake, contact support@aceitgalaxy.com.
+
+Students under 18: You may subscribe only with the permission and involvement of a parent or legal guardian, who agrees to these Terms and is responsible for the payment.
+
+Plus benefits, such as AI usage allowances and which AI models are used, may change over time as we improve the service. If we change prices, we'll tell you in advance, and the change applies from your next billing period. Payments are processed by Stripe.`
+          },
+          {
+            title: "5. Your Content",
             body: `You keep full ownership of everything you create on Ace It Galaxy — including your notes, flash card decks, journal entries, brain maps and uploaded course materials ("Your Content").
 
 By using the Platform, you give Ace It Galaxy a limited, non-exclusive license to store, display and process Your Content only to provide the service to you — including sending it to our AI provider when you use AI features.
@@ -255,7 +271,7 @@ You are responsible for making sure Your Content doesn't break any laws or anyon
 When you delete content or your account, we remove it from our active systems right away. Copies in our automatic backups expire within 98 days.`
           },
           {
-            title: "5. AI-Generated Content",
+            title: "6. AI-Generated Content",
             body: `Ace It Galaxy uses artificial intelligence (Anthropic's Claude) to power Ace and to help generate flash cards, summaries, study plans and other materials from content you provide.
 
 You acknowledge that:
@@ -267,7 +283,7 @@ You acknowledge that:
 Ace It Galaxy is not liable for consequences arising from reliance on AI-generated content.`
           },
           {
-            title: "6. Acceptable Use",
+            title: "7. Acceptable Use",
             body: `You agree to use Ace It only for lawful, educational purposes. You agree not to:
 
 • Use the Platform to generate, store, or distribute harmful, hateful, or illegal content
@@ -280,13 +296,13 @@ Ace It Galaxy is not liable for consequences arising from reliance on AI-generat
 We reserve the right to suspend or terminate any account that violates these guidelines without prior notice.`
           },
           {
-            title: "7. Intellectual Property",
+            title: "8. Intellectual Property",
             body: `The Ace It platform, including its design, code, branding, and original content, is owned by Ace It and protected by copyright and other intellectual property laws. You may not copy, reproduce, distribute, or create derivative works from the Platform without our express written permission.
 
 The Ace It Galaxy name and logo and our mascots — Ace the owl and Biscuit the pup — are trademarks of Ace It Galaxy. All rights reserved.`
           },
           {
-            title: "8. Disclaimer of Warranties",
+            title: "9. Disclaimer of Warranties",
             body: `Ace It is provided "as is" and "as available" without warranties of any kind, either express or implied. We do not warrant that:
 
 • The Platform will be uninterrupted, error-free, or completely secure
@@ -296,29 +312,29 @@ The Ace It Galaxy name and logo and our mascots — Ace the owl and Biscuit the 
 To the fullest extent permitted by law, we disclaim all warranties including implied warranties of merchantability, fitness for a particular purpose, and non-infringement.`
           },
           {
-            title: "9. Limitation of Liability",
+            title: "10. Limitation of Liability",
             body: `To the fullest extent permitted by applicable law, Ace It and its operators shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of data, academic outcomes, or business opportunities, even if we have been advised of the possibility of such damages.
 
 Our total liability for any claims arising from your use of the Platform shall not exceed the amount you paid us in the twelve months prior to the claim (or $0 if you used a free plan).`
           },
           {
-            title: "10. Changes to Terms",
+            title: "11. Changes to Terms",
             body: `We may update these Terms of Service from time to time. When we make material changes, we will update the "Last updated" date and notify registered users via email or an in-app notice.
 
 Continued use of Ace It after changes to these Terms constitutes your acceptance of the updated Terms. If you do not agree with the updated Terms, you should discontinue use of the Platform.`
           },
           {
-            title: "11. Termination",
+            title: "12. Termination",
             body: `You may stop using Ace It Galaxy at any time. You can delete your account and its data at any time in Settings → Delete account.
 
 We may suspend or terminate your access if you violate these Terms, with or without notice. When your access ends, your right to use the Platform ends immediately.`
           },
           {
-            title: "12. Governing Law",
+            title: "13. Governing Law",
             body: `These Terms shall be governed by and construed in accordance with the laws of the State of Texas, United States, without regard to conflict of law provisions. Any disputes arising under these Terms shall be subject to the exclusive jurisdiction of the courts located in Texas.`
           },
           {
-            title: "13. Contact Us",
+            title: "14. Contact Us",
             body: `If you have any questions about these Terms of Service, please contact us at:
 
 Ace It
