@@ -4,7 +4,7 @@
 // with the events listed below, then put its signing secret in Vercel as STRIPE_WEBHOOK_SECRET.
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { adminApp } from "./_lib/guard.js";
-import { stripe, verifyWebhook, planFromSubscription } from "./_lib/stripe.js";
+import { stripe, verifyWebhook, planFromSubscription, FOUNDING_COUPON } from "./_lib/stripe.js";
 
 const EVENTS = ["checkout.session.completed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "invoice.payment_failed"];
 
@@ -17,6 +17,21 @@ async function rawBody(req) {
   if (typeof req.body === "string") return req.body;
   if (Buffer.isBuffer(req.body)) return req.body.toString("utf8");
   return "";
+}
+
+// The Founding Member discount ($10 off) is only for the yearly plan. If a founding student
+// switches to monthly or semester in the billing portal, take the discount off so it doesn't
+// make those plans nearly free.
+async function dropFoundingIfNotYearly(sub) {
+  const plan = planFromSubscription(sub);
+  if (!plan || plan === "yearly" || sub.status === "canceled") return;
+  const fresh = await stripe("GET", `subscriptions/${sub.id}`, { "expand[]": "discounts" });
+  const list = Array.isArray(fresh.discounts) ? fresh.discounts : [];
+  const couponOf = (d) => d?.source?.coupon?.id || d?.source?.coupon || d?.coupon?.id || d?.coupon;
+  if (!list.some(d => couponOf(d) === FOUNDING_COUPON)) return;
+  const keep = list.filter(d => couponOf(d) !== FOUNDING_COUPON).map(d => ({ discount: d.id }));
+  await stripe("POST", `subscriptions/${sub.id}`, keep.length ? { discounts: keep } : { discounts: "" });
+  console.log("[stripe-webhook] founding discount removed (plan is", plan + ")", sub.id);
 }
 
 async function saveSubscription(db, sub) {
@@ -51,9 +66,14 @@ export default async function handler(req, res) {
     const obj = event.data.object;
     if (event.type.startsWith("customer.subscription.")) {
       await saveSubscription(db, obj);
+      if (event.type === "customer.subscription.updated") {
+        try { await dropFoundingIfNotYearly(obj); } catch (e) { console.error("[stripe-webhook] founding check", e.message); }
+      }
     } else {
       // Checkout finished or a payment failed: read the subscription fresh so the status is current.
-      const subId = typeof obj.subscription === "string" ? obj.subscription : obj.subscription?.id;
+      // (Newer Stripe versions put an invoice's subscription under parent.subscription_details.)
+      const ref = obj.subscription || obj.parent?.subscription_details?.subscription;
+      const subId = typeof ref === "string" ? ref : ref?.id;
       if (subId) await saveSubscription(db, await stripe("GET", `subscriptions/${subId}`));
     }
     return res.status(200).json({ received: true });
