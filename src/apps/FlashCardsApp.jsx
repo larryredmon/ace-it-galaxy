@@ -3279,52 +3279,73 @@ function FCStudySetup({ deck, onBack, onStart }) {
     : mode==="progressive" ? progStart : mode==="spaced" ? dueCount : deck.cards.length;
 
   const MODES = [
-    { id:"spaced",      icon:"✦",  label:"Spaced Repetition", desc:`${dueCount} card${dueCount!==1?"s":""} due — schedules reviews based on your memory` },
-    { id:"written",     icon:null,  label:"Written Answer",    desc:"Type your answer — AI grades it as correct, close, or wrong" },
-    { id:"truefalse",   icon:"◐",  label:"True / False",      desc:"AI generates true and false statements for quick recall" },
-    { id:"matching",    icon:null,  label:"Matching",          desc:"Match 6 terms to their definitions" },
-    { id:"timed",       icon:null,  label:"Timed",             desc:"Beat the clock — 10 seconds per card" },
-    { id:"all",         icon:"▦",  label:"Full Deck",         desc:"Go through every card in order" },
-    { id:"quiz",        icon:"◈",  label:"Multiple Choice",   desc:"Multiple choice answers — test your knowledge" },
-    { id:"rapid",       icon:null, label:"Rapid Review",      desc:"Quick-flip mode — fast cycle through all cards" },
-    { id:"pick",        icon:"◎",  label:"Pick Cards",        desc:"Choose exactly which cards to study" },
-    { id:"count",       icon:null, label:"Set Count",         desc:"Choose how many cards to study" },
-    { id:"progressive", icon:null, label:"Progressive",       desc:"Start small, unlock more as you master each" },
-    { id:"challenge",   icon:null, label:"Challenge",         desc:"No hints, no second chances" },
-    { id:"focus",       icon:null, label:"Focus Mode",        desc:"Larger text, slower pace, fewer distractions" },
+    { id:"spaced",      group:"learn",  label:"Spaced Repetition", desc:`${dueCount} card${dueCount!==1?"s":""} due. Reviews each card right before you'd forget it`, rec:true },
+    { id:"all",         group:"learn",  label:"Full Deck",         desc:"Every card, in order" },
+    { id:"focus",       group:"learn",  label:"Focus Mode",        desc:"Bigger text, slower pace, fewer distractions" },
+    { id:"progressive", group:"learn",  label:"Progressive",       desc:"Start small and unlock more as you master them" },
+    { id:"quiz",        group:"test",   label:"Multiple Choice",   desc:"Pick the right answer from four" },
+    { id:"written",     group:"test",   label:"Written Answer",    desc:"Type it, and AI grades it" },
+    { id:"truefalse",   group:"test",   label:"True / False",      desc:"Spot which statements are true" },
+    { id:"challenge",   group:"test",   label:"Challenge",         desc:"No hints, no second chances" },
+    { id:"matching",    group:"games",  label:"Matching",          desc:"Match 6 terms to their definitions" },
+    { id:"timed",       group:"games",  label:"Timed",             desc:"Beat the clock, 10 seconds a card" },
+    { id:"rapid",       group:"games",  label:"Rapid Review",      desc:"Fast flips through the whole deck" },
+    { id:"pick",        group:"choose", label:"Pick Cards",        desc:"Choose exactly which cards to study" },
+    { id:"count",       group:"choose", label:"Set Count",         desc:"Choose how many cards to study" },
   ];
+  const GROUPS = [["learn","Learn"],["test","Test yourself"],["games","Quick games"],["choose","Choose your cards"]];
+  const current = MODES.find(m => m.id === mode) || MODES[0];
 
   return (
-    <div style={{ maxWidth:720, margin:"0 auto", padding:"40px 24px" }}>
-      <span onClick={onBack} className="fc-nav-link" style={{ fontSize:13, color:"#6B675F", cursor:"pointer", display:"inline-block", marginBottom:28 }}>← Back to Deck</span>
-      <div style={{ marginBottom:28 }}>
+    <div style={{ maxWidth:760, margin:"0 auto", padding:"32px 24px 48px" }}>
+      <span onClick={onBack} className="fc-nav-link" style={{ fontSize:13, color:"#6B675F", cursor:"pointer", display:"inline-block", marginBottom:22 }}>← Back to Deck</span>
+      <div style={{ marginBottom:18 }}>
         <div style={{ fontSize:11, fontWeight:700, letterSpacing:1.5, textTransform:"uppercase", color:deck.color, marginBottom:6 }}>Study Session</div>
-        <h1 style={{ fontFamily:"'Playfair Display',serif", fontSize:26, fontWeight:900, color:"#1A1814", letterSpacing:-0.5, marginBottom:6 }}>{deck.title}</h1>
-        <div style={{ display:"flex", gap:14, fontSize:13, color:"#6B675F", flexWrap:"wrap" }}>
+        <h1 style={{ fontFamily:"'DM Sans',sans-serif", fontSize:30, fontWeight:700, color:"#1A1814", letterSpacing:-0.6, margin:"0 0 6px" }}>{deck.title}</h1>
+        <div style={{ display:"flex", gap:10, fontSize:13, color:"#6B675F", flexWrap:"wrap" }}>
           <span>{deck.cards.length} cards</span>
           <span>·</span>
-          <span style={{ color:"#F5C842", fontWeight:600 }}>{dueCount} due today</span>
+          <span style={{ color:"#B7860B", fontWeight:600 }}>{dueCount} due today</span>
           {deck.mastery > 0 && <><span>·</span><span style={{ color:"#2BAE7E", fontWeight:600 }}>{deck.mastery}% mastered</span></>}
         </div>
       </div>
 
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8, marginBottom:28 }}>
-        {MODES.map(m => (
-          <div key={m.id} onClick={() => setMode(m.id)}
-            style={{ border:`2px solid ${mode===m.id?deck.color:"#ECEAE4"}`, borderRadius:12, padding:"13px 14px", cursor:"pointer", background:mode===m.id?`${deck.color}10`:"#fff", transition:"all 0.18s" }}
-            onMouseEnter={e=>{if(mode!==m.id){e.currentTarget.style.borderColor="#D8D5CE";e.currentTarget.style.background="#F7F6F2";}}}
-            onMouseLeave={e=>{if(mode!==m.id){e.currentTarget.style.borderColor="#ECEAE4";e.currentTarget.style.background="#fff";}}}>
-            <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:5 }}>
-              <span style={{ fontSize:14 }}>{m.icon}</span>
-              <span style={{ fontSize:12, fontWeight:700, color:mode===m.id?"#1A1814":"#5A5752", lineHeight:1.2 }}>{m.label}</span>
-              {mode===m.id && <span style={{ marginLeft:"auto", fontSize:10, color:deck.color, fontWeight:700 }}>✓</span>}
-            </div>
-            <div style={{ fontSize:10, color:"#6B675F", lineHeight:1.4 }}>{m.desc}</div>
-          </div>
-        ))}
+      {/* Start bar: stays in view while picking a mode */}
+      <div style={{ position:"sticky", top:10, zIndex:5, display:"flex", alignItems:"center", gap:12, background:"#1A1814", borderRadius:14, padding:"12px 12px 12px 18px", marginBottom:26, boxShadow:"0 8px 24px rgba(26,24,20,0.18)" }}>
+        <div style={{ flex:1, minWidth:0 }}>
+          <div style={{ fontSize:14, fontWeight:700, color:"#F7F6F2", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{current.label}</div>
+          <div style={{ fontSize:12, color:"#B5B1A8" }}>{readyCount} card{readyCount!==1?"s":""} ready</div>
+        </div>
+        <button onClick={handleStart} className="fc-btn" style={{ background:"#F7F6F2", border:"none", borderRadius:10, padding:"12px 20px", fontSize:14, fontWeight:700, cursor:"pointer", color:"#1A1814", transition:"all 0.2s", whiteSpace:"nowrap", flexShrink:0 }}>
+          Start Studying →
+        </button>
       </div>
 
-      <div className="fc-fade-in" style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:14, padding:"22px 22px 18px", marginBottom:24 }}>
+      {GROUPS.map(([g, title]) => (
+        <div key={g} style={{ marginBottom:20 }}>
+          <div style={{ fontSize:12, fontWeight:700, color:"#6B675F", letterSpacing:0.3, marginBottom:8 }}>{title}</div>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(165px, 1fr))", gap:8 }}>
+            {MODES.filter(m => m.group === g).map(m => {
+              const on = mode === m.id;
+              return (
+                <button key={m.id} type="button" onClick={() => setMode(m.id)} aria-pressed={on}
+                  style={{ textAlign:"left", font:"inherit", border:`2px solid ${on?deck.color:"#ECEAE4"}`, borderRadius:12, padding:"12px 14px", cursor:"pointer", background:on?`${deck.color}10`:"#fff", transition:"all 0.18s", minHeight:78, display:"flex", flexDirection:"column", alignItems:"flex-start", justifyContent:"flex-start" }}
+                  onMouseEnter={e=>{if(!on){e.currentTarget.style.borderColor="#D8D5CE";}}}
+                  onMouseLeave={e=>{if(!on){e.currentTarget.style.borderColor="#ECEAE4";}}}>
+                  <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:4, width:"100%" }}>
+                    <span style={{ fontSize:13.5, fontWeight:700, color:"#1A1814", lineHeight:1.2 }}>{m.label}</span>
+                    {on && <span style={{ marginLeft:"auto", fontSize:11, color:deck.color, fontWeight:800 }}>✓</span>}
+                  </div>
+                  {m.rec && <div style={{ display:"inline-block", fontSize:10, fontWeight:700, color:"#2BAE7E", background:"#2BAE7E14", borderRadius:20, padding:"2px 8px", marginBottom:5 }}>Recommended</div>}
+                  <div style={{ fontSize:11.5, color:"#6B675F", lineHeight:1.4 }}>{m.desc}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+
+      <div className="fc-fade-in" style={{ background:"#fff", border:"1px solid #ECEAE4", borderRadius:14, padding:"20px 22px 18px", marginTop:6, marginBottom:24 }}>
         {mode==="spaced" && (
           <div>
             <div style={{ fontSize:12, fontWeight:700, color:"#1A1814", marginBottom:8 }}>Spaced Repetition — SM-2 Algorithm</div>
@@ -3337,7 +3358,7 @@ function FCStudySetup({ deck, onBack, onStart }) {
                 </div>
               ))}
             </div>
-            <div style={{ fontSize:12, color:"#F5C842", fontWeight:600 }}>{dueCount} card{dueCount!==1?"s":""} due for review today</div>
+            <div style={{ fontSize:12, color:"#B7860B", fontWeight:600 }}>{dueCount} card{dueCount!==1?"s":""} due for review today</div>
           </div>
         )}
         {(mode==="written"||mode==="truefalse"||mode==="matching") && (
@@ -3372,7 +3393,7 @@ function FCStudySetup({ deck, onBack, onStart }) {
                       {on && <span style={{ fontSize:9, color:"#fff", fontWeight:900 }}>✓</span>}
                     </div>
                     <div style={{ flex:1 }}>
-                      <div style={{ fontSize:13, fontWeight:700, color:"#1A1814", fontFamily:"'Playfair Display',serif" }}>{card.term}</div>
+                      <div style={{ fontSize:13, fontWeight:700, color:"#1A1814", fontFamily:"'DM Sans',sans-serif" }}>{card.term}</div>
                       <div style={{ fontSize:11, color:"#6B675F" }}>{card.definition.length>80?card.definition.slice(0,80)+"…":card.definition}</div>
                     </div>
                   </div>
@@ -3385,7 +3406,7 @@ function FCStudySetup({ deck, onBack, onStart }) {
           <div>
             <div style={{ fontSize:12, fontWeight:700, color:"#1A1814", marginBottom:18 }}>How many cards?</div>
             <div style={{ display:"flex", alignItems:"center", gap:20, marginBottom:16 }}>
-              <span style={{ fontFamily:"'Playfair Display',serif", fontSize:52, fontWeight:900, color:deck.color, minWidth:60, textAlign:"center", lineHeight:1 }}>{countVal}</span>
+              <span style={{ fontFamily:"'DM Sans',sans-serif", fontSize:48, fontWeight:700, color:deck.color, minWidth:60, textAlign:"center", lineHeight:1 }}>{countVal}</span>
               <div style={{ flex:1 }}>
                 <input type="range" min={1} max={deck.cards.length} value={countVal} onChange={e=>setCountVal(Number(e.target.value))} style={{ width:"100%", accentColor:deck.color }} />
                 <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, color:"#7A766E", marginTop:6 }}><span>1</span><span>{deck.cards.length}</span></div>
@@ -3397,7 +3418,7 @@ function FCStudySetup({ deck, onBack, onStart }) {
           <div>
             <div style={{ fontSize:12, fontWeight:700, color:"#1A1814", marginBottom:6 }}>Start with how many?</div>
             <div style={{ display:"flex", alignItems:"center", gap:16, marginBottom:14 }}>
-              <span style={{ fontFamily:"'Playfair Display',serif", fontSize:44, fontWeight:900, color:deck.color, minWidth:50, textAlign:"center", lineHeight:1 }}>{progStart}</span>
+              <span style={{ fontFamily:"'DM Sans',sans-serif", fontSize:42, fontWeight:700, color:deck.color, minWidth:50, textAlign:"center", lineHeight:1 }}>{progStart}</span>
               <div style={{ flex:1 }}>
                 <input type="range" min={1} max={Math.min(deck.cards.length,10)} value={progStart} onChange={e=>setProgStart(Number(e.target.value))} style={{ width:"100%", accentColor:deck.color }} />
               </div>
