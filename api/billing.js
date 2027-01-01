@@ -6,7 +6,7 @@
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
 import { adminApp, verifyUser, getPlus } from "./_lib/guard.js";
-import { stripe, stripeEnabled, PLANS, TRIAL_DAYS, priceFor, foundingCoupon } from "./_lib/stripe.js";
+import { stripe, stripeEnabled, PLANS, TRIAL_DAYS, priceFor, foundingCoupon, managedPayments } from "./_lib/stripe.js";
 
 const siteUrl = (req) => {
   const host = String(req.headers["x-forwarded-host"] || req.headers.host || "www.aceitgalaxy.com");
@@ -81,6 +81,8 @@ export default async function handler(req, res) {
       const coupon = founding && planKey === "yearly" ? await foundingCoupon() : null;
       if (coupon) params.discounts = [{ coupon }];
       else params.allow_promotion_codes = "true";
+      // Stripe as merchant of record: handles sales tax/VAT, fraud and disputes.
+      if (managedPayments()) params.managed_payments = { enabled: "true" };
       const s = await stripe("POST", "checkout/sessions", params);
       return res.status(200).json({ url: s.url, founding: !!coupon });
     }
